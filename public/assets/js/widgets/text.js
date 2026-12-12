@@ -4,6 +4,9 @@
 
 import { el, icon } from '../core/ui.js';
 import { renderMath } from './math.js';
+import { openPopover } from '../core/popover.js';
+import { iconPicker } from '../core/icon-picker.js';
+import { STICKER_GROUPS } from './stickers.js';
 
 export const TEXT_COLORS = [
     { name: 'ink', hex: '#1c2321', label: 'Schwarz' },
@@ -19,6 +22,10 @@ export const TEXT_COLORS = [
 const TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'SPAN', 'SUB', 'SUP', 'H2', 'H3']);
 const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE', 'IMG', 'VIDEO', 'AUDIO', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'LINK', 'META']);
 const CLASS_RE = /^(tc|hl|fs|ta)-[a-z0-9]{1,12}$/;
+const ICON_RE = /^ic-[a-z0-9-]{1,40}$/;
+
+/** Sonderzeichen für den Unterricht (Pfeile, Mathe, griechische Buchstaben). */
+const SPECIAL_CHARS = '→ ← ↑ ↓ ↔ ⇒ ⇔ ✓ ✗ • ° ± × · ÷ ≈ ≠ ≤ ≥ ∞ √ ∑ ∫ ∆ Δ Ω α β γ δ ε η λ μ π ρ σ τ φ ω ² ³ ⁻ ¹ ₁ ₂ ½ ¼ ¾ ‰ € § „ “ – …'.split(' ');
 
 /** Gleiche Whitelist wie serverseitig (HtmlSanitizer.php). */
 export function sanitizeHtml(html) {
@@ -42,13 +49,50 @@ export function sanitizeHtml(html) {
             }
             walk(child);
             if (!TAGS.has(child.tagName)) { child.replaceWith(...child.childNodes); continue; }
-            const classes = [...child.classList].filter((c) => CLASS_RE.test(c));
+            const classes = [...child.classList].filter((c) => CLASS_RE.test(c) || (child.tagName === 'SPAN' && ICON_RE.test(c)));
             for (const a of [...child.attributes]) child.removeAttribute(a.name);
             if (classes.length) child.className = classes.join(' ');
         }
     };
     walk(root);
     return root.innerHTML;
+}
+
+/** Icon-Platzhalter (<span class="ic-name">) mit dem SVG aus dem Sprite füllen. */
+function hydrateIcons(root) {
+    for (const span of root.querySelectorAll('span[class^="ic-"]')) {
+        const name = [...span.classList].find((c) => ICON_RE.test(c))?.slice(3);
+        if (!name) continue;
+        span.replaceChildren(icon(name));
+        span.contentEditable = 'false';
+    }
+}
+
+/** Fenster „Symbol einfügen“: Icons, Emojis, Sonderzeichen. */
+function symbolPicker(onIcon, onText) {
+    const tabs = [['icons', 'Icons'], ['emoji', 'Emoji'], ['chars', 'Zeichen']];
+    const body = el('div', { class: 'symbol-body' });
+    const tabBar = el('div', { class: 'segmented symbol-tabs' });
+    const show = (key) => {
+        tabBar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === key)));
+        if (key === 'icons') body.replaceChildren(iconPicker({ compact: true, onPick: onIcon }));
+        else if (key === 'emoji') body.replaceChildren(el('div', { class: 'icon-pick-list' }, ...STICKER_GROUPS.map((g) => el('div', {},
+            el('div', { class: 'icon-pick-title' }, g.label),
+            el('div', { class: 'sticker-pick' }, ...g.emojis.map((e) => charBtn(e)))))));
+        else body.replaceChildren(el('div', { class: 'char-pick' }, ...SPECIAL_CHARS.map((c) => charBtn(c))));
+    };
+    const charBtn = (ch) => {
+        const b = el('button', { type: 'button' }, ch);
+        b.addEventListener('click', () => onText(ch));
+        return b;
+    };
+    for (const [key, label] of tabs) {
+        const b = el('button', { type: 'button', dataset: { tab: key } }, label);
+        b.addEventListener('click', () => show(key));
+        tabBar.append(b);
+    }
+    show('icons');
+    return el('div', { class: 'symbol-picker' }, tabBar, body);
 }
 
 const SIZES = [
@@ -66,7 +110,7 @@ const NOTES = [
     { value: 'none', label: 'Ohne Karte' },
 ];
 
-function toolbar(content) {
+function toolbar(content, symbols) {
     const cmd = (name, value = null) => (ev) => {
         ev.preventDefault();
         content.focus();
@@ -90,6 +134,7 @@ function toolbar(content) {
         btn('underline', 'Unterstrichen (Strg+U)', cmd('underline')),
         btn('list', 'Aufzählung', cmd('insertUnorderedList')),
         btn('list-ordered', 'Nummerierung', cmd('insertOrderedList')),
+        btn('smile-plus', 'Symbol einfügen', (ev) => { ev.preventDefault(); symbols(ev.currentTarget); }),
         el('span', { class: 'tt-sep' }),
         ...colors,
         el('span', { class: 'tt-sep' }),
@@ -117,6 +162,7 @@ export default {
             wrap.className = `text-wrap fs-${c.size} ta-${c.align} note-${c.note || 'theme'} font-${c.font}`;
             if (document.activeElement !== content) {
                 content.innerHTML = sanitizeHtml(c.html);
+                hydrateIcons(content);
                 showMath();
             }
         };
@@ -131,9 +177,10 @@ export default {
             const startEdit = () => {
                 if (content.isContentEditable) return;
                 content.innerHTML = sanitizeHtml(cfg.html); // Formeln wieder als $…$-Quelltext
+                hydrateIcons(content);
                 content.contentEditable = 'true';
                 content.classList.add('no-drag');
-                bar = toolbar(content);
+                bar = toolbar(content, openSymbols);
                 body.closest('.widget')?.append(bar);
                 content.focus();
                 // Cursor ans Ende setzen
@@ -158,6 +205,10 @@ export default {
                 ev.stopPropagation(); // keine Editor-Kürzel beim Schreiben
             });
             content.addEventListener('blur', () => {
+                if (picking) return; // Symbolfenster offen: Bearbeitung läuft weiter
+                finishEdit();
+            });
+            function finishEdit() {
                 clearTimeout(timer);
                 save();
                 content.contentEditable = 'false';
@@ -165,8 +216,54 @@ export default {
                 bar?.remove();
                 bar = null;
                 content.innerHTML = sanitizeHtml(content.innerHTML);
+                hydrateIcons(content);
                 showMath();
-            });
+            }
+
+            // Symbol einfügen: Auswahl merken, Fenster öffnen, danach an der Stelle einfügen
+            let picking = false;
+            let savedRange = null;
+            const restoreRange = () => {
+                content.focus();
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                if (savedRange && content.contains(savedRange.startContainer)) sel.addRange(savedRange);
+                else { sel.selectAllChildren(content); sel.collapseToEnd(); }
+            };
+            const insertNode = (node) => {
+                restoreRange();
+                const range = window.getSelection().getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(node);
+                range.setStartAfter(node);
+                range.collapse(true);
+                savedRange = range.cloneRange();
+                content.dispatchEvent(new Event('input'));
+            };
+            function openSymbols(anchor) {
+                const sel = window.getSelection();
+                savedRange = sel.rangeCount && content.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+                picking = true;
+                openPopover(anchor, symbolPicker(
+                    (name) => {
+                        const span = el('span', { class: `ic-${name}` });
+                        hydrateIcons(el('div', {}, span));
+                        insertNode(span);
+                        // Danach ein schmales Leerzeichen, damit der Cursor hinter dem Icon weiterschreiben kann
+                        insertNode(document.createTextNode('\u200A'));
+                    },
+                    (text) => insertNode(document.createTextNode(text)),
+                ), {
+                    label: 'Symbol einfügen',
+                    className: 'symbol-popover',
+                    onClose: (reason, target) => {
+                        picking = false;
+                        // Klick in den Text oder die Leiste: weiter bearbeiten; Klick woanders: fertig
+                        if (reason === 'outside' && !content.contains(target) && !bar?.contains(target)) finishEdit();
+                        else if (reason !== 'outside') restoreRange();
+                    },
+                });
+            }
         }
 
         return {

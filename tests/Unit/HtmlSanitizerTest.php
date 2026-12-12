@@ -35,4 +35,14 @@ final class HtmlSanitizerTest extends TestCase
         $this->assertStringNotContainsString('javascript:', $out);
         $this->assertStringNotContainsString('style=', $out);
     }
+
+    public function testKeepsIconPlaceholdersOnlyOnSpans(): void
+    {
+        $out = HtmlSanitizer::clean('<span class="ic-atom" contenteditable="false"><svg><use href="x"></use></svg></span><b class="ic-atom">b</b><span class="ic-Bad_Name">z</span>');
+        $this->assertStringContainsString('<span class="ic-atom"></span>', $out);
+        $this->assertStringNotContainsString('svg', $out);
+        $this->assertStringNotContainsString('contenteditable', $out);
+        $this->assertStringContainsString('<b>b</b>', $out);
+        $this->assertStringNotContainsString('Bad_Name', $out);
+    }
 }

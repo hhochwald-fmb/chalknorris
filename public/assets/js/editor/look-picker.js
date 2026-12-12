@@ -1,6 +1,7 @@
 // Auswahl für Stil und Farbe eines Widgets – in der Schnellleiste (Popover) und im Einstellungs-Panel.
 
 import { el, icon } from '../core/ui.js';
+import { openPopover } from '../core/popover.js';
 import { LOOK_COLORS, LOOK_STYLES, normalizeLook } from '../screen/looks.js';
 
 /** Liefert ein Element mit Stil-Knöpfen und Farbfeldern. onChange(look) bei jeder Änderung. */
@@ -36,28 +37,7 @@ export function lookPicker(current, onChange) {
     return root;
 }
 
-/** Kleines Fenster neben einem Knopf (Schnellleiste); schließt bei Klick daneben oder Esc. */
+/** Schnellauswahl in der Widget-Leiste. */
 export function openLookPopover(anchor, current, onChange) {
-    document.querySelector('.look-popover')?.remove();
-    const pop = el('div', { class: 'look-popover', role: 'dialog', 'aria-label': 'Aussehen' }, lookPicker(current, onChange));
-    document.body.append(pop);
-    const a = anchor.getBoundingClientRect();
-    const p = pop.getBoundingClientRect();
-    const left = Math.min(window.innerWidth - p.width - 8, Math.max(8, a.left + a.width / 2 - p.width / 2));
-    const below = a.bottom + 8 + p.height < window.innerHeight;
-    pop.style.left = `${left}px`;
-    pop.style.top = `${below ? a.bottom + 8 : Math.max(8, a.top - 8 - p.height)}px`;
-
-    const close = () => {
-        pop.remove();
-        document.removeEventListener('pointerdown', outside, true);
-        document.removeEventListener('keydown', esc, true);
-    };
-    const outside = (ev) => { if (!pop.contains(ev.target) && !anchor.contains(ev.target)) close(); };
-    const esc = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
-    setTimeout(() => {
-        document.addEventListener('pointerdown', outside, true);
-        document.addEventListener('keydown', esc, true);
-    });
-    return close;
+    return openPopover(anchor, lookPicker(current, onChange), { label: 'Aussehen', className: 'look-popover' });
 }

@@ -1,20 +1,27 @@
-// Sticker: große Emojis aus der Systemschrift (keine Bilddateien, nichts Externes).
+// Sticker: große Emojis aus der Systemschrift oder Icons aus dem lokalen Sprite (nichts Externes).
 
-import { el } from '../core/ui.js';
+import { el, icon } from '../core/ui.js';
+import { iconPicker } from '../core/icon-picker.js';
 
-export const STICKERS = [
-    '⭐', '🌟', '👍', '👏', '🎉', '🏆', '🥇', '💡', '❓', '❗', '✅', '❌', '⚠️', '🔥', '💪', '🙌',
-    '😀', '😊', '🤔', '😮', '😴', '🤫', '🙋', '👀', '🧠', '❤️', '🍀', '🌈', '☀️', '⛄', '🍂', '🌸',
-    '🔬', '🧪', '🧲', '🔭', '⚡', '🔋', '💧', '🌍', '🚀', '📏', '📐', '🧮', '📚', '✏️', '🎨', '🎵',
-    '⏰', '⌛', '🔔', '📣', '🍎', '🥨', '🐢', '🐇', '🦉', '🐝',
+export const STICKER_GROUPS = [
+    { label: 'Lob & Feedback', emojis: '⭐ 🌟 ✨ 👍 👏 🙌 💪 🎉 🥳 🏆 🥇 🥈 🥉 🏅 🎯 ✅ ❌ ❗ ❓ ⚠️ 💯 🔥 💡 🚀 👌 🤝 ❤️ 💚 💙 💛'.split(' ') },
+    { label: 'Gesichter', emojis: '😀 😃 😊 🙂 😉 😎 🤓 🤔 🧐 😮 😲 🤯 😴 🥱 😅 😂 🥰 😇 🤫 🤐 😬 😕 🙁 😢 😡 🤗 🙋 🙋‍♀️ 🙋‍♂️ 🙅 🙆 🤷 👀 🧠'.split(' ') },
+    { label: 'Schule', emojis: '📚 📖 📕 📗 📘 📙 📓 📝 ✏️ 🖊️ 🖍️ 📏 📐 ✂️ 📎 📌 📍 🗂️ 📁 📋 🗒️ 🎒 🏫 🎓 🧑‍🏫 👩‍🏫 👨‍🏫 🧑‍🎓 💻 🖥️ ⌨️ 🖨️ 📱 🎧 🔍 🔎 🗓️ 📅'.split(' ') },
+    { label: 'Naturwissenschaft', emojis: '🔬 🔭 🧪 ⚗️ 🧫 🧬 🧲 ⚡ 🔋 🔌 💡 🌡️ ⚖️ 🧮 🔢 ➕ ➖ ✖️ ➗ 🟰 ♾️ 📈 📉 📊 🪐 🌍 🌎 🌏 🌙 ☀️ ⭐ ☄️ 🌋 💧 🔥 ❄️ 🌪️ 🌈 ⚛️ ☢️ 🛰️ 🚀 ⚙️ 🔧 🔨 🧯'.split(' ') },
+    { label: 'Natur & Tiere', emojis: '🌱 🌿 🍀 🌳 🌲 🌵 🌸 🌻 🌷 🍁 🍂 🍄 🐝 🐞 🦋 🐛 🐜 🐢 🐇 🦊 🐻 🐼 🐨 🦁 🐯 🐸 🐧 🦉 🐦 🐟 🐬 🐳 🦖 🦕 🐙'.split(' ') },
+    { label: 'Zeit & Ablauf', emojis: '⏰ ⏱️ ⏲️ ⌛ ⏳ 🕐 📆 🔔 🔕 📣 📢 🔇 🔈 🔊 🚦 🛑 ⏸️ ▶️ ⏹️ ⏭️ 🔁 🔄 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ 🔜 🏁 🚩'.split(' ') },
+    { label: 'Essen & Pause', emojis: '🍎 🍏 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🥕 🥦 🥨 🥐 🍞 🧀 🥪 🍕 🍪 🍫 🧁 🍰 🥤 ☕ 🍵 💤 🛋️'.split(' ') },
+    { label: 'Sport & Freizeit', emojis: '⚽ 🏀 🏐 🎾 🏓 🏸 🤸 🏃 🚴 🏊 🧘 🎨 🎭 🎵 🎶 🎸 🎹 🥁 🎲 🧩 🎮 🎬 📷 🎤 🗺️ 🧭 ⛺ 🚌 🚲 ✈️'.split(' ') },
+    { label: 'Jahreszeiten & Feste', emojis: '☀️ 🌤️ ⛅ 🌧️ ⛈️ 🌨️ ⛄ ☃️ 🎃 👻 🍂 🎄 🎅 🦌 🎁 🕯️ ⭐ 🐣 🐰 🥚 🌷 🎆 🎇 🎂 🎈 🎊 💝 ❤️ 🍬 🏖️'.split(' ') },
 ];
+export const STICKERS = [...new Set(STICKER_GROUPS.flatMap((g) => g.emojis))];
 
 export default {
     type: 'stickers',
     label: 'Sticker',
     icon: 'sticker',
     size: { w: 14, h: 24 },
-    defaults: () => ({ emoji: '⭐', bounce: true, frame: false }),
+    defaults: () => ({ kind: 'emoji', emoji: '⭐', icon: 'atom', bounce: true, frame: false }),
 
     render(body, config) {
         let cfg = config;
@@ -23,7 +30,9 @@ export default {
         body.classList.add('is-sticker');
 
         function draw() {
-            s.textContent = cfg.emoji || '⭐';
+            if (cfg.kind === 'icon') s.replaceChildren(icon(cfg.icon || 'star', 'sticker-icon'));
+            else s.textContent = cfg.emoji || '⭐';
+            s.classList.toggle('is-icon', cfg.kind === 'icon');
             body.classList.toggle('is-framed', !!cfg.frame);
         }
         s.addEventListener('click', () => {
@@ -37,28 +46,45 @@ export default {
     },
 
     settings: () => [
+        { key: 'kind', label: 'Art', type: 'segmented', options: [{ value: 'emoji', label: 'Emoji' }, { value: 'icon', label: 'Icon' }] },
         {
-            key: 'emoji', type: 'custom', render(node, current, set) {
-                const grid = el('div', { class: 'sticker-pick' }, ...STICKERS.map((e) => {
-                    const b = el('button', { type: 'button', 'aria-pressed': String(current.emoji === e) }, e);
-                    b.addEventListener('click', () => {
-                        grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-                        set({ emoji: e });
-                    });
-                    return b;
-                }));
-                node.append(el('span', { class: 'field-label' }, 'Sticker'), grid);
+            key: 'emoji', type: 'custom', showIf: (c) => c.kind !== 'icon', render(node, current, set) {
+                const pick = (e, b) => {
+                    node.querySelectorAll('.sticker-pick button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+                    set({ emoji: e });
+                };
+                node.append(el('span', { class: 'field-label' }, 'Emoji'), ...STICKER_GROUPS.map((g) => el('div', { class: 'sticker-group' },
+                    el('div', { class: 'icon-pick-title' }, g.label),
+                    el('div', { class: 'sticker-pick' }, ...g.emojis.map((e) => {
+                        const b = el('button', { type: 'button', 'aria-pressed': String(current.emoji === e) }, e);
+                        b.addEventListener('click', () => pick(e, b));
+                        return b;
+                    })))));
             },
         },
+        {
+            key: 'icon', type: 'custom', showIf: (c) => c.kind === 'icon', render(node, current, set) {
+                node.append(el('span', { class: 'field-label' }, 'Icon'), iconPicker({ selected: current.icon, onPick: (name) => set({ icon: name }) }));
+            },
+        },
+        { type: 'hint', text: 'Die Farbe des Icons stellst du oben unter „Aussehen“ ein.', showIf: (c) => c.kind === 'icon' },
         { key: 'frame', label: 'Mit Hintergrund (sonst frei schwebend)', type: 'checkbox' },
         { key: 'bounce', label: 'Hüpft beim Antippen', type: 'checkbox' },
     ],
 
-    thumb(c, r, config) {
+    thumb(c, r, config, colors) {
         const fs = Math.min(r.w, r.h) * 0.8;
         c.font = `${fs}px sans-serif`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
+        if (config.kind === 'icon') {
+            // Icon im Vorschaubild als schlichter Kreis in Akzentfarbe angedeutet
+            c.fillStyle = colors?.accent ?? '#1f4a3f';
+            c.beginPath();
+            c.arc(r.x + r.w / 2, r.y + r.h / 2, Math.min(r.w, r.h) * 0.3, 0, Math.PI * 2);
+            c.fill();
+            return;
+        }
         c.fillText(config.emoji || '⭐', r.x + r.w / 2, r.y + r.h / 2);
         c.textAlign = 'left';
     },

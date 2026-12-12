@@ -13,6 +13,7 @@ final class HtmlSanitizer
     private const TAGS = ['b', 'strong', 'i', 'em', 'u', 's', 'ul', 'ol', 'li', 'br', 'p', 'div', 'span', 'sub', 'sup', 'h2', 'h3'];
     private const DROP = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'noscript', 'link', 'meta', 'img', 'video', 'audio', 'form', 'input', 'button', 'textarea', 'select'];
     private const CLASS_RE = '/^(tc|hl|fs|ta)-[a-z0-9]{1,12}$/';
+    // Zusätzlich an <span>: ic-<name> = Icon aus dem lokalen Sprite (das SVG ergänzt erst der Browser)
 
     public static function clean(string $html, int $maxLen = 50000): string
     {
@@ -66,7 +67,7 @@ final class HtmlSanitizer
             }
             $classes = [];
             foreach (preg_split('/\s+/', $child->getAttribute('class')) ?: [] as $c) {
-                if (preg_match(self::CLASS_RE, $c)) {
+                if (preg_match(self::CLASS_RE, $c) || ($tag === 'span' && preg_match('/^ic-[a-z0-9-]{1,40}$/', $c))) {
                     $classes[] = $c;
                 }
             }

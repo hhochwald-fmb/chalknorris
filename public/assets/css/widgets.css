@@ -551,3 +551,13 @@
     background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none;
 }
 .widget[data-look-style="clear"][data-look-color] { --w-fg: var(--look-accent); }
+
+/* Icon-Sticker: Farbe aus Akzent (über „Aussehen“ einstellbar) */
+.sticker.is-icon { color: var(--w-accent); }
+.stage.theme-dark .widget:not([data-look-color]) .sticker.is-icon, .stage.theme-chalk .widget:not([data-look-color]) .sticker.is-icon { color: var(--w-accent); }
+.sticker-icon { width: min(78cqh, 78cqw); height: min(78cqh, 78cqw); stroke-width: 1.75; }
+.widget-body.is-sticker:not(.is-framed) .sticker.is-icon { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 18%)); }
+
+/* Icons im Text-Widget (<span class="ic-name">, das SVG ergänzt text.js beim Anzeigen) */
+.text-content [class^="ic-"] { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; }
+.text-content [class^="ic-"] .icon { width: 100%; height: 100%; stroke-width: 2.2; }
