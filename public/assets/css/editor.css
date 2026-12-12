@@ -83,11 +83,14 @@ body.editor-page {
 .theme-prev-chalk .theme-dot { background: #24463d; color: #f7f3e8; border: 1px dashed #f7f3e8; font-family: var(--font-display); }
 .theme-prev-glass .theme-dot { background: linear-gradient(135deg, #ffffffcc, #ffffff77); color: #1c2321; border: 1px solid #fff; }
 .theme-prev-colorful .theme-dot { background: linear-gradient(90deg, #fff1c9 33%, #dbeafe 33% 66%, #fde2e4 66%); color: #3b2f00; }
-.more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 8px; }
 .more-cell { position: relative; }
 .more-item { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 44px 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: inherit; font-weight: 600; cursor: pointer; text-align: left; color: var(--ink); }
 .more-item:hover { border-color: var(--primary); background: var(--info-bg); }
 .more-item .icon { color: var(--primary); width: 22px; height: 22px; }
+/* Lange Namen (Arbeitssymbole, Ereignis-Countdown) umbrechen statt die Spalte zu verbreitern */
+.more-item > span { min-width: 0; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
+.more-item .icon { flex: none; }
 .more-pin { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .more-pin[aria-pressed="true"] { color: #c79100; }
 .more-pin[aria-pressed="true"] .icon { fill: currentColor; }
