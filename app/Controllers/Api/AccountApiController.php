@@ -9,6 +9,7 @@ use ChalkNorris\Core\Request;
 use ChalkNorris\Core\Response;
 use ChalkNorris\Services\AccountService;
 use ChalkNorris\Services\AuditLog;
+use ChalkNorris\Services\Avatar;
 use ChalkNorris\Services\Auth;
 use ChalkNorris\Services\DataExport;
 use ChalkNorris\Services\Tokens;
@@ -72,6 +73,36 @@ final class AccountApiController
             readfile($path);
             @unlink($path);
         });
+    }
+
+    /** Anzeigename ändern (sichtbar im Kopfbereich und für Kolleginnen in geteilten Ordnern). */
+    public function profile(Request $req): Response
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', (string) $req->input('name', '')) ?? '');
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
+            throw new HttpException(422, 'Bitte prüfe deine Eingaben.', ['name' => 'Der Name muss 2 bis 120 Zeichen lang sein.']);
+        }
+        Database::run('UPDATE users SET name = ? WHERE id = ?', [$name, Auth::id()]);
+        AuditLog::log(Auth::id(), 'user.profile_changed', 'user', Auth::id());
+        return Response::json(['ok' => true, 'message' => 'Name gespeichert.', 'name' => $name, 'avatar' => Avatar::describe(['id' => Auth::id(), 'name' => $name, 'avatar' => Auth::user()['avatar'] ?? null])]);
+    }
+
+    /** Avatar: Bild hochladen (multipart „file“), Icon wählen ({icon, color}) oder entfernen ({clear: true}). */
+    public function avatar(Request $req): Response
+    {
+        $uid = (int) Auth::id();
+        if (isset($_FILES['file'])) {
+            if (($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                throw new HttpException(422, 'Das Bild konnte nicht hochgeladen werden.');
+            }
+            Avatar::setImage($uid, (string) $_FILES['file']['tmp_name']);
+        } elseif ($req->input('clear')) {
+            Avatar::clear($uid);
+        } else {
+            Avatar::setIcon($uid, (string) $req->input('icon', ''), (string) $req->input('color', ''));
+        }
+        $u = Database::one('SELECT id, name, avatar FROM users WHERE id = ?', [$uid]);
+        return Response::json(['ok' => true, 'avatar' => Avatar::describe($u)]);
     }
 
     public function delete(Request $req): Response

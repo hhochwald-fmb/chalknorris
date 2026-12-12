@@ -32,6 +32,7 @@ return static function (Router $r): void {
     $r->get('/present/{id}', [LibraryController::class, 'present'], ['auth' => 'user']);
     $r->get('/remote/{id}', [LibraryController::class, 'remote'], ['auth' => 'user']);
     $r->get('/media/{id}', [FileController::class, 'media'], ['auth' => 'user']);
+    $r->get('/avatar/{id}', [FileController::class, 'avatar'], ['auth' => 'user']);
     $r->get('/thumbs/{id}', [FileController::class, 'thumb'], ['auth' => 'user']);
     $r->get('/datenschutz', [PageController::class, 'privacy']);
     $r->get('/impressum', [PageController::class, 'imprint']);
@@ -65,6 +66,8 @@ return static function (Router $r): void {
     $r->get('/api/auth/me', [AuthApiController::class, 'me'], ['auth' => 'user']);
 
     $r->post('/api/account/password', [AccountApiController::class, 'password'], ['auth' => 'user']);
+    $r->put('/api/account/profile', [AccountApiController::class, 'profile'], ['auth' => 'user']);
+    $r->post('/api/account/avatar', [AccountApiController::class, 'avatar'], ['auth' => 'user']);
     $r->get('/api/account/export', [AccountApiController::class, 'export'], ['auth' => 'user']);
     $r->post('/api/account/delete', [AccountApiController::class, 'delete'], ['auth' => 'user']);
 

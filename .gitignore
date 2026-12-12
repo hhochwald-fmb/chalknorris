@@ -4,6 +4,7 @@
 /storage/logs/*
 /storage/cache/*
 /storage/thumbs/*
+/storage/avatars/*
 !/storage/**/.gitkeep
 /.phpunit.cache/
 /node_modules/

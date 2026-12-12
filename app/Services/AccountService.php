@@ -290,6 +290,7 @@ final class AccountService
         $u = self::target($id);
         self::guardLastAdmin($u);
         $files = Database::all('SELECT path FROM media WHERE user_id = ?', [$id]);
+        Avatar::deleteFiles($id);
         Database::run('DELETE FROM users WHERE id = ?', [$id]);
         foreach ($files as $f) {
             $path = CN_ROOT . '/storage/uploads/' . basename((string) $f['path']);

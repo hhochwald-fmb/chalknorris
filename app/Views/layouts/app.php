@@ -16,7 +16,7 @@
         <?php endif; ?>
     </nav>
     <div class="topbar-user">
-        <a href="/konto" class="nav-link" title="Mein Konto"><?= icon('user') ?><span><?= e($u['name']) ?></span></a>
+        <a href="/konto" class="nav-link nav-user" title="Mein Konto"><span data-role="my-avatar"><?= avatar_html($u) ?></span><span data-role="my-name"><?= e($u['name']) ?></span></a>
         <form method="post" action="/logout">
             <?= csrf_field() ?>
             <button type="submit" class="btn btn-ghost btn-icon" title="Abmelden" aria-label="Abmelden"><?= icon('log-out') ?></button>

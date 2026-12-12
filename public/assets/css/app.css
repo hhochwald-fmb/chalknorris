@@ -619,3 +619,34 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .csv-list { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; }
 .csv-list-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .csv-names { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* ---------- Avatar ---------- */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; object-fit: cover; font-weight: 700; line-height: 1; color: #fff; background: var(--primary); }
+.avatar-sm { width: 28px; height: 28px; font-size: .72rem; }
+.avatar-md { width: 44px; height: 44px; font-size: .95rem; }
+.avatar-lg { width: 96px; height: 96px; font-size: 2rem; }
+.avatar .icon { width: 58%; height: 58%; }
+.avatar-initials { background: #2f6b5a; color: #fff; letter-spacing: .02em; }
+.topbar .avatar-initials { background: var(--chalk-yellow, #f2b544); color: #1c2321; }
+.avatar-c-yellow { background: #f6c945; color: #3a2a00; }
+.avatar-c-orange { background: #f08a3c; color: #fff; }
+.avatar-c-red { background: #d64545; color: #fff; }
+.avatar-c-pink { background: #e0569a; color: #fff; }
+.avatar-c-purple { background: #7c5cd6; color: #fff; }
+.avatar-c-blue { background: #3b74d9; color: #fff; }
+.avatar-c-teal { background: #1f9b8f; color: #fff; }
+.avatar-c-green { background: #3f9b4b; color: #fff; }
+.avatar-c-gray { background: #7b8580; color: #fff; }
+.avatar-c-dark { background: #1f2522; color: #f2b544; }
+.nav-user { gap: 8px; }
+.profile-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; min-width: 240px; }
+.profile-actions .hint { flex-basis: 100%; }
+.avatar-picker { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 4px 12px 12px; margin-bottom: 14px; }
+.avatar-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.avatar-color { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.avatar-color[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.avatar-icons { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 8px; }
+.avatar-icons .avatar { border: 0; cursor: pointer; }
+.avatar-icons .avatar:hover, .avatar-icons .avatar:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.profile-form .btn { justify-self: start; }

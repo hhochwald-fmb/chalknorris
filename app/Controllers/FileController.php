@@ -7,6 +7,7 @@ use ChalkNorris\Core\HttpException;
 use ChalkNorris\Core\Request;
 use ChalkNorris\Core\Response;
 use ChalkNorris\Services\Access;
+use ChalkNorris\Services\Avatar;
 use ChalkNorris\Services\DeckService;
 use ChalkNorris\Services\MediaService;
 
@@ -17,6 +18,19 @@ final class FileController
     {
         $m = Access::mediaForView((int) $id);
         return MediaService::serveFile(MediaService::dir() . '/' . basename((string) $m['path']), (string) $m['mime'], (string) $m['original_name']);
+    }
+
+    /**
+     * Profilbild. Sehen dürfen es angemeldete Personen (wie den Namen, z. B. in geteilten Ordnern).
+     * TODO(Entscheidung): ggf. auf Personen mit gemeinsamen Ordnern beschränken.
+     */
+    public function avatar(Request $req, string $id): Response
+    {
+        $f = Avatar::file((int) $id);
+        if ($f === null) {
+            throw new HttpException(404, 'Kein Profilbild.');
+        }
+        return MediaService::serveFile($f['path'], $f['mime']);
     }
 
     public function thumb(Request $req, string $id): Response

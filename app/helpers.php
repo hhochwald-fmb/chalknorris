@@ -66,3 +66,16 @@ function now(): string
 {
     return date('Y-m-d H:i:s');
 }
+
+/** Avatar einer Person (Bild, Icon oder Initialen) als HTML; Farben nur über Klassen (CSP). */
+function avatar_html(array $user, string $size = 'sm'): string
+{
+    $a = \ChalkNorris\Services\Avatar::describe($user);
+    $cls = 'avatar avatar-' . e($size);
+    return match ($a['type']) {
+        'img' => '<img class="' . $cls . '" src="' . e($a['url']) . '" alt="" width="64" height="64">',
+        'icon' => '<span class="' . $cls . ' avatar-c-' . e($a['color']) . '" aria-hidden="true">' . icon($a['icon']) . '</span>',
+        default => '<span class="' . $cls . ' avatar-initials" aria-hidden="true">' . e($a['text']) . '</span>',
+    };
+}
+

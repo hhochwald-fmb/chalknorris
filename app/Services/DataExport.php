@@ -17,7 +17,7 @@ final class DataExport
     public static function build(int $userId): string
     {
         $user = Database::one(
-            'SELECT id, name, email, role, status, email_verified_at, privacy_accepted_at, approved_at, last_login_at,
+            'SELECT id, name, avatar, email, role, status, email_verified_at, privacy_accepted_at, approved_at, last_login_at,
                     storage_quota_mb, preferences, created_at, updated_at FROM users WHERE id = ?',
             [$userId]
         );
@@ -106,6 +106,10 @@ final class DataExport
             if (is_file($file)) {
                 $zip->addFile($file, 'medien/' . self::mediaName($m));
             }
+        }
+        $avatar = Avatar::file($userId);
+        if ($avatar !== null) {
+            $zip->addFile($avatar['path'], 'profilbild.' . pathinfo($avatar['path'], PATHINFO_EXTENSION));
         }
         $zip->close();
         foreach ($chalkFiles as $p) {

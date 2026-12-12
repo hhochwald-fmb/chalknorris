@@ -31,7 +31,7 @@ final class Installer
             $ext('curl', 'PHP-Erweiterung curl (Online-Updates)', false, 'Ohne curl lassen sich Updates nur als ZIP hochladen.'),
             $ext('fileinfo', 'PHP-Erweiterung fileinfo (Dateityp-Prüfung bei Uploads)', true, 'Beim Hoster aktivieren.'),
         ];
-        foreach (['config', 'storage', 'storage/uploads', 'storage/logs', 'storage/cache', 'storage/tmp', 'storage/thumbs', 'storage/backups'] as $dir) {
+        foreach (['config', 'storage', 'storage/uploads', 'storage/logs', 'storage/cache', 'storage/tmp', 'storage/thumbs', 'storage/backups', 'storage/avatars'] as $dir) {
             $path = CN_ROOT . '/' . $dir;
             if (!is_dir($path)) {
                 @mkdir($path, 0770, true);

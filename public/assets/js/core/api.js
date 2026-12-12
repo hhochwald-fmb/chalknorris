@@ -23,7 +23,9 @@ async function request(method, url, body) {
         headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken() },
         credentials: 'same-origin',
     };
-    if (body !== undefined) {
+    if (body instanceof FormData) {
+        opts.body = body; // multipart, Content-Type setzt der Browser
+    } else if (body !== undefined) {
         opts.headers['Content-Type'] = 'application/json';
         opts.body = JSON.stringify(body);
     }
@@ -51,4 +53,6 @@ export const api = {
     put: (url, body = {}) => request('PUT', url, body),
     patch: (url, body = {}) => request('PATCH', url, body),
     del: (url) => request('DELETE', url),
+    /** Datei(en) als FormData senden. */
+    upload: (url, formData) => request('POST', url, formData),
 };

@@ -45,7 +45,7 @@ final class Auth
     private static function loadActive(int $id): ?array
     {
         return Database::one(
-            "SELECT id, name, email, role, status, storage_quota_mb, preferences, last_login_at, created_at
+            "SELECT id, name, avatar, email, role, status, storage_quota_mb, preferences, last_login_at, created_at
              FROM users WHERE id = ? AND status = 'active'",
             [$id]
         );
