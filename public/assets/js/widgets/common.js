@@ -102,6 +102,33 @@ export async function openClassListManager(selectId = null) {
     const saveBtn = el('button', { type: 'button', class: 'btn btn-primary' }, icon('save'), 'Speichern');
     const delBtn = el('button', { type: 'button', class: 'btn btn-ghost-danger' }, icon('trash-2'), 'Liste löschen');
     const closeBtn = el('button', { type: 'button', class: 'btn' }, 'Schließen');
+    const csvBtn = el('button', { type: 'button', class: 'btn btn-sm' }, icon('file-spreadsheet'), 'Aus CSV-Datei …');
+    csvBtn.addEventListener('click', async () => {
+        const { importClassListCsv } = await import('./classlist-import.js');
+        const lists = await importClassListCsv();
+        if (!lists?.length) return;
+        if (lists.length === 1) {
+            // Eine Liste: ins Formular übernehmen, gespeichert wird wie gewohnt
+            if (!current || !nameInput.value.trim()) nameInput.value = lists[0].name;
+            namesInput.value = lists[0].names.join('\n');
+            updateCount();
+            toast('Namen übernommen – prüfen und speichern.');
+            return;
+        }
+        // Mehrere Klassen: direkt als neue Listen anlegen
+        let ok = 0;
+        for (const l of lists) {
+            try {
+                await api.post('/api/class-lists', { name: l.name, names: l.names });
+                ok++;
+            } catch (err) {
+                toast(`${l.name}: ${err.message}`, 'error');
+            }
+        }
+        await refreshLists();
+        fill();
+        if (ok) toast(`${ok} Klassenlisten angelegt.`);
+    });
 
     const dlg = el('dialog', { class: 'dialog dialog-wide' },
         el('div', { class: 'form' },
@@ -110,7 +137,8 @@ export async function openClassListManager(selectId = null) {
             errorBox,
             el('label', { class: 'field' }, el('span', {}, 'Liste'), select),
             el('label', { class: 'field' }, el('span', {}, 'Name der Liste'), nameInput),
-            el('label', { class: 'field' }, el('span', {}, 'Namen'), namesInput, count, el('small', { class: 'hint' }, 'Tipp: Du kannst eine Spalte aus einer Tabelle hineinkopieren.')),
+            el('label', { class: 'field' }, el('span', {}, 'Namen'), namesInput, count, el('small', { class: 'hint' }, 'Tipp: Du kannst eine Spalte aus einer Tabelle hineinkopieren oder eine CSV-Datei (z. B. aus Excel oder der Schulverwaltung) einlesen.')),
+            el('div', { class: 'csv-row' }, csvBtn),
             el('div', { class: 'dialog-actions dialog-actions-split' }, delBtn, el('span', { class: 'spacer' }), closeBtn, saveBtn)));
     document.body.append(dlg);
 

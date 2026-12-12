@@ -610,3 +610,12 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .media-use.is-used { background: var(--info-bg); color: var(--primary); }
 .media-lib-hint { display: flex; align-items: center; gap: 6px; margin: 0; }
 .media-usage { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
+
+/* ---------- Klassenliste aus CSV ---------- */
+.csv-row { display: flex; justify-content: flex-start; margin-top: -4px; }
+.csv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+@media (max-width: 640px) { .csv-grid { grid-template-columns: 1fr; } }
+.csv-preview { display: grid; gap: 10px; max-height: 34vh; overflow: auto; }
+.csv-list { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; }
+.csv-list-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.csv-names { display: flex; flex-wrap: wrap; gap: 5px; }
