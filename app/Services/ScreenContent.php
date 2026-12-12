@@ -50,12 +50,27 @@ final class ScreenContent
                 'locked' => (bool) ($w['locked'] ?? false),
                 'config' => self::cleanConfig(is_array($w['config'] ?? null) ? $w['config'] : []),
             ];
+            $look = self::look($w['look'] ?? null);
+            if ($look !== null) {
+                $widgets[count($widgets) - 1]['look'] = $look;
+            }
         }
         $out = ['theme' => $theme, 'widgets' => $widgets];
         if (strlen((string) json_encode($out)) > self::MAX_BYTES) {
             throw new HttpException(413, 'Der Screen ist zu groß. Entferne einige Widgets oder kürze Texte.');
         }
         return $out;
+    }
+
+    /** Aussehen pro Widget (siehe public/assets/js/screen/looks.js); null = Standard. */
+    private static function look(mixed $look): ?array
+    {
+        if (!is_array($look)) {
+            return null;
+        }
+        $style = in_array($look['style'] ?? '', ['card', 'flat', 'outline', 'note', 'chalk', 'clear'], true) ? $look['style'] : 'auto';
+        $color = in_array($look['color'] ?? '', ['yellow', 'orange', 'red', 'pink', 'purple', 'blue', 'teal', 'green', 'gray', 'dark'], true) ? $look['color'] : '';
+        return $style === 'auto' && $color === '' ? null : ['style' => $style, 'color' => $color];
     }
 
     private static function num(mixed $v, float $min, float $max): float

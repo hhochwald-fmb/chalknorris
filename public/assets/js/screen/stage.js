@@ -2,6 +2,7 @@
 // Wird vom Editor (mode 'edit') und später beim Präsentieren (mode 'present') verwendet.
 // Positionen und Größen der Widgets sind Prozentwerte relativ zur Bühne.
 
+import { applyLook, normalizeLook } from './looks.js';
 import { applyBackground } from './backgrounds.js';
 import { getWidget } from '../widgets/registry.js';
 import { COLORFUL } from './themes.js';
@@ -74,6 +75,7 @@ export class Stage {
         this.items.set(data.uid, item);
         this.position(item);
         this.colorize(item);
+        applyLook(node, data.look);
         node.classList.toggle('is-locked', !!data.locked);
         this.layer.append(node);
         this.renderWidget(item);
@@ -138,6 +140,15 @@ export class Stage {
         s.width = `${w}%`;
         s.height = `${h}%`;
         s.zIndex = String(10 + (z ?? 1));
+    }
+
+    /** Aussehen (Stil/Farbe) eines Widgets ändern. */
+    setLook(uidValue, look) {
+        const item = this.items.get(uidValue);
+        if (!item) return;
+        item.data.look = normalizeLook(look);
+        if (item.data.look.style === 'auto' && !item.data.look.color) delete item.data.look;
+        applyLook(item.node, item.data.look);
     }
 
     colorize(item) {

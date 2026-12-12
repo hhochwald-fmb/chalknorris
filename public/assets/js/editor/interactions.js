@@ -35,16 +35,18 @@ export class EditLayer {
             const b = el('button', { type: 'button', class: 'wc-btn', title: label, 'aria-label': label, dataset: { action: name } }, icon(ic));
             b.addEventListener('click', (ev) => {
                 ev.stopPropagation();
-                if (this.selected) this.cb.onAction(name, this.selected);
+                if (this.selected) this.cb.onAction(name, this.selected, b);
             });
             return b;
         };
         const lockBtn = btn('lock', 'lock-open', 'Sperren');
         const bar = el('div', { class: 'widget-chrome', role: 'toolbar', 'aria-label': 'Widget' },
             el('span', { class: 'wc-grip', title: 'Ziehen zum Verschieben', 'aria-hidden': 'true' }, icon('grip')),
+            btn('look', 'palette', 'Aussehen: Stil und Farbe'),
             btn('settings', 'settings', 'Einstellungen (E)'),
             btn('duplicate', 'copy', 'Duplizieren (Strg+D)'),
             btn('front', 'bring-to-front', 'In den Vordergrund'),
+            btn('back', 'send-to-back', 'In den Hintergrund'),
             lockBtn,
             btn('delete', 'trash-2', 'Löschen (Entf)'));
         const handles = ['e', 's', 'se', 'w', 'sw'].map((dir) => el('div', { class: `resize-handle rh-${dir}`, dataset: { dir }, 'aria-hidden': 'true' }));

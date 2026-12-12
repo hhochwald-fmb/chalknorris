@@ -1,6 +1,7 @@
 // Vorschaubilder: Screen vereinfacht auf ein Canvas zeichnen und als WebP (Fallback PNG) liefern.
 // Jedes Widget kann eine eigene thumb()-Funktion haben, sonst wird eine Karte mit Namen gezeichnet.
 
+import { lookColors } from './looks.js';
 import { drawBackground } from './backgrounds.js';
 import { getWidget } from '../widgets/registry.js';
 import { THEME_COLORS, COLORFUL } from './themes.js';
@@ -32,16 +33,25 @@ export async function renderThumbnail(screen) {
     for (const w of widgets) {
         const def = getWidget(w.type);
         const r = { x: (w.x / 100) * THUMB_W, y: (w.y / 100) * THUMB_H, w: (w.w / 100) * THUMB_W, h: (w.h / 100) * THUMB_H };
-        const colors = { ...THEME_COLORS[theme] ?? THEME_COLORS.light };
+        let colors = { ...THEME_COLORS[theme] ?? THEME_COLORS.light };
         if (theme === 'colorful') colors.bg = COLORFUL[(parseInt(w.uid.slice(0, 4), 16) || 0) % COLORFUL.length];
+        if (w.look) colors = lookColors(w.look, colors);
         const config = { ...(def?.defaults() ?? {}), ...(w.config ?? {}) };
-        const transparent = (w.type === 'text' && config.note === 'none') || w.type === 'trafficlight' || (w.type === 'image' && !config.frame);
+        const transparent = colors.transparent || (w.type === 'text' && config.note === 'none') || w.type === 'trafficlight' || (w.type === 'image' && !config.frame);
+        if (colors.border) {
+            c.save();
+            c.strokeStyle = colors.border;
+            c.lineWidth = 1.5;
+            roundRect(c, r.x, r.y, r.w, r.h, Math.min(10, r.w * 0.06));
+            c.stroke();
+            c.restore();
+        }
         if (!transparent) {
             c.save();
             c.shadowColor = 'rgba(0,0,0,.18)';
             c.shadowBlur = 6;
             c.shadowOffsetY = 2;
-            c.fillStyle = noteColor(config) ?? colors.bg;
+            c.fillStyle = (w.look?.color || w.look?.style === 'note' ? null : noteColor(config)) ?? colors.bg;
             roundRect(c, r.x, r.y, r.w, r.h, Math.min(10, r.w * 0.06));
             c.fill();
             c.restore();

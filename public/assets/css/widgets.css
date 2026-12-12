@@ -517,3 +517,37 @@
 .video-gate:not(:disabled):hover .video-gate-play { transform: scale(1.06); }
 .video-gate-title { font-weight: 700; font-size: max(13px, 6cqmin); max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .video-gate-hint { font-size: max(10px, 3.4cqmin); color: #bbb; }
+
+/* ---------- Aussehen pro Widget (looks.js) ----------
+   Farbe: überschreibt die Theme-Variablen für dieses Widget. Stil: Rahmen/Hintergrund/Schatten. */
+.widget[data-look-color] { --w-bg: var(--look-bg); --w-fg: var(--look-fg); --w-accent: var(--look-accent); --w-accent-ink: #fff; --w-muted: color-mix(in srgb, var(--look-fg) 65%, transparent); --w-soft: color-mix(in srgb, var(--look-accent) 14%, transparent); --w-line: color-mix(in srgb, var(--look-accent) 30%, transparent); }
+.widget[data-look-color="dark"] { --w-accent-ink: #2a1f00; --w-soft: rgb(255 255 255 / 10%); }
+.theme-colorful .widget[data-look-color] .widget-body, .theme-colorful .widget[data-look-color] .text-wrap { background: var(--w-bg); }
+
+.widget[data-look-style="card"] .widget-body, .widget[data-look-style="card"] .text-wrap {
+    background: var(--w-bg); border: 1px solid var(--w-line); box-shadow: 0 2px 6px rgb(0 0 0 / 10%), 0 10px 30px rgb(0 0 0 / 14%); backdrop-filter: none;
+}
+.widget[data-look-style="flat"] .widget-body, .widget[data-look-style="flat"] .text-wrap {
+    background: var(--w-bg); border: 0; box-shadow: none; backdrop-filter: none;
+}
+.widget[data-look-style="outline"] { --w-fg: var(--look-accent, currentColor); }
+.widget[data-look-style="outline"] .widget-body, .widget[data-look-style="outline"] .text-wrap {
+    background: transparent; box-shadow: none; backdrop-filter: none;
+    border: calc(var(--sw) * 0.003) solid var(--look-accent, var(--w-fg));
+}
+.stage.theme-dark .widget[data-look-style="outline"]:not([data-look-color]), .stage.theme-chalk .widget[data-look-style="outline"]:not([data-look-color]) { --w-fg: #f4f1e8; }
+.widget[data-look-style="note"] { --w-bg: var(--look-bg, #fff3b0); --w-fg: var(--look-fg, #2d2a1f); --w-muted: rgb(0 0 0 / 55%); --w-soft: rgb(0 0 0 / 7%); --w-line: rgb(0 0 0 / 10%); }
+.widget[data-look-style="note"] .widget-body, .widget[data-look-style="note"] .text-wrap {
+    background: linear-gradient(225deg, rgb(0 0 0 / 10%) 0 calc(var(--sw) * 0.012), var(--w-bg) calc(var(--sw) * 0.012));
+    border: 0; border-radius: 2px; backdrop-filter: none;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 12px 20px -8px rgb(0 0 0 / 35%);
+}
+.widget[data-look-style="chalk"] { --w-fg: #f7f3e8; --w-muted: #c5d2cc; --w-soft: rgb(255 255 255 / 12%); --w-line: rgb(247 243 232 / 45%); --w-accent: var(--look-accent, #f2b544); --w-accent-ink: #2a1f00; }
+.widget[data-look-style="chalk"] .widget-body, .widget[data-look-style="chalk"] .text-wrap {
+    background: rgb(20 40 34 / 35%); box-shadow: none; backdrop-filter: none; font-family: var(--font-display);
+    border: calc(var(--sw) * 0.002) dashed rgb(247 243 232 / 70%);
+}
+.widget[data-look-style="clear"] .widget-body, .widget[data-look-style="clear"] .text-wrap {
+    background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none;
+}
+.widget[data-look-style="clear"][data-look-color] { --w-fg: var(--look-accent); }

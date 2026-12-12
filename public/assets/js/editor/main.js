@@ -1,6 +1,7 @@
 // Screen-Editor: Bühne, Widget-Leiste, Screen-Leiste, Einstellungen, Hintergründe,
 // Rückgängig/Wiederholen, automatisches Speichern (1 s) und Vorschaubilder.
 
+import { lookPicker, openLookPopover } from './look-picker.js';
 import Sortable from '../../vendor/sortable/sortable.esm.js';
 import { api } from '../core/api.js';
 import { el, icon, toast, confirmDialog, promptDialog } from '../core/ui.js';
@@ -372,7 +373,7 @@ function freeSpot(w, h) {
     return { x: Math.round(best.x * 10) / 10, y: Math.round(best.y * 10) / 10 };
 }
 
-async function widgetAction(name, wuid) {
+async function widgetAction(name, wuid, anchor = null) {
     const item = stage.get(wuid);
     if (!item) return;
     switch (name) {
@@ -390,6 +391,20 @@ async function widgetAction(name, wuid) {
             layer.select(copy.uid);
             markDirty();
             commit('Duplizieren');
+            break;
+        }
+        case 'look':
+            openLookPopover(anchor ?? item.node, item.data.look, (look) => setWidgetLook(wuid, look));
+            break;
+        case 'back': {
+            // Ganz nach hinten: alle anderen eine Ebene nach vorn schieben
+            for (const other of stage.items.values()) {
+                if (other !== item) { other.data.z = (other.data.z ?? 1) + 1; stage.position(other); }
+            }
+            item.data.z = 0;
+            stage.position(item);
+            markDirty();
+            commit('Hintergrund-Ebene');
             break;
         }
         case 'front':
@@ -451,6 +466,13 @@ function panelShell(title, ...content) {
     $('[data-role="panel"]').replaceChildren(el('div', { class: 'panel-head' }, el('h2', {}, title), close), el('div', { class: 'panel-body' }, ...content));
 }
 
+/** Aussehen setzen (Schnellleiste und Einstellungs-Panel). */
+function setWidgetLook(wuid, look) {
+    stage.setLook(wuid, look);
+    markDirty();
+    commitSoon();
+}
+
 function refreshSettingsPanel() {
     const item = layer.selected ? stage.get(layer.selected) : null;
     if (!item || !item.def) {
@@ -467,8 +489,11 @@ function refreshSettingsPanel() {
         markDirty();
         commitSoon();
     });
-    if (fields.length === 0) form.append(el('p', { class: 'hint' }, 'Dieses Widget hat keine Einstellungen.'));
-    panelShell(`${item.def.label} – Einstellungen`, form);
+    if (fields.length === 0) form.append(el('p', { class: 'hint' }, 'Dieses Widget hat keine weiteren Einstellungen.'));
+    const look = el('details', { class: 'look-section', open: true },
+        el('summary', {}, icon('palette'), 'Aussehen'),
+        lookPicker(item.data.look, (l) => setWidgetLook(item.data.uid, l)));
+    panelShell(`${item.def.label} – Einstellungen`, look, form);
 }
 
 function renderBackgroundPanel() {
