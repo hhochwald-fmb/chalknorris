@@ -583,3 +583,30 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .install-card input[readonly] { font-family: ui-monospace, monospace; font-size: .8rem; }
 .mono { font-family: ui-monospace, monospace; font-size: .8rem; }
 .legal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; font-size: .9rem; }
+
+/* ---------- Bibliothek: Meine Medien ---------- */
+.media-lib { display: grid; gap: 14px; border-radius: var(--radius); outline: 2px dashed transparent; outline-offset: 6px; transition: outline-color .15s; }
+.media-lib.is-over { outline-color: var(--primary); background: var(--info-bg); }
+.media-lib-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.media-lib-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.media-meter { display: grid; gap: 4px; min-width: 200px; font-size: .8rem; color: var(--muted); }
+.media-meter-bar { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.media-meter-bar > span { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
+.media-meter-bar.is-full > span { background: var(--danger, #c0392b); }
+.media-chips { margin: 0; }
+.media-chips .tag-chip { gap: 6px; }
+.media-chips .tag-chip .icon { width: 15px; height: 15px; }
+.media-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.media-lib-grid .empty-state { grid-column: 1 / -1; }
+.media-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
+.media-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm, 0 2px 8px rgb(0 0 0 / 8%)); }
+.media-card-prev { display: block; aspect-ratio: 4 / 3; background: var(--surface-2); }
+.media-card-prev img, .media-card-prev .media-icon { width: 100%; height: 100%; object-fit: cover; border-radius: 0; aspect-ratio: auto; }
+.media-card-body { display: grid; gap: 3px; padding: 8px 10px 8px; }
+.media-card-name { font-weight: 600; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-card-meta { font-size: .75rem; color: var(--muted); }
+.media-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+.media-use { background: var(--surface-2); color: var(--muted); font-weight: 500; }
+.media-use.is-used { background: var(--info-bg); color: var(--primary); }
+.media-lib-hint { display: flex; align-items: center; gap: 6px; margin: 0; }
+.media-usage { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-height: 50vh; overflow: auto; }

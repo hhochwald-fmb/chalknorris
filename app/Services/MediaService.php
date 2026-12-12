@@ -105,6 +105,80 @@ final class MediaService
         return $m;
     }
 
+    /** Anzeigename bereinigen (wie beim Upload); die Dateiendung bleibt erhalten. */
+    public static function cleanName(string $name, string $old): string
+    {
+        $name = trim(preg_replace('/[^\p{L}\p{N} ._()-]/u', '_', $name) ?? '');
+        if ($name === '' || trim($name, '._ ') === '') {
+            throw new HttpException(422, 'Bitte gib einen Namen ein.', ['name' => 'Bitte gib einen Namen ein.']);
+        }
+        $ext = pathinfo($old, PATHINFO_EXTENSION);
+        if ($ext !== '' && strcasecmp(pathinfo($name, PATHINFO_EXTENSION), $ext) !== 0) {
+            $name .= '.' . $ext;
+        }
+        return mb_substr($name, 0, 200);
+    }
+
+    /**
+     * Wo werden die eigenen Medien verwendet? mediaId => Liste der Screens [deck_id, deck, screen_id, screen].
+     * Durchsucht Screens nicht gelöschter Abläufe; aufgeführt werden nur Abläufe, die die Person sehen darf
+     * (andere zählen unter „hidden“). Ein Durchlauf für alle Medien, keine eigene Verweistabelle.
+     */
+    public static function usage(int $userId, ?int $onlyId = null): array
+    {
+        $own = array_map('intval', array_column(Database::all('SELECT id FROM media WHERE user_id = ?' . ($onlyId ? ' AND id = ?' : ''), $onlyId ? [$userId, $onlyId] : [$userId]), 'id'));
+        if ($own === []) {
+            return [];
+        }
+        $own = array_flip($own);
+        $rows = Database::all(
+            "SELECT s.id, s.title, s.content, s.background, d.id AS deck_id, d.title AS deck_title, d.user_id, d.folder_id, d.is_template, d.deleted_at
+               FROM screens s JOIN decks d ON d.id = s.deck_id
+              WHERE s.deleted_at IS NULL AND d.deleted_at IS NULL
+                AND (s.content LIKE '%\"mediaId%' OR s.background LIKE '%\"mediaId%')
+              ORDER BY d.title, s.position"
+        );
+        $out = [];
+        $visible = [];
+        foreach ($rows as $r) {
+            $ids = [];
+            self::collectIds(json_decode((string) $r['content'], true), $ids);
+            self::collectIds(json_decode((string) $r['background'], true), $ids);
+            foreach (array_unique($ids) as $id) {
+                if (!isset($own[$id])) {
+                    continue;
+                }
+                $deckId = (int) $r['deck_id'];
+                $visible[$deckId] ??= Access::deckPermission($r, $userId) !== null;
+                $out[$id][] = $visible[$deckId]
+                    ? ['deck_id' => $deckId, 'deck' => $r['deck_title'], 'screen_id' => (int) $r['id'], 'screen' => $r['title']]
+                    : ['hidden' => true];
+            }
+        }
+        return $out;
+    }
+
+    /** Alle Werte von mediaId/mediaIds in einer verschachtelten Struktur einsammeln. */
+    private static function collectIds(mixed $node, array &$ids): void
+    {
+        if (!is_array($node)) {
+            return;
+        }
+        foreach ($node as $k => $v) {
+            if ($k === 'mediaId' && is_numeric($v)) {
+                $ids[] = (int) $v;
+            } elseif ($k === 'mediaIds' && is_array($v)) {
+                foreach ($v as $x) {
+                    if (is_numeric($x)) {
+                        $ids[] = (int) $x;
+                    }
+                }
+            } elseif (is_array($v)) {
+                self::collectIds($v, $ids);
+            }
+        }
+    }
+
     public static function delete(array $media): void
     {
         Database::run('DELETE FROM media WHERE id = ?', [$media['id']]);

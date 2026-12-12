@@ -24,10 +24,15 @@ final class MediaApiController
             $params[] = $type;
         }
         $rows = Database::all("SELECT id, type, original_name, size_bytes, mime, created_at FROM media WHERE $where ORDER BY id DESC LIMIT 500", $params);
+        // Verwendung nur für die Verwaltung in der Bibliothek (?usage=1), der Auswahldialog braucht sie nicht
+        $usage = !empty($req->query['usage']) ? MediaService::usage($uid) : null;
         foreach ($rows as &$r) {
             $r['id'] = (int) $r['id'];
             $r['size_bytes'] = (int) $r['size_bytes'];
             $r['url'] = '/media/' . $r['id'];
+            if ($usage !== null) {
+                $r['used_in'] = $usage[$r['id']] ?? [];
+            }
         }
         unset($r);
         return Response::json([
@@ -70,6 +75,22 @@ final class MediaApiController
             throw new HttpException(422, 'Es wurde keine Datei übertragen.');
         }
         return Response::json(MediaService::upload((int) Auth::id(), $_FILES['file']), 201);
+    }
+
+    /** Umbenennen (nur der Anzeigename; die Datei selbst bleibt unverändert). */
+    public function update(Request $req, string $id): Response
+    {
+        $m = Access::media((int) $id);
+        $name = MediaService::cleanName((string) $req->input('name', ''), (string) $m['original_name']);
+        Database::run('UPDATE media SET original_name = ? WHERE id = ?', [$name, $m['id']]);
+        return Response::json(['ok' => true, 'original_name' => $name]);
+    }
+
+    /** Wo wird die Datei verwendet? (vor dem Löschen) */
+    public function usage(Request $req, string $id): Response
+    {
+        $m = Access::media((int) $id);
+        return Response::json(['used_in' => MediaService::usage((int) Auth::id(), (int) $m['id'])[(int) $m['id']] ?? []]);
     }
 
     public function delete(Request $req, string $id): Response

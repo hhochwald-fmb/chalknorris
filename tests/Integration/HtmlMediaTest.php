@@ -74,4 +74,28 @@ final class HtmlMediaTest extends DatabaseTestCase
         $this->assertSame([(int) $used['id']], $ids);
         $this->assertNotContains((int) $unused['id'], $ids);
     }
+
+    public function testUsageFindsWidgetsAndBackgroundsAndRenameKeepsExtension(): void
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $me = $this->user();
+        $a = MediaService::store($me, $this->file($png), 'a.png');
+        $b = MediaService::store($me, $this->file($png), 'b.png');
+        $c = MediaService::store($me, $this->file($png), 'c.png');
+        $deck = DeckService::create($me, 'Medien', null);
+        $sid = (int) Database::one('SELECT id FROM screens WHERE deck_id = ?', [$deck])['id'];
+        $content = ['theme' => 'light', 'widgets' => [['uid' => 'w1', 'type' => 'image', 'config' => ['mediaId' => $a['id']]], ['uid' => 'w2', 'type' => 'slides', 'config' => ['mediaIds' => [$b['id']]]]]];
+        Database::run('UPDATE screens SET content = ?, background = ? WHERE id = ?', [json_encode($content), json_encode(['type' => 'image', 'mediaId' => $a['id']]), $sid]);
+
+        $usage = MediaService::usage($me);
+        $this->assertCount(1, $usage[$a['id']]);
+        $this->assertSame('Medien', $usage[$a['id']][0]['deck']);
+        $this->assertCount(1, $usage[$b['id']]);
+        $this->assertArrayNotHasKey($c['id'], $usage);
+
+        $this->assertSame('Versuch 1.png', MediaService::cleanName('Versuch 1', 'a.png'));
+        $this->assertSame('x_y_.png', MediaService::cleanName('x/y>', 'a.png'));
+        $this->expectException(\ChalkNorris\Core\HttpException::class);
+        MediaService::cleanName(' .. ', 'a.png');
+    }
 }

@@ -6,6 +6,7 @@ import { el, icon, toast, confirmDialog, promptDialog, formatDate, cancelButton 
 import { applyBackground } from '../screen/backgrounds.js';
 import { openClassListManager } from '../widgets/common.js';
 import { exportDeck, openImportDialog, openAiDialog } from '../library/exchange.js';
+import { renderMedia } from '../library/media.js';
 import { openShareDialog, openSendDialog, openTemplateDialog, renderTemplates } from '../library/sharing.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -31,7 +32,7 @@ const state = {
 // ---------------------------------------------------------------- Laden
 
 async function load() {
-    const params = new URLSearchParams({ view: state.view === 'templates' ? 'shared' : state.view, sort: state.sort });
+    const params = new URLSearchParams({ view: ['templates', 'media'].includes(state.view) ? 'shared' : state.view, sort: state.sort });
     if (state.view === 'folder') params.set('folder', state.folder ?? '');
     if (state.q) params.set('q', state.q);
     if (state.tag) params.set('tag', state.tag);
@@ -41,7 +42,10 @@ async function load() {
         state.shared = data.shared ?? [];
         renderTree();
         renderHead();
-        if (state.view === 'trash') renderTrash(data.trash);
+        if (state.view === 'media') {
+            $('[data-role="tags"]').replaceChildren();
+            await renderMedia($('[data-role="content"]'), { menu: popupMenu });
+        } else if (state.view === 'trash') renderTrash(data.trash);
         else if (state.view === 'templates') {
             $('[data-role="tags"]').replaceChildren();
             renderTemplates($('[data-role="content"]'), { menu: popupMenu, reload: load });
@@ -324,7 +328,7 @@ function chooseFolder(title, excludeId = null) {
 // ---------------------------------------------------------------- Kopfbereich
 
 function renderHead() {
-    const titles = { all: 'Alle Abläufe', recent: 'Zuletzt benutzt', trash: 'Papierkorb', templates: 'Vorlagen', shared: 'Geteilt mit mir' };
+    const titles = { all: 'Alle Abläufe', recent: 'Zuletzt benutzt', trash: 'Papierkorb', templates: 'Vorlagen', shared: 'Geteilt mit mir', media: 'Meine Medien' };
     const crumb = $('[data-role="breadcrumb"]');
     crumb.replaceChildren();
     let title = titles[state.view] ?? '';
@@ -349,7 +353,7 @@ function renderHead() {
     }
     $('[data-role="view-title"]').textContent = title;
     document.title = `${title} · ChalkNorris`;
-    $('.lib-tools').hidden = ['trash', 'templates', 'shared'].includes(state.view);
+    $('.lib-tools').hidden = ['trash', 'templates', 'shared', 'media'].includes(state.view);
 }
 
 function renderTags(tags) {

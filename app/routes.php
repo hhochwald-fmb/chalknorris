@@ -140,6 +140,8 @@ return static function (Router $r): void {
     $r->get('/api/media', [MediaApiController::class, 'index'], $u);
     $r->get('/api/media/backgrounds', [MediaApiController::class, 'backgrounds'], $u);
     $r->post('/api/media', [MediaApiController::class, 'upload'], $u);
+    $r->patch('/api/media/{id}', [MediaApiController::class, 'update'], $u);
+    $r->get('/api/media/{id}/usage', [MediaApiController::class, 'usage'], $u);
     $r->delete('/api/media/{id}', [MediaApiController::class, 'delete'], $u);
     $r->get('/api/class-lists', [ClassListApiController::class, 'index'], $u);
     $r->post('/api/class-lists', [ClassListApiController::class, 'create'], $u);

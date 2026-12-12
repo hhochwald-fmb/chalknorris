@@ -17,6 +17,7 @@
         </div>
         <div class="lib-tree" data-role="tree"></div>
         <nav class="lib-nav lib-nav-bottom">
+            <button type="button" class="lib-link" data-view="media"><?= icon('images') ?><span>Meine Medien</span></button>
             <button type="button" class="lib-link" data-action="class-lists"><?= icon('users') ?><span>Klassenlisten</span></button>
             <button type="button" class="lib-link" data-view="trash"><?= icon('trash-2') ?><span>Papierkorb</span></button>
         </nav>
