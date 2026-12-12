@@ -34,8 +34,10 @@ final class AccountApiController
         }
         Database::run('UPDATE users SET password_hash = ? WHERE id = ?', [AccountService::hash($new), Auth::id()]);
         Tokens::deleteForUser((int) Auth::id(), 'remember');
+        // Andere angemeldete Geräte abmelden, dieses bleibt angemeldet
+        Auth::refreshPasswordMark();
         AuditLog::log(Auth::id(), 'user.password_changed', 'user', Auth::id());
-        return Response::json(['ok' => true, 'message' => 'Dein Passwort wurde geändert.']);
+        return Response::json(['ok' => true, 'message' => 'Dein Passwort wurde geändert. Andere Geräte wurden abgemeldet.', 'csrf' => \ChalkNorris\Core\Csrf::token()]);
     }
 
     /** Persönliche Einstellungen, z. B. die eigene Widget-Leiste: {"toolbar": ["text", "timer"]} */

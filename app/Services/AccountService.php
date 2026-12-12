@@ -26,7 +26,7 @@ final class AccountService
     }
 
     /** Schritt 1: Registrierung → Status pending_email, Bestätigungsmail. */
-    public static function register(string $name, string $email, string $password, bool $privacyAccepted): int
+    public static function register(string $name, string $email, string $password, bool $privacyAccepted, string $ip = ''): int
     {
         if (!Settings::bool('registration_enabled')) {
             throw new HttpException(403, 'Die Registrierung ist derzeit geschlossen.');
@@ -52,12 +52,17 @@ final class AccountService
             throw new HttpException(422, 'Bitte prüfe deine Eingaben.', $errors);
         }
 
-        $existing = Database::one('SELECT id, status FROM users WHERE email = ?', [$email]);
+        // Jede Registrierung verschickt eine Mail: Drosselung gegen Mail-Fluten an fremde Adressen
+        if (!Throttle::allowMail('register', $email, $ip)) {
+            throw new HttpException(429, 'Zu viele Registrierungen in kurzer Zeit. Bitte versuche es in 15 Minuten erneut.');
+        }
+        $existing = Database::one('SELECT id, name, status FROM users WHERE email = ?', [$email]);
         if ($existing !== null) {
-            // Unbestätigte Registrierung darf neu angestoßen werden, sonst neutrale Meldung
+            // Unbestätigte Registrierung: nur den Bestätigungslink neu senden. Name und Passwort werden NICHT
+            // überschrieben – sonst könnte jemand eine fremde offene Registrierung mit eigenem Passwort kapern.
+            // Wer sein Passwort nicht mehr weiß, nutzt nach der Bestätigung „Passwort vergessen“.
             if ($existing['status'] === 'pending_email') {
-                Database::run('UPDATE users SET name = ?, password_hash = ?, privacy_accepted_at = NOW() WHERE id = ?', [$name, self::hash($password), $existing['id']]);
-                self::sendVerification((int) $existing['id'], $email, $name);
+                self::sendVerification((int) $existing['id'], $email, (string) $existing['name']);
                 return (int) $existing['id'];
             }
             throw new HttpException(422, 'Bitte prüfe deine Eingaben.', ['email' => 'Für diese Adresse gibt es bereits ein Konto. Nutze „Passwort vergessen“, falls nötig.']);
@@ -159,8 +164,12 @@ final class AccountService
     }
 
     /** Passwort vergessen: Mail mit Link (1 h). Antwort ist immer gleich, um Konten nicht zu verraten. */
-    public static function requestReset(string $email): void
+    public static function requestReset(string $email, string $ip = ''): void
     {
+        // Gedrosselt, aber ohne Fehlermeldung (verrät nicht, ob es das Konto gibt)
+        if (!Throttle::allowMail('reset', self::normalizeEmail($email), $ip)) {
+            return;
+        }
         $user = Database::one("SELECT id, name, email FROM users WHERE email = ? AND status IN ('active','email_verified')", [self::normalizeEmail($email)]);
         if ($user === null) {
             return;
@@ -179,7 +188,7 @@ final class AccountService
             throw new HttpException(400, 'Der Link ist ungültig oder abgelaufen. Fordere bitte einen neuen an.');
         }
         Database::run('UPDATE users SET password_hash = ? WHERE id = ?', [self::hash($password), $userId]);
-        // Alle „Angemeldet bleiben“-Tokens ungültig machen
+        // Alle „Angemeldet bleiben“-Tokens ungültig machen; offene Sitzungen erkennen das geänderte Passwort (Auth)
         Tokens::deleteForUser($userId, 'remember');
         AuditLog::log($userId, 'user.password_reset', 'user', $userId);
     }

@@ -22,8 +22,17 @@ final class Auth
             $id = Session::get('user_id');
             if (is_int($id)) {
                 self::$user = self::loadActive($id);
+                // Passwort inzwischen geändert (z. B. nach Diebstahl des Geräts)? Dann gilt diese Sitzung nicht mehr.
+                $mark = Session::get('pw_mark');
+                if (self::$user !== null && is_string($mark) && !hash_equals(self::passwordMark($id), $mark)) {
+                    self::$user = null;
+                }
                 if (self::$user === null) {
                     Session::forget('user_id');
+                    Session::forget('pw_mark');
+                } elseif (!is_string($mark)) {
+                    // Sitzungen aus älteren Versionen nachrüsten
+                    Session::set('pw_mark', self::passwordMark($id));
                 }
             }
         }
@@ -55,6 +64,7 @@ final class Auth
     {
         Session::regenerate();
         Session::set('user_id', (int) $user['id']);
+        Session::set('pw_mark', self::passwordMark((int) $user['id']));
         Database::run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [$user['id']]);
         if ($remember) {
             $raw = Tokens::create((int) $user['id'], 'remember');
@@ -62,6 +72,26 @@ final class Auth
         }
         self::$user = self::loadActive((int) $user['id']);
         self::$resolved = true;
+    }
+
+    /**
+     * Kurzer Fingerabdruck des Passwort-Hashes (HMAC). Ändert sich das Passwort, passen alte Sitzungen nicht mehr.
+     * Der Hash selbst landet nie in der Sitzung.
+     */
+    public static function passwordMark(int $userId): string
+    {
+        $hash = (string) Database::value('SELECT password_hash FROM users WHERE id = ?', [$userId]);
+        return substr(hash_hmac('sha256', $hash, (string) \ChalkNorris\Core\Config::get('app_secret')), 0, 24);
+    }
+
+    /** Nach eigener Passwortänderung: diese Sitzung behalten (neue ID), alle anderen werden ungültig. */
+    public static function refreshPasswordMark(): void
+    {
+        $id = self::id();
+        if ($id !== null) {
+            Session::regenerate();
+            Session::set('pw_mark', self::passwordMark($id));
+        }
     }
 
     public static function logout(Request $req): void

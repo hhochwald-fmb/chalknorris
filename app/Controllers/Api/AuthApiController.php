@@ -16,7 +16,8 @@ final class AuthApiController
             $req->str('name', 200),
             $req->str('email', 200),
             (string) $req->input('password', ''),
-            (bool) $req->input('privacy', false)
+            (bool) $req->input('privacy', false),
+            $req->ip()
         );
         return Response::json(['ok' => true, 'redirect' => '/registered'], 201);
     }
@@ -52,7 +53,7 @@ final class AuthApiController
 
     public function forgot(Request $req): Response
     {
-        AccountService::requestReset($req->str('email', 200));
+        AccountService::requestReset($req->str('email', 200), $req->ip());
         return Response::json(['ok' => true, 'message' => 'Falls ein Konto mit dieser Adresse existiert, haben wir dir einen Link geschickt.']);
     }
 

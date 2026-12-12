@@ -64,6 +64,25 @@ final class Throttle
         }
     }
 
+    /**
+     * Drosselung für Aktionen, die Mails auslösen (Passwort vergessen, Registrierung): zählt jeden Aufruf.
+     * Je Adresse höchstens $perEmail, je IP höchstens $perIp Aufrufe, dann 15 Minuten Pause.
+     * Liefert false, wenn die Aktion gerade gesperrt ist.
+     */
+    public static function allowMail(string $scope, string $email, string $ip, int $perEmail = 3, int $perIp = 20): bool
+    {
+        $secret = (string) Config::get('app_secret');
+        $keys = [
+            hash_hmac('sha256', $scope . ':mail:' . mb_strtolower(trim($email)), $secret) => $perEmail,
+            hash_hmac('sha256', $scope . ':ip:' . $ip, $secret) => $perIp,
+        ];
+        if (self::lockedFor($keys) > 0) {
+            return false;
+        }
+        self::fail($keys);
+        return true;
+    }
+
     /** Nach erfolgreichem Login nur den Konto-Schlüssel zurücksetzen. */
     public static function clear(array $keys): void
     {
