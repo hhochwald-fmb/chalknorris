@@ -815,3 +815,5 @@
 .pt.is-paused .pt-digits { opacity: .55; }
 @keyframes pt-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .pt.is-over .pt-digits, .ws-main.is-changed .ws-icon { animation: none; } }
+.task-chip.is-over { background: #d64545; color: #fff; }
+.task-chip.is-over .icon { color: inherit; }

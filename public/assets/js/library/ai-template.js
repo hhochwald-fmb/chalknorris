@@ -104,6 +104,7 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - video: {}   (Platzhalter für ein eigenes Video – die Lehrkraft wählt die Datei) oder { "source": "link", "url": "<Video-Link aus dem Entwurf>", "title": "Kurzer Titel" }
 - drawing: { "paper": "transparent|white|grid|dark" }   (Fläche zum Freihand-Zeichnen, z. B. für Skizzen)
 - task: { "title": "Arbeitsauftrag", "symbol": "<ein social-Wert>", "minutes": 10, "steps": "Schritt 1\nSchritt 2\nSchritt 3", "checkable": true }   (Arbeitsauftrag mit nummerierten Schritten; Größe etwa w 36, h 46)
+  Gekoppelt an die Todo-Liste: zusätzlich "link": true – dann kommen Sozialform und Restzeit vom aktuellen Schritt (symbol/minutes weglassen). Sinnvoll, wenn die Todo-Liste mit Zeiten läuft.
 - flashcards: { "title": "", "cards": "Vorderseite | Rückseite\nBegriff | Erklärung" }   (Karteikarten zum Umdrehen, z. B. Wiederholung von Begriffen)
 - units: { "quantity": "length|mass|time|speed|area|volume|density|force|pressure|energy|power|current|voltage|resistance|charge|frequency|temperature", "from": "km/h", "to": "m/s", "value": 36 }   (Einheiten umrechnen)
 - measure: { "title": "…", "mode": "data|function|both", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\n1; 2", "functions": "2x^2 + 2\nsin(x)", "fit": "none|origin|linear", "scale": "auto|manual", "xMin": "0", "xMax": "10", "yMin": "0", "yMax": "20" }   (Diagramm: Messwerte als Tabelle – die Klasse kann Werte beim Präsentieren eintragen – und/oder Funktionsgraphen; nur Werte, die der Entwurf nennt, sonst data leer lassen)

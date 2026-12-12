@@ -60,7 +60,7 @@ export function buildSettingsForm(fields, config, onChange) {
                 break;
             }
             case 'select': {
-                const opts = f.options === SOUNDS ? soundOptionNodes() : f.options.map((o) => el('option', { value: String(o.value) }, o.label));
+                const opts = f.options === SOUNDS ? soundOptionNodes() : groupedOptions(f.options);
                 const select = el('select', { id }, ...opts);
                 select.value = String(current[f.key] ?? '');
                 select.addEventListener('change', () => {
@@ -132,3 +132,20 @@ export function buildSettingsForm(fields, config, onChange) {
     form.addEventListener('keydown', (ev) => ev.stopPropagation());
     return form;
 }
+
+/** <option>-Liste; Optionen mit „group“ landen unter einer <optgroup>-Überschrift (in Reihenfolge). */
+function groupedOptions(options) {
+    const out = [];
+    let group = null;
+    for (const o of options) {
+        const opt = el('option', { value: String(o.value) }, o.label);
+        if (!o.group) { group = null; out.push(opt); continue; }
+        if (group?.label !== o.group) {
+            group = el('optgroup', { label: o.group });
+            out.push(group);
+        }
+        group.append(opt);
+    }
+    return out;
+}
+

@@ -80,6 +80,15 @@ export function symbolFor(value) {
     return SYMBOLS.find((s) => s.value === value) ?? SYMBOLS[0];
 }
 
+/** Auswahlliste aller Symbole, nach Gruppen sortiert – gleich in allen Widgets. */
+export function symbolOptions({ none = false } = {}) {
+    const list = none ? [{ value: '', label: '– keine –' }] : [];
+    for (const g of SYMBOL_GROUPS) {
+        list.push(...SYMBOLS.filter((s) => s.group === g.value).map((s) => ({ value: s.value, label: s.label, group: g.label })));
+    }
+    return list;
+}
+
 export default {
     type: 'worksymbols',
     label: 'Arbeitssymbole',
@@ -172,7 +181,7 @@ export default {
         { type: 'hint', text: 'Zeigt automatisch das Symbol des aktuellen Schritts der Todo-Liste – auch auf Screens, auf denen die Liste selbst nicht zu sehen ist.', showIf: (c) => c.link },
         { key: 'showEverywhere', label: 'Beim Präsentieren auf allen Screens zeigen', type: 'checkbox', showIf: (c) => c.link },
         { key: 'linkLabel', label: 'Beschriftung', type: 'segmented', options: [{ value: 'symbol', label: 'Name des Symbols' }, { value: 'step', label: 'Titel des Schritts' }], showIf: (c) => c.link },
-        { key: 'symbol', label: 'Symbol', showIf: (c) => !c.link, type: 'select', options: SYMBOLS.map((s) => ({ value: s.value, label: `${SYMBOL_GROUPS.find((g) => g.value === s.group).label}: ${s.label}` })) },
+        { key: 'symbol', label: 'Symbol', showIf: (c) => !c.link, type: 'select', options: symbolOptions() },
         { key: 'customLabel', label: 'Eigene Beschriftung (optional)', type: 'text', showIf: (c) => !c.link },
         { key: 'showLabel', label: 'Beschriftung anzeigen', type: 'checkbox' },
     ],
