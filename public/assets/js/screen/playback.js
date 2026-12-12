@@ -12,6 +12,7 @@
 // Zustand: localStorage (sofort) + Server (alle 5 s und bei jedem Wechsel), damit ein Neuladen
 // oder Browser-Neustart an derselben Stelle fortsetzt. Zeit nur über Zeitstempel.
 
+import { provideTodo } from './todo-link.js';
 import { TodoEngine } from './todo-engine.js';
 import { normalizeSteps, stepSound } from '../widgets/todo.js';
 import { playSound } from '../core/sound.js';
@@ -65,6 +66,8 @@ export class PlaybackController {
                 now,
             });
             this.engine.on((name, d) => this.onTodo(name, d));
+            // Gekoppelte Widgets (Arbeitssymbole, Phasen-Timer) folgen auf jedem Screen dieser Liste
+            provideTodo(this.engine, { priority: 10 });
         }
         this.lastSync = 0;
         this.syncTimer = 0;

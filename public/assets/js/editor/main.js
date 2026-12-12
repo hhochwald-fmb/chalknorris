@@ -57,7 +57,11 @@ async function init() {
 
     stage = new Stage($('[data-role="stage"]'), {
         mode: 'edit',
-        env: { get screens() { return state.screens; } },
+        env: {
+            get screens() { return state.screens; },
+            /** Widget mit Startkonfiguration einfügen (z. B. gekoppelte Anzeigen aus der Todo-Liste). */
+            addWidget: (type, config) => addWidget(type, config),
+        },
         hooks: {
             onConfig: (wuid, patch, opts) => {
                 markDirty();
@@ -325,7 +329,7 @@ async function makeThumb(screenId) {
 
 // ---------------------------------------------------------------- Widgets
 
-function addWidget(type) {
+function addWidget(type, preset = null) {
     const def = getWidget(type);
     if (!def) return;
     const w = def.size.w;
@@ -339,7 +343,7 @@ function addWidget(type) {
         w, h,
         z: stage.maxZ() + 1,
         locked: false,
-        config: def.defaults(),
+        config: { ...def.defaults(), ...(preset ?? {}) },
     };
     stage.addWidget(data);
     layer.select(data.uid);

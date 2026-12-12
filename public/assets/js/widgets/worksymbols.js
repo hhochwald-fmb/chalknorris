@@ -1,6 +1,7 @@
 // Arbeitssymbole: Sozialform bzw. Arbeitsweise groß anzeigen. Antippen öffnet die Auswahl.
 
 import { el, icon } from '../core/ui.js';
+import { watchTodo, firstTodoSteps } from '../screen/todo-link.js';
 
 /** Gruppen für die Auswahl (Reihenfolge = Anzeige). */
 export const SYMBOL_GROUPS = [
@@ -84,7 +85,7 @@ export default {
     label: 'Arbeitssymbole',
     icon: 'hand',
     size: { w: 18, h: 30 },
-    defaults: () => ({ symbol: 'einzel', showLabel: true, customLabel: '' }),
+    defaults: () => ({ symbol: 'einzel', showLabel: true, customLabel: '', link: false, linkLabel: 'symbol' }),
 
     render(body, config, ctx) {
         let cfg = config;
@@ -92,10 +93,48 @@ export default {
         const picker = el('div', { class: 'ws-picker no-drag', role: 'listbox', hidden: true });
         body.append(el('div', { class: 'ws' }, btn, picker));
 
+        let snap = null;
+        let stopWatch = null;
+        let lastKey = '';
+
         function draw() {
+            if (cfg.link) return drawLinked();
             const s = symbolFor(cfg.symbol);
             btn.replaceChildren(icon(s.icon, 'ws-icon'), el('span', { class: 'ws-label', hidden: !cfg.showLabel }, cfg.customLabel || s.label));
             btn.setAttribute('aria-label', `Arbeitsform: ${cfg.customLabel || s.label}. Antippen zum Wechseln.`);
+            btn.title = 'Symbol wechseln';
+        }
+
+        /** Gekoppelt: Symbol des aktuellen Todo-Schritts (vor dem Start: erster Schritt). */
+        function drawLinked() {
+            const step = snap?.step;
+            const s = step?.isBreak ? symbolFor('pause') : step?.social ? symbolFor(step.social) : null;
+            const label = cfg.linkLabel === 'step' ? (step?.title || s?.label || '') : (s?.label ?? step?.title ?? '');
+            const key = `${s?.value}|${label}`;
+            btn.replaceChildren(
+                s ? icon(s.icon, 'ws-icon') : icon('circle-dashed', 'ws-icon ws-icon-empty'),
+                el('span', { class: 'ws-label', hidden: !cfg.showLabel }, snap?.count ? (label || 'ohne Sozialform') : 'Keine Todo-Liste'));
+            btn.title = 'Gekoppelt mit der Todo-Liste';
+            btn.setAttribute('aria-label', `Arbeitsform aus der Todo-Liste: ${label || 'keine'}`);
+            // Kurz hervorheben, wenn das Symbol wechselt
+            if (lastKey && key !== lastKey) {
+                btn.classList.remove('is-changed');
+                void btn.offsetWidth;
+                btn.classList.add('is-changed');
+            }
+            lastKey = key;
+        }
+
+        function setLink() {
+            stopWatch?.();
+            stopWatch = null;
+            body.classList.toggle('is-linked', !!cfg.link);
+            if (cfg.link) {
+                picker.hidden = true;
+                stopWatch = watchTodo((x) => { snap = x; drawLinked(); }, () => firstTodoSteps(ctx.env?.screens));
+            } else {
+                draw();
+            }
         }
         // Auswahl nach Gruppen, mit Überschriften
         for (const g of SYMBOL_GROUPS) {
@@ -111,17 +150,25 @@ export default {
                 return b;
             }));
         }
-        btn.addEventListener('click', () => { picker.hidden = !picker.hidden; });
-        draw();
+        btn.addEventListener('click', () => { if (!cfg.link) picker.hidden = !picker.hidden; });
+        setLink();
         return {
-            update(c) { cfg = c; draw(); },
-            destroy() {},
+            update(c) {
+                const was = !!cfg.link;
+                cfg = c;
+                if (was !== !!cfg.link) setLink(); else draw();
+            },
+            destroy() { stopWatch?.(); },
         };
     },
 
     settings: () => [
-        { key: 'symbol', label: 'Symbol', type: 'select', options: SYMBOLS.map((s) => ({ value: s.value, label: `${SYMBOL_GROUPS.find((g) => g.value === s.group).label}: ${s.label}` })) },
-        { key: 'customLabel', label: 'Eigene Beschriftung (optional)', type: 'text' },
+        { key: 'link', label: 'Mit Todo-Liste koppeln', type: 'checkbox' },
+        { type: 'hint', text: 'Zeigt automatisch das Symbol des aktuellen Schritts der Todo-Liste – auch auf Screens, auf denen die Liste selbst nicht zu sehen ist.', showIf: (c) => c.link },
+        { key: 'showEverywhere', label: 'Beim Präsentieren auf allen Screens zeigen', type: 'checkbox', showIf: (c) => c.link },
+        { key: 'linkLabel', label: 'Beschriftung', type: 'segmented', options: [{ value: 'symbol', label: 'Name des Symbols' }, { value: 'step', label: 'Titel des Schritts' }], showIf: (c) => c.link },
+        { key: 'symbol', label: 'Symbol', showIf: (c) => !c.link, type: 'select', options: SYMBOLS.map((s) => ({ value: s.value, label: `${SYMBOL_GROUPS.find((g) => g.value === s.group).label}: ${s.label}` })) },
+        { key: 'customLabel', label: 'Eigene Beschriftung (optional)', type: 'text', showIf: (c) => !c.link },
         { key: 'showLabel', label: 'Beschriftung anzeigen', type: 'checkbox' },
     ],
 

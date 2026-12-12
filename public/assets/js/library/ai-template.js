@@ -82,6 +82,8 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
     still, fluestern, zuhoeren, melden, platz, material, handy, schutzbrille, warten, fertig, feedback, hausaufgabe, aufraeumen, lueften, bewegung, pause
 - timer: { "seconds": 600, "label": "Versuch aufbauen", "sound": "gong" }   (Größe etwa w 26, h 40)
 - worksymbols: { "symbol": "<ein social-Wert von oben>" }   (Größe etwa w 18, h 30)
+  Gekoppelt an die Todo-Liste: { "link": true, "showEverywhere": true }   (zeigt automatisch das Symbol des aktuellen Schritts; mit showEverywhere beim Präsentieren auf jedem Screen – dann nur EINMAL im ganzen Ablauf anlegen)
+- phasetimer: { "format": "ring|digital|pie|bar|analog", "showTitle": true, "showNext": false, "showControls": true, "showEverywhere": true }   (großer Timer, gekoppelt an die Todo-Liste: Restzeit des aktuellen Schritts; zählt NICHT als zusätzliches Zeit-Widget, ist aber nur sinnvoll, wenn es eine Todo-Liste mit Zeiten gibt; mit showEverywhere nur EINMAL im Ablauf anlegen; Größe etwa w 26, h 40)
 - trafficlight: { "state": "red|yellow|green" }   (Größe etwa w 11, h 40)
 - clock: { "mode": "digital|analog" }
 - qr: { "text": "<Link, den die Lehrkraft im Entwurf nennt>", "label": "Arbeitsblatt" }

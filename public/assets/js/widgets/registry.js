@@ -22,6 +22,7 @@ import todo from './todo.js';
 import poll from './poll.js';
 import stopwatch from './stopwatch.js';
 import visualtimer from './visualtimer.js';
+import phasetimer from './phasetimer.js';
 import dice from './dice.js';
 import scoreboard from './scoreboard.js';
 import calendar from './calendar.js';
@@ -44,7 +45,7 @@ import audio from './audio.js';
 
 export const WIDGETS = [
     text, task, timer, clock, trafficlight, worksymbols, image, qr, randomname, groups, todo, poll,
-    volume, visualtimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
+    volume, visualtimer, phasetimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
     flashcards, units, measure, metronome, pdf, video, audio, drawing, embed, htmlfile,
 ];
 

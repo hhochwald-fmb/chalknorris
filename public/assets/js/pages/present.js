@@ -160,25 +160,44 @@ function fitStages() {
     if (follow) sizeStage(follow.node);
 }
 
-// Todo-Liste „auf allen Screens“: eigene transparente Ebene über der Bühne mit nur diesem Widget.
-// Sie nutzt dieselbe Engine wie die Liste auf ihrem eigenen Screen – Stand und Knöpfe sind identisch.
+// „Auf allen Screens“: eigene transparente Ebene über der Bühne für die zentrale Todo-Liste und für
+// gekoppelte Anzeigen (Arbeitssymbol, Phasen-Timer) mit dieser Option. Sie nutzen dieselbe Engine wie
+// die Liste auf ihrem eigenen Screen – Stand und Knöpfe sind identisch. Auf ihrem eigenen Screen wird
+// die Kopie ausgeblendet.
 let follow = null;
 
 function buildFollowLayer() {
     const m = ctrl.master;
-    if (!m || !m.config.showEverywhere) return;
-    const node = el('div', { class: 'present-stage present-follow', 'aria-label': 'Todo-Liste' });
+    const list = [];
+    if (m?.config.showEverywhere) list.push({ widget: m.widget, screenId: m.screenId });
+    for (const s of deck.screens) {
+        for (const w of s.content?.widgets ?? []) {
+            if (['worksymbols', 'phasetimer'].includes(w.type) && w.config?.showEverywhere && (w.type === 'phasetimer' || w.config.link)) {
+                list.push({ widget: w, screenId: s.id });
+            }
+        }
+    }
+    if (!list.length) return;
+    const node = el('div', { class: 'present-stage present-follow', 'aria-label': 'Begleitende Anzeigen' });
     $('[data-role="stages"]').append(node);
     const stage = new Stage(node, { mode: 'present', env: { playback: ctrl, screens: deck.screens }, hooks: { onConfig: () => {}, onEvent: () => {} } });
-    stage.setTheme(m.theme);
-    stage.addWidget(JSON.parse(JSON.stringify(m.widget)));
-    follow = { stage, node };
+    const home = deck.screens.find((s) => s.id === (m?.screenId ?? list[0].screenId));
+    stage.setTheme(m?.theme ?? home?.content?.theme ?? 'light');
+    for (const x of list) stage.addWidget(JSON.parse(JSON.stringify(x.widget)));
+    follow = { stage, node, list };
     sizeStage(node);
 }
 
 function updateFollowLayer() {
     if (!follow) return;
-    follow.node.classList.toggle('is-active', ctrl.screen?.id !== ctrl.master.screenId);
+    let any = false;
+    for (const x of follow.list) {
+        const here = ctrl.screen?.id === x.screenId;
+        const item = follow.stage.items.get(x.widget.uid);
+        if (item) item.node.hidden = here;
+        any ||= !here;
+    }
+    follow.node.classList.toggle('is-active', any);
 }
 
 function sizeStage(node) {

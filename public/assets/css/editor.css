@@ -396,3 +396,4 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .chrome-left .widget-chrome { left: 0; transform: none; }
 .chrome-right .widget-chrome { left: auto; right: 0; transform: none; }
 .social-group { grid-column: 1 / -1; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 6px; }
+.linked-add { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -8,6 +8,7 @@ import { playSound, SOUNDS, soundOptionNodes } from '../core/sound.js';
 import { TodoEngine, TODO_MODES } from '../screen/todo-engine.js';
 import { formatDuration, parseDuration } from './common.js';
 import { SYMBOLS, SYMBOL_GROUPS, symbolFor } from './worksymbols.js';
+import { provideTodo } from '../screen/todo-link.js';
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 const clockTime = (ts) => new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -52,6 +53,7 @@ export default {
         let cfg = { ...config, steps: normalizeSteps(config.steps) };
         let engine = null;
         let detach = null;
+        let releaseLink = null; // Anmeldung als Quelle für gekoppelte Widgets
         let own = false; // Engine gehört dem Widget (nicht der Ablaufsteuerung)
         let timer = 0;
         const storeKey = `cn.todo.${ctx.uid}`;
@@ -98,6 +100,8 @@ export default {
                 engine = new TodoEngine(cfg.steps, { mode: cfg.mode, lessonMinutes: cfg.lessonMinutes, state });
                 own = true;
             }
+            releaseLink?.();
+            releaseLink = own ? provideTodo(engine) : null;
             detach = engine.on((n, d) => {
                 if (own && n === 'change') localStorage.setItem(storeKey, JSON.stringify(engine.serialize()));
                 onEngine(n, d);
@@ -227,6 +231,7 @@ export default {
             destroy() {
                 clearInterval(timer);
                 detach?.();
+                releaseLink?.();
             },
             serialize: () => ({ steps: cfg.steps }),
             engine: () => engine,
@@ -243,6 +248,9 @@ export default {
         { key: 'showEverywhere', label: 'Auf allen Screens zeigen', type: 'checkbox' },
         { type: 'hint', text: 'Beim Präsentieren erscheint die Liste dann auf jedem Screen an derselben Stelle – mit allen Knöpfen und erledigten Schritten. Gilt für die erste Todo-Liste des Ablaufs.' },
         { type: 'custom', render: (node, current, set) => stepEditor(node, current, set, env) },
+        { type: 'heading', text: 'Gekoppelte Anzeigen' },
+        { type: 'hint', text: 'Großes Arbeitssymbol bzw. großer Timer, die automatisch dem aktuellen Schritt folgen. Frei verschiebbar und gestaltbar wie jedes Widget.' },
+        { type: 'custom', render: (node) => linkedButtons(node, env) },
     ],
 
     thumb(c, r, config, colors) {
@@ -385,3 +393,17 @@ function stepEditor(node, current, set, env) {
         screens.length > 1 ? el('p', { class: 'hint' }, 'Mit „zeigt Screen …“ springt die Präsentation beim Start des Schritts auf diesen Screen. Das passiert nur beim Präsentieren, nicht hier im Editor.') : null,
         listEl, add);
 }
+
+/** Knöpfe zum Einfügen gekoppelter Widgets (nur im Editor, der env.addWidget anbietet). */
+function linkedButtons(node, env) {
+    if (!env.addWidget) return;
+    const add = (ic, label, type, config) => {
+        const b = el('button', { type: 'button', class: 'btn btn-sm' }, icon(ic), el('span', {}, label));
+        b.addEventListener('click', () => env.addWidget(type, config));
+        return b;
+    };
+    node.append(el('div', { class: 'linked-add' },
+        add('users', 'Arbeitssymbol groß', 'worksymbols', { link: true, linkLabel: 'symbol', showLabel: true }),
+        add('timer-reset', 'Timer groß', 'phasetimer', {})));
+}
+
