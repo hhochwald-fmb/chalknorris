@@ -2,6 +2,8 @@
 // Rückgängig/Wiederholen, automatisches Speichern (1 s) und Vorschaubilder.
 
 import { lookPicker, openLookPopover } from './look-picker.js';
+import { layoutPicker, layoutContent } from './layouts.js';
+import { openPopover } from '../core/popover.js';
 import Sortable from '../../vendor/sortable/sortable.esm.js';
 import { api } from '../core/api.js';
 import { el, icon, toast, confirmDialog, promptDialog } from '../core/ui.js';
@@ -799,16 +801,21 @@ async function renameScreen(s) {
     buildScreenStrip();
 }
 
-async function addScreen(body = {}) {
+async function addScreen(body = {}, layout = null) {
     try {
         await save();
         const screen = await api.post(`/api/decks/${deckId}/screens`, body.copy_of || body.after_id ? body : { after_id: current().id });
+        if (layout) {
+            Object.assign(screen, layoutContent(layout, uid));
+            state.dirty.add(screen.id);
+        }
         const pos = screen.position;
         state.screens.splice(pos, 0, screen);
         state.screens.forEach((x, i) => { x.position = i; });
         buildScreenStrip();
         showScreen(pos);
-        if (!screen.thumb) scheduleThumb(screen.id);
+        if (layout) await save();
+        else if (!screen.thumb) scheduleThumb(screen.id);
     } catch (err) {
         toast(err.message, 'error');
     }
@@ -865,7 +872,9 @@ function bindTopbar() {
     on('redo', () => restore(1));
     on('prev-screen', () => showScreen(state.index - 1));
     on('next-screen', () => showScreen(state.index + 1));
-    on('add-screen', () => addScreen());
+    on('add-screen', (ev) => {
+        const close = openPopover(ev.currentTarget, layoutPicker((layout) => { close(); addScreen({}, layout); }), { label: 'Neuer Screen', className: 'layout-popover' });
+    });
     on('background', () => (state.panel === 'background' ? closePanel() : openPanel('background')));
     on('fullscreen', toggleFullscreen);
     on('deck-settings', () => (state.panel === 'deck' ? closePanel() : openPanel('deck')));

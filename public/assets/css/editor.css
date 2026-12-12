@@ -344,3 +344,16 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .char-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; }
 .char-pick button { aspect-ratio: 1; border: 1px solid transparent; border-radius: 8px; background: var(--surface-2, #f6f5f1); font: inherit; font-size: 1.1rem; cursor: pointer; color: var(--ink); }
 .char-pick button:hover, .symbol-popover .sticker-pick button:hover { border-color: var(--primary); }
+
+/* ---------- Screen-Vorlagen ---------- */
+.layout-popover { width: min(460px, calc(100vw - 16px)); }
+.layout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.layout-card { display: flex; flex-direction: column; gap: 5px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; text-align: left; }
+.layout-card:hover { border-color: var(--primary); background: var(--info-bg); }
+.layout-prev { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background-size: cover; }
+.layout-prev.is-empty { display: grid; place-items: center; background: var(--surface-2, #f6f5f1); color: var(--muted); border: 1px dashed var(--line); }
+.layout-box { position: absolute; border-radius: 2px; background: rgb(255 255 255 / 92%); box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 2px rgb(0 0 0 / 20%); }
+.layout-prev.theme-chalk .layout-box { background: rgb(23 58 49 / 70%); border: 1px dashed rgb(247 243 232 / 60%); box-shadow: none; }
+.layout-prev.theme-glass .layout-box { background: rgb(255 255 255 / 65%); }
+.layout-name { display: flex; align-items: center; gap: 5px; padding: 0 2px 2px; }
+.layout-name .icon { width: 15px; height: 15px; color: var(--primary); flex: none; }
