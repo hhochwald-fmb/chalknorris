@@ -391,3 +391,7 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .look-style-lines .look-style-prev { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--pv-a) 22%, transparent) 0 1px, transparent 1px 5px), var(--pv-b); }
 .look-style-shapes .look-style-prev { background: radial-gradient(circle at 104% -6%, color-mix(in srgb, var(--pv-a) 40%, transparent) 0 30%, transparent 31%), radial-gradient(circle at -8% 112%, color-mix(in srgb, var(--pv-a) 25%, transparent) 0 34%, transparent 35%), var(--pv-b); }
 .look-style-arc .look-style-prev { background: radial-gradient(ellipse 120% 60% at 50% 135%, color-mix(in srgb, var(--pv-a) 35%, transparent) 0 60%, transparent 61%), var(--pv-b); }
+/* Werkzeugleiste: innen oben, wenn über/unter dem Widget kein Platz ist; an Bühnenrändern bündig */
+.chrome-inside .widget-chrome { bottom: auto; top: 10px; }
+.chrome-left .widget-chrome { left: 0; transform: none; }
+.chrome-right .widget-chrome { left: auto; right: 0; transform: none; }

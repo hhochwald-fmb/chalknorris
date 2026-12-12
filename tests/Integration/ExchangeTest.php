@@ -91,7 +91,7 @@ final class ExchangeTest extends DatabaseTestCase
         $uid = $this->user('a@example.de');
         $json = "Hier ist dein Ablauf:\n```json\n" . json_encode([
             'format' => 'chalknorris-deck', 'version' => 1,
-            'deck' => ['title' => 'Brechung', 'play_mode' => 'todo', 'lesson_minutes' => 45],
+            'deck' => ['title' => 'Brechung', 'play_mode' => 'todo', 'lesson_minutes' => 90],
             'screens' => [
                 ['title' => 'Einstieg', 'background' => ['type' => 'preset', 'value' => 'chalkboard'], 'widgets' => [
                     ['type' => 'text', 'config' => ['html' => '<h1>Licht</h1><script>alert(1)</script>']],
@@ -114,6 +114,8 @@ final class ExchangeTest extends DatabaseTestCase
         $this->assertStringNotContainsString('<script', $c['widgets'][0]['config']['html']);
         $steps = $c['widgets'][1]['config']['steps'];
         $this->assertSame(300, $steps[0]['duration']);
+        // Stundenlänge des Ablaufs (Doppelstunde) landet in der Todo-Liste
+        $this->assertSame(90, $c['widgets'][1]['config']['lessonMinutes']);
         $this->assertSame((int) $screens[1]['id'], $steps[1]['screenId']);
         $this->assertGreaterThan(0, $c['widgets'][1]['w']);
         // Neue Widgets und Aussehen kommen an; unbekannte Stile/Farben fallen weg

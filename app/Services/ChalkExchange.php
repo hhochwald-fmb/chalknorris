@@ -413,7 +413,7 @@ final class ChalkExchange
                     if (!is_array($s)) {
                         continue;
                     }
-                    $content = ScreenContent::normalizeContent(self::scrubPersonal(self::remapMediaIds(self::lenientContent($s), $mediaMap), false));
+                    $content = ScreenContent::normalizeContent(self::scrubPersonal(self::remapMediaIds(self::lenientContent($s, max(5, min(600, (int) ($deckIn['lesson_minutes'] ?? 45)))), $mediaMap), false));
                     $bg = ScreenContent::normalizeBackground(self::remapMediaIds($s['background'] ?? null, $mediaMap), $userId);
                     $dur = $s['duration_sec'] ?? null;
                     $action = is_array($s['on_enter'] ?? null) ? ($s['on_enter']['action'] ?? '') : '';
@@ -454,7 +454,7 @@ final class ChalkExchange
      * Inhalt eines Screens: entweder „content“ wie im Export oder vereinfacht „widgets“ direkt
      * am Screen (KI-Format). Fehlende Positionen werden in einem einfachen Raster verteilt.
      */
-    private static function lenientContent(array $s): array
+    private static function lenientContent(array $s, int $lessonMinutes = 45): array
     {
         $content = is_array($s['content'] ?? null) ? $s['content'] : ['widgets' => $s['widgets'] ?? [], 'theme' => $s['theme'] ?? 'light'];
         $widgets = is_array($content['widgets'] ?? null) ? array_values($content['widgets']) : [];
@@ -472,6 +472,10 @@ final class ChalkExchange
             $w['z'] ??= $i + 1;
             // Todo-Schritte: Dauer darf auch in Minuten kommen
             if (($w['type'] ?? '') === 'todo' && is_array($w['config']['steps'] ?? null)) {
+                // Stundenlänge des Ablaufs übernehmen (sonst warnt die Liste bei Doppelstunden mit 45 min)
+                if (!is_numeric($w['config']['lessonMinutes'] ?? null)) {
+                    $w['config']['lessonMinutes'] = $lessonMinutes;
+                }
                 foreach ($w['config']['steps'] as &$st) {
                     if (is_array($st) && !isset($st['duration']) && is_numeric($st['minutes'] ?? null)) {
                         $st['duration'] = (int) round((float) $st['minutes'] * 60);

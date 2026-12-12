@@ -164,7 +164,12 @@ export default {
                     summary.append(el('span', {}, `noch ${formatDuration(Math.ceil(p.remainingTotal / 1000))}`), el('span', {}, `Ende ${clockTime(p.endAt)}`));
                     if (p.overBy > 30000) {
                         summary.classList.add('is-over');
-                        summary.append(el('span', { class: 'todo-over' }, icon('triangle-alert'), `${Math.ceil(p.overBy / 60000)} min über Stundenende`));
+                        const over = Math.ceil(p.overBy / 60000);
+                        // Vor dem Start ist es eine Planungsfrage, danach eine echte Verspätung
+                        const text = engine.index < 0
+                            ? `Plan ist ${over} min länger als die Stunde (${cfg.lessonMinutes ?? 45} min)`
+                            : `${over} min über Stundenende`;
+                        summary.append(el('span', { class: 'todo-over', title: 'Stundenlänge in den Einstellungen der Todo-Liste ändern' }, icon('triangle-alert'), text));
                     }
                 }
             } else if (cfg.mode === 'checklist') {

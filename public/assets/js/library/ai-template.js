@@ -53,7 +53,7 @@ FORMAT DES ERGEBNISSES
 REGELN
 - Ein Screen ist eine 16:9-Fläche. x, y, w, h sind Prozent der Fläche (0–100). Widgets dürfen sich nicht überlappen; lass 2–4 % Rand.
 - Lege für jede Unterrichtsphase einen eigenen Screen an (meist 3–8 Screens). Screens werden ab 1 durchgezählt.
-- Todo-Liste (Standard): genau EINE, auf Screen 1, mit allen Phasen der Stunde. „screen" verweist auf die Nummer des Screens, der in dieser Phase gezeigt wird. Die Minuten aller Schritte ergeben zusammen höchstens lesson_minutes.
+- Todo-Liste (Standard): genau EINE, auf Screen 1, mit allen Phasen der Stunde. „screen" verweist auf die Nummer des Screens, der in dieser Phase gezeigt wird. Die Minuten aller Schritte ergeben zusammen höchstens lesson_minutes. Bei einer Doppelstunde ist lesson_minutes 90.
   Auf jedem Screen sichtbar: „showEverywhere": true und auf ALLEN Screens rechts ca. 32 % frei lassen (bei allen anderen Widgets x + w ≤ 66). Nur auf Screen 1: „showEverywhere": false, die anderen Screens nutzen die volle Breite.
   Läuft die Todo-Liste auf jedem Screen mit, zeigt sie Phase und Restzeit schon an. Dann KEINE zusätzlichen Zeit-Widgets für die Phasen: kein timer, kein visualtimer, keine clock, kein countdown, und im task-Widget kein "minutes". Erlaubt bleiben nur Zeitmesser mit anderem Zweck (z. B. stopwatch zum Messen im Experiment, ein 30-Sekunden-timer als Antwortzeit im Quiz).
   Führt durch die Stunde: deck.play_mode "todo". Ohne Todo-Liste oder nur zur Anzeige: play_mode "manual" (die Lehrkraft blättert selbst).

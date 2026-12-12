@@ -78,9 +78,28 @@ export class EditLayer {
         this.chrome.lockBtn.title = locked ? 'Entsperren' : 'Sperren';
         this.chrome.lockBtn.setAttribute('aria-label', this.chrome.lockBtn.title);
         this.chrome.lockBtn.classList.toggle('is-active', locked);
-        // Leiste unterhalb anzeigen, wenn das Widget ganz oben sitzt
-        item.node.classList.toggle('chrome-below', item.data.y < 9);
+        this.placeChrome(item);
         this.chrome.handles.forEach((h) => (locked ? h.remove() : item.node.append(h)));
+    }
+
+    /**
+     * Leiste so setzen, dass sie ganz sichtbar ist: über dem Widget, sonst darunter, sonst (Widget fast
+     * bildschirmhoch) oben innen. Waagerecht am Bühnenrand ausrichten statt herauszuragen.
+     */
+    placeChrome(item) {
+        const node = item.node;
+        const bar = this.chrome.bar;
+        const stage = this.rect();
+        const r = node.getBoundingClientRect();
+        const need = (bar.offsetHeight || 46) + 14;
+        const above = r.top - stage.top >= need;
+        const below = stage.bottom - r.bottom >= need;
+        node.classList.toggle('chrome-below', !above && below);
+        node.classList.toggle('chrome-inside', !above && !below);
+        const half = (bar.offsetWidth || 340) / 2;
+        const center = r.left + r.width / 2;
+        node.classList.toggle('chrome-left', center - half < stage.left + 4);
+        node.classList.toggle('chrome-right', !node.classList.contains('chrome-left') && center + half > stage.right - 4);
     }
 
     rect() {
