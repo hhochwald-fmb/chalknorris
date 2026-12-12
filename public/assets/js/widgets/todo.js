@@ -6,7 +6,7 @@
 import { el, icon, setIcon } from '../core/ui.js';
 import { playSound, SOUNDS, soundOptionNodes } from '../core/sound.js';
 import { TodoEngine, TODO_MODES } from '../screen/todo-engine.js';
-import { formatDuration, parseDuration } from './common.js';
+import { formatDuration, parseDuration, screenScopeField } from './common.js';
 import { SYMBOLS, SYMBOL_GROUPS, symbolFor } from './worksymbols.js';
 import { provideTodo } from '../screen/todo-link.js';
 
@@ -245,8 +245,9 @@ export default {
         { key: 'sound', label: 'Ton am Ende eines Schritts', type: 'select', options: SOUNDS, preview: true, showIf: (c) => c.mode !== 'list' && c.mode !== 'checklist' },
         { key: 'compact', label: 'Kompakt (nur aktueller und nächster Schritt)', type: 'checkbox' },
         { key: 'showDesc', label: 'Beschreibungen anzeigen', type: 'checkbox' },
-        { key: 'showEverywhere', label: 'Auf allen Screens zeigen', type: 'checkbox' },
-        { type: 'hint', text: 'Beim Präsentieren erscheint die Liste dann auf jedem Screen an derselben Stelle – mit allen Knöpfen und erledigten Schritten. Gilt für die erste Todo-Liste des Ablaufs.' },
+        { key: 'showEverywhere', label: 'Auch auf anderen Screens zeigen', type: 'checkbox' },
+        { type: 'hint', text: 'Beim Präsentieren erscheint die Liste dann auf den gewählten Screens an derselben Stelle – mit allen Knöpfen und erledigten Schritten. Gilt für die erste Todo-Liste des Ablaufs. Sie steuert den Ablauf auch dort, wo sie nicht zu sehen ist.' },
+        screenScopeField(env),
         { type: 'custom', render: (node, current, set) => stepEditor(node, current, set, env) },
         { type: 'heading', text: 'Gekoppelte Anzeigen' },
         { type: 'hint', text: 'Großes Arbeitssymbol bzw. großer Timer, die automatisch dem aktuellen Schritt folgen. Frei verschiebbar und gestaltbar wie jedes Widget.' },

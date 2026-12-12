@@ -169,11 +169,11 @@ let follow = null;
 function buildFollowLayer() {
     const m = ctrl.master;
     const list = [];
-    if (m?.config.showEverywhere) list.push({ widget: m.widget, screenId: m.screenId });
+    if (m?.config.showEverywhere) list.push({ widget: m.widget, screenId: m.screenId, showOn: m.config.showOn });
     for (const s of deck.screens) {
         for (const w of s.content?.widgets ?? []) {
             if (['worksymbols', 'phasetimer'].includes(w.type) && w.config?.showEverywhere && (w.type === 'phasetimer' || w.config.link)) {
-                list.push({ widget: w, screenId: s.id });
+                list.push({ widget: w, screenId: s.id, showOn: w.config.showOn });
             }
         }
     }
@@ -192,10 +192,13 @@ function updateFollowLayer() {
     if (!follow) return;
     let any = false;
     for (const x of follow.list) {
-        const here = ctrl.screen?.id === x.screenId;
+        // Auf dem eigenen Screen steht das Original; showOn (leer = alle) begrenzt die übrigen Screens
+        const cur = ctrl.screen?.id;
+        const allowed = !Array.isArray(x.showOn) || x.showOn.length === 0 || x.showOn.includes(cur);
+        const show = cur !== x.screenId && allowed;
         const item = follow.stage.items.get(x.widget.uid);
-        if (item) item.node.hidden = here;
-        any ||= !here;
+        if (item) item.node.hidden = !show;
+        any ||= show;
     }
     follow.node.classList.toggle('is-active', any);
 }

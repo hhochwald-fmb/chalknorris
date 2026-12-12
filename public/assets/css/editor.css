@@ -397,3 +397,9 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .chrome-right .widget-chrome { left: auto; right: 0; transform: none; }
 .social-group { grid-column: 1 / -1; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 6px; }
 .linked-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.scope { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; }
+.scope-head { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; }
+.scope-head span { flex: 1; }
+.scope-list { display: grid; gap: 2px; max-height: 220px; overflow: auto; }
+.scope-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.scope-item input:disabled + span { opacity: .7; }

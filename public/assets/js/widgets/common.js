@@ -331,3 +331,48 @@ export function loadImage(url) {
     }
     return imgCache.get(url);
 }
+
+/**
+ * Einstellungsfeld „Auf welchen Screens zeigen?“ für Widgets mit showEverywhere (Todo-Liste, gekoppelte Anzeigen).
+ * config.showOn: Liste von Screen-Ids; leer = auf allen Screens. Der eigene Screen zeigt das Original immer.
+ */
+export function screenScopeField(env, showIf = () => true) {
+    return {
+        type: 'custom',
+        showIf: (c) => !!c.showEverywhere && showIf(c),
+        render(node, current, set) {
+            const screens = env?.screens ?? [];
+            const own = env?.currentScreenId ?? null;
+            if (screens.length < 2) return;
+            const ids = screens.map((s) => s.id);
+            let chosen = new Set(Array.isArray(current.showOn) && current.showOn.length ? current.showOn.filter((id) => ids.includes(id)) : ids);
+            const list = el('div', { class: 'scope-list' });
+            const draw = () => {
+                list.replaceChildren(...screens.map((s, k) => {
+                    const isOwn = s.id === own;
+                    const input = el('input', { type: 'checkbox' });
+                    input.checked = isOwn || chosen.has(s.id);
+                    input.disabled = isOwn;
+                    input.addEventListener('change', () => {
+                        if (input.checked) chosen.add(s.id); else chosen.delete(s.id);
+                        const others = ids.filter((id) => id !== own);
+                        const all = others.every((id) => chosen.has(id));
+                        // Leere Liste bedeutet „alle“ – so kommen neue Screens automatisch dazu
+                        const picked = [...chosen].filter((id) => id !== own);
+                        // -1 = auf keinem anderen Screen (leere Liste hieße „alle“)
+                        set({ showOn: all ? [] : picked.length ? picked : [-1] });
+                    });
+                    return el('label', { class: 'scope-item' }, input,
+                        el('span', {}, `Screen ${k + 1}${s.title ? ': ' + s.title : ''}${isOwn ? ' (hier liegt das Widget)' : ''}`));
+                }));
+            };
+            const allBtn = el('button', { type: 'button', class: 'btn btn-sm btn-ghost' }, 'Alle');
+            allBtn.addEventListener('click', () => { chosen = new Set(ids); set({ showOn: [] }); draw(); });
+            const noneBtn = el('button', { type: 'button', class: 'btn btn-sm btn-ghost' }, 'Keine');
+            noneBtn.addEventListener('click', () => { chosen = new Set(own ? [own] : []); set({ showOn: [-1] }); draw(); });
+            draw();
+            node.append(el('div', { class: 'scope' },
+                el('div', { class: 'scope-head' }, el('span', {}, 'Auf diesen Screens zeigen'), allBtn, noneBtn), list));
+        },
+    };
+}

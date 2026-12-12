@@ -2,7 +2,7 @@
 // Darstellungen: digital, Ring, Kreis (schrumpfende Scheibe), Balken, analog (Zeitscheibe auf 60-Minuten-Zifferblatt).
 
 import { el, icon } from '../core/ui.js';
-import { formatDuration } from './common.js';
+import { formatDuration, screenScopeField } from './common.js';
 import { watchTodo, firstTodoSteps, todoControl } from '../screen/todo-link.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -146,13 +146,14 @@ export default {
         };
     },
 
-    settings: () => [
+    settings: (config, env = {}) => [
         { type: 'hint', text: 'Zeigt die Restzeit des aktuellen Schritts der Todo-Liste – Start, Pause und Weiterschalten wirken auf die Liste.' },
         { key: 'format', label: 'Darstellung', type: 'segmented', options: PHASE_FORMATS },
         { key: 'showTitle', label: 'Titel des Schritts anzeigen', type: 'checkbox' },
         { key: 'showNext', label: 'Nächsten Schritt anzeigen', type: 'checkbox' },
         { key: 'showControls', label: 'Knöpfe anzeigen (Start/Pause, Weiter, +1 min)', type: 'checkbox' },
-        { key: 'showEverywhere', label: 'Beim Präsentieren auf allen Screens zeigen', type: 'checkbox' },
+        { key: 'showEverywhere', label: 'Beim Präsentieren auch auf anderen Screens zeigen', type: 'checkbox' },
+        screenScopeField(env),
         { key: 'warnSeconds', label: 'Warnfarbe ab Restzeit (Sekunden)', type: 'number', min: 0, max: 600 },
     ],
 

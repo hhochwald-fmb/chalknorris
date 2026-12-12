@@ -2,6 +2,7 @@
 
 import { el, icon } from '../core/ui.js';
 import { watchTodo, firstTodoSteps } from '../screen/todo-link.js';
+import { screenScopeField } from './common.js';
 
 /** Gruppen für die Auswahl (Reihenfolge = Anzeige). */
 export const SYMBOL_GROUPS = [
@@ -177,10 +178,11 @@ export default {
         };
     },
 
-    settings: () => [
+    settings: (config, env = {}) => [
         { key: 'link', label: 'Mit Todo-Liste koppeln', type: 'checkbox' },
         { type: 'hint', text: 'Zeigt automatisch das Symbol des aktuellen Schritts der Todo-Liste – auch auf Screens, auf denen die Liste selbst nicht zu sehen ist.', showIf: (c) => c.link },
-        { key: 'showEverywhere', label: 'Beim Präsentieren auf allen Screens zeigen', type: 'checkbox', showIf: (c) => c.link },
+        { key: 'showEverywhere', label: 'Beim Präsentieren auch auf anderen Screens zeigen', type: 'checkbox', showIf: (c) => c.link },
+        screenScopeField(env, (c) => c.link),
         { key: 'linkLabel', label: 'Beschriftung', type: 'segmented', options: [{ value: 'symbol', label: 'Name des Symbols' }, { value: 'step', label: 'Titel des Schritts' }], showIf: (c) => c.link },
         { key: 'symbol', label: 'Symbol', showIf: (c) => !c.link, type: 'select', options: symbolOptions() },
         { key: 'customLabel', label: 'Eigene Beschriftung (optional)', type: 'text', showIf: (c) => !c.link },

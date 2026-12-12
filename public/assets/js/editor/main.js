@@ -59,6 +59,8 @@ async function init() {
         mode: 'edit',
         env: {
             get screens() { return state.screens; },
+            /** Id des offenen Screens (z. B. für „auf diesen Screens zeigen“). */
+            get currentScreenId() { return stage?.screen?.id ?? null; },
             /** Widget mit Startkonfiguration einfügen (z. B. gekoppelte Anzeigen aus der Todo-Liste). */
             addWidget: (type, config) => addWidget(type, config),
         },
