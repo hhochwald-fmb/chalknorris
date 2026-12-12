@@ -116,6 +116,12 @@ final class ScreenContent
             case 'gradient':
             case 'preset':
                 return preg_match('/^[a-z0-9-]{1,30}$/', $value) ? ['type' => $type, 'value' => $value] : self::defaultBackground();
+            case 'abstract':
+                // Abstraktes Muster aus zwei Farben (gezeichnet im Browser, siehe public/assets/js/screen/abstract.js)
+                $hex = static fn ($c, $d) => is_string($c) && preg_match('/^#[0-9a-f]{6}$/i', $c) ? strtolower($c) : $d;
+                return preg_match('/^[a-z0-9-]{1,30}$/', $value)
+                    ? ['type' => 'abstract', 'value' => $value, 'c1' => $hex($bg['c1'] ?? null, '#4facfe'), 'c2' => $hex($bg['c2'] ?? null, '#1e3c72')]
+                    : self::defaultBackground();
             case 'image':
                 $mediaId = (int) ($bg['mediaId'] ?? 0);
                 $ok = Database::value("SELECT id FROM media WHERE id = ? AND user_id = ? AND type = 'image'", [$mediaId, $userId]);

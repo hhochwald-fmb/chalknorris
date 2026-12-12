@@ -1,4 +1,6 @@
-// Hintergründe für Screens: Vorlagen (rein per CSS), Verläufe, Farben, eigene Bilder.
+// Hintergründe für Screens: Vorlagen (rein per CSS), Verläufe, Farben, abstrakte Muster (SVG), eigene Bilder.
+
+import { abstractImage, abstractIsDark, normalizeAbstract } from './abstract.js';
 
 export const PRESETS = [
     { value: 'chalkboard', label: 'Tafel grün', colors: ['#2c5a4c', '#1b3d33'] },
@@ -29,11 +31,18 @@ export function applyBackground(el, bg) {
     el.style.removeProperty('background-color');
     el.style.removeProperty('background-image');
     el.style.removeProperty('background-size');
+    el.style.removeProperty('background-position');
     bg = bg ?? { type: 'preset', value: 'chalkboard' };
     if (bg.type === 'color') {
         el.style.backgroundColor = bg.value;
     } else if (bg.type === 'preset' || bg.type === 'gradient') {
         el.classList.add(`bg-${bg.value}`);
+    } else if (bg.type === 'abstract') {
+        const b = normalizeAbstract(bg);
+        el.style.backgroundColor = b.c1;
+        el.style.backgroundImage = abstractImage(b);
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
     } else if (bg.type === 'image' && bg.mediaId) {
         el.style.backgroundColor = '#111';
         el.style.backgroundImage = `url("/media/${Number(bg.mediaId)}")`;
@@ -48,6 +57,7 @@ export function isDark(bg) {
     if (!bg) return true;
     if (bg.type === 'color') return luminance(bg.value) < 0.45;
     if (bg.type === 'image') return true;
+    if (bg.type === 'abstract') return abstractIsDark(bg);
     const p = [...PRESETS, ...GRADIENTS].find((x) => x.value === bg.value);
     return p ? luminance(p.colors[1]) < 0.45 : true;
 }
@@ -63,6 +73,16 @@ export async function drawBackground(c, w, h, bg, loadImage) {
     bg = bg ?? { type: 'preset', value: 'chalkboard' };
     if (bg.type === 'color') {
         c.fillStyle = bg.value;
+        c.fillRect(0, 0, w, h);
+        return;
+    }
+    if (bg.type === 'abstract') {
+        // Vorschaubild: Verlauf aus den beiden Farben (SVG aufs Canvas zu zeichnen würde es in Safari sperren)
+        const b = normalizeAbstract(bg);
+        const g = c.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, b.c1);
+        g.addColorStop(1, b.c2);
+        c.fillStyle = g;
         c.fillRect(0, 0, w, h);
         return;
     }

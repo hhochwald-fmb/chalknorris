@@ -38,6 +38,9 @@ eingefügt). So arbeitet die KI-Vorlage („Mit KI“ in der Bibliothek).
 ```
 
 - **Positionen** `x, y, w, h` in Prozent der 16:9-Fläche.
+- **Hintergründe**: `preset`, `gradient`, `color` (`#rrggbb`), `image` (`mediaId`) oder `abstract` mit
+  Muster und zwei Farben, z. B. `{ "type": "abstract", "value": "waves", "c1": "#4facfe", "c2": "#1e3c72" }`
+  (Muster: waves, hills, blobs, aurora, bokeh, lowpoly, stripes, circles, topo, halftone, shapes, linear, radial).
 - **Verweise auf Medien**: jeder Schlüssel `mediaId` (bzw. Liste `mediaIds`) in Widget-Konfigurationen und
   Hintergründen enthält die `ref` eines Eintrags aus `media`. Beim Import werden die Dateien neu angelegt und
   die Verweise umgeschrieben.

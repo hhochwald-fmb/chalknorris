@@ -10,6 +10,7 @@ import { el, icon, toast, confirmDialog, promptDialog } from '../core/ui.js';
 import { unlockAudio } from '../core/sound.js';
 import { Stage, uid } from '../screen/stage.js';
 import { PRESETS, GRADIENTS, COLORS, applyBackground } from '../screen/backgrounds.js';
+import { ABSTRACTS, PALETTES, abstractImage, normalizeAbstract } from '../screen/abstract.js';
 import { THEMES } from '../screen/themes.js';
 import { renderThumbnail } from '../screen/thumbnail.js';
 import { WIDGETS, DEFAULT_TOOLBAR, getWidget } from '../widgets/registry.js';
@@ -532,6 +533,37 @@ function renderBackgroundPanel() {
 
     const presets = el('div', { class: 'swatch-grid' }, ...PRESETS.map((p) => swatch(`bg-${p.value}`, p.label, bg.type === 'preset' && bg.value === p.value, () => setBg({ type: 'preset', value: p.value }))));
     const gradients = el('div', { class: 'swatch-grid' }, ...GRADIENTS.map((g) => swatch(`bg-${g.value}`, g.label, bg.type === 'gradient' && bg.value === g.value, () => setBg({ type: 'gradient', value: g.value }))));
+    // Abstrakte Muster: Vorschau in den aktuell gewählten Farben (falls gerade ein Muster aktiv ist)
+    const curAbs = bg.type === 'abstract' ? normalizeAbstract(bg) : null;
+    const abstracts = el('div', { class: 'swatch-grid' }, ...ABSTRACTS.map((a) => {
+        const look = curAbs ? { ...a, c1: curAbs.c1, c2: curAbs.c2 } : a;
+        return swatch('bg-abs', a.label, curAbs?.value === a.value,
+            () => setBg({ type: 'abstract', value: a.value, c1: look.c1, c2: look.c2 }),
+            (b) => { b.style.backgroundImage = abstractImage({ ...look, type: 'abstract' }); });
+    }));
+    let absColors = null;
+    if (curAbs) {
+        // Live-Vorschau beim Ziehen im Farbwähler, gespeichert wird beim Loslassen
+        const live = (patch) => { s.background = { ...curAbs, ...s.background, ...patch }; stage.setBackground(s.background); };
+        const picker = (key, label) => {
+            const inp = el('input', { type: 'color', value: curAbs[key], 'aria-label': label, title: label });
+            inp.addEventListener('input', () => live({ [key]: inp.value }));
+            inp.addEventListener('change', () => setBg({ ...normalizeAbstract(s.background), [key]: inp.value }));
+            return inp;
+        };
+        const swap = el('button', { type: 'button', class: 'btn btn-icon btn-sm', title: 'Farben tauschen', 'aria-label': 'Farben tauschen' }, icon('arrow-left-right'));
+        swap.addEventListener('click', () => setBg({ ...curAbs, c1: curAbs.c2, c2: curAbs.c1 }));
+        const pals = el('div', { class: 'abs-palettes' }, ...PALETTES.map(([c1, c2]) => {
+            const b = el('button', { type: 'button', class: 'abs-pal', title: 'Farbpaar übernehmen', 'aria-label': `Farben ${c1} und ${c2}`, 'aria-pressed': String(curAbs.c1 === c1 && curAbs.c2 === c2) });
+            b.style.background = `linear-gradient(135deg, ${c1} 0 50%, ${c2} 50% 100%)`;
+            b.addEventListener('click', () => setBg({ ...curAbs, c1, c2 }));
+            return b;
+        }));
+        absColors = el('div', { class: 'abs-colors' },
+            el('div', { class: 'abs-pickers' }, el('label', {}, el('span', {}, 'Farbe 1'), picker('c1', 'Farbe 1')), swap, el('label', {}, el('span', {}, 'Farbe 2'), picker('c2', 'Farbe 2'))),
+            pals);
+    }
+
     const colors = el('div', { class: 'swatch-grid swatch-grid-small' }, ...COLORS.map((c) => swatch('', c, bg.type === 'color' && bg.value === c, () => setBg({ type: 'color', value: c }), (b) => { b.style.backgroundColor = c; })));
     const custom = el('input', { type: 'color', value: bg.type === 'color' ? bg.value : '#2c5a4c', 'aria-label': 'Eigene Farbe' });
     custom.addEventListener('change', () => setBg({ type: 'color', value: custom.value }));
@@ -571,6 +603,7 @@ function renderBackgroundPanel() {
     panelShell('Hintergrund und Design',
         el('h3', { class: 'panel-sub' }, 'Vorlagen'), presets,
         el('h3', { class: 'panel-sub' }, 'Verläufe'), gradients,
+        el('h3', { class: 'panel-sub' }, 'Abstrakt – Farben frei wählbar'), abstracts, absColors,
         el('h3', { class: 'panel-sub' }, 'Farbe'), colors, el('label', { class: 'field field-inline' }, el('span', {}, 'Eigene Farbe'), custom),
         el('h3', { class: 'panel-sub' }, 'Bild'),
         mine ? el('p', { class: 'hint my-bg-hint' }, 'Meine Hintergründe') : null, mine, imgBtn, fitRow,
