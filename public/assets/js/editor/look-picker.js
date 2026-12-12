@@ -16,6 +16,10 @@ export function lookPicker(current, onChange) {
             b.addEventListener('click', () => set({ style: s.value }));
             return b;
         }));
+        // Vorschaukacheln in der aktuell gewählten Farbe
+        const pc = LOOK_COLORS[look.color];
+        styles.style.setProperty('--pv-a', pc ? pc.accent : '#1f4a3f');
+        styles.style.setProperty('--pv-b', pc ? pc.bg : '#ffffff');
         const none = el('button', { type: 'button', class: 'look-color look-color-none', 'aria-pressed': String(!look.color), title: 'Farbe vom Theme', 'aria-label': 'Farbe vom Theme' }, icon('x'));
         none.addEventListener('click', () => set({ color: '' }));
         const colors = el('div', { class: 'look-colors', role: 'group', 'aria-label': 'Farbe' }, none, ...Object.entries(LOOK_COLORS).map(([key, c]) => {

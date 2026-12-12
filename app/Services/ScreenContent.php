@@ -68,7 +68,7 @@ final class ScreenContent
         if (!is_array($look)) {
             return null;
         }
-        $style = in_array($look['style'] ?? '', ['card', 'flat', 'outline', 'note', 'chalk', 'clear'], true) ? $look['style'] : 'auto';
+        $style = in_array($look['style'] ?? '', ['card', 'flat', 'outline', 'note', 'chalk', 'clear', 'soft', 'glass', 'gradient', 'bar', 'top', 'pop', 'frame', 'paper', 'dots', 'grid', 'lines', 'shapes', 'arc'], true) ? $look['style'] : 'auto';
         $color = in_array($look['color'] ?? '', ['yellow', 'orange', 'red', 'pink', 'purple', 'blue', 'teal', 'green', 'gray', 'dark'], true) ? $look['color'] : '';
         return $style === 'auto' && $color === '' ? null : ['style' => $style, 'color' => $color];
     }

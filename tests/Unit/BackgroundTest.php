@@ -21,4 +21,12 @@ final class BackgroundTest extends TestCase
         $this->assertSame('#1e3c72', $bg['c2']);
         $this->assertSame('preset', ScreenContent::normalizeBackground(['type' => 'abstract', 'value' => '../x'], 1)['type']);
     }
+
+    public function testWidgetLookWhitelist(): void
+    {
+        $m = new \ReflectionMethod(ScreenContent::class, 'look');
+        $this->assertSame(['style' => 'shapes', 'color' => 'teal'], $m->invoke(null, ['style' => 'shapes', 'color' => 'teal']));
+        $this->assertSame(['style' => 'auto', 'color' => 'blue'], $m->invoke(null, ['style' => 'evil;}', 'color' => 'blue']));
+        $this->assertNull($m->invoke(null, ['style' => 'x', 'color' => 'y']));
+    }
 }

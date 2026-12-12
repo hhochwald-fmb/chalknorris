@@ -52,7 +52,7 @@ eingefügt). So arbeitet die KI-Vorlage („Mit KI“ in der Bibliothek).
 - `widgets` darf direkt am Screen stehen (statt `content.widgets`), `theme` ebenso.
 - `uid`, `z` und Positionen dürfen fehlen; Widgets ohne Position werden in einem Raster verteilt.
 - Todo-Schritte dürfen `minutes` statt `duration` (Sekunden) und `screen` (Nummer) statt `screenId` nutzen.
-- Jedes Widget darf `look` haben: `{ "style": "card|flat|outline|note|chalk|clear", "color": "yellow|orange|red|pink|purple|blue|teal|green|gray|dark" }`.
+- Jedes Widget darf `look` haben: `{ "style": "card|flat|outline|note|chalk|clear|soft|glass|gradient|bar|top|pop|frame|paper|dots|grid|lines|shapes|arc", "color": "yellow|orange|red|pink|purple|blue|teal|green|gray|dark" }`.
   Unbekannte Werte werden beim Import verworfen.
 - Text vor oder nach dem JSON und Markdown-Codeblöcke (```` ```json ````) werden ignoriert.
 

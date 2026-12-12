@@ -1,4 +1,4 @@
-// Aussehen pro Widget: Stil (Karte, Flach, Umriss, Notizzettel, Kreide, Ohne Rahmen) und Farbe.
+// Aussehen pro Widget: Stil (Karte, Flach, Umriss, Notizzettel, Kreide, ruhige Muster …) und Farbe.
 // Gespeichert als widget.look = { style, color }; die Bühne setzt daraus data-Attribute, das CSS (widgets.css) den Rest.
 
 export const LOOK_STYLES = [
@@ -9,6 +9,19 @@ export const LOOK_STYLES = [
     { value: 'note', label: 'Notizzettel' },
     { value: 'chalk', label: 'Kreide' },
     { value: 'clear', label: 'Ohne Rahmen' },
+    { value: 'soft', label: 'Weich' },
+    { value: 'glass', label: 'Glas' },
+    { value: 'gradient', label: 'Verlauf' },
+    { value: 'bar', label: 'Leiste' },
+    { value: 'top', label: 'Kopfband' },
+    { value: 'pop', label: 'Pop' },
+    { value: 'frame', label: 'Doppelrahmen' },
+    { value: 'paper', label: 'Klebeband' },
+    { value: 'dots', label: 'Punkte' },
+    { value: 'grid', label: 'Kariert' },
+    { value: 'lines', label: 'Schraffur' },
+    { value: 'shapes', label: 'Formen' },
+    { value: 'arc', label: 'Bogen' },
 ];
 
 /** Farben: [Hintergrund (hell), Akzent (kräftig), Schrift auf hellem Grund]. */
@@ -61,5 +74,6 @@ export function lookColors(look, colors) {
     if (style === 'outline') { out.transparent = true; out.border = c ? c.accent : colors.fg; out.fg = c ? c.accent : colors.fg; }
     if (style === 'chalk') { out.transparent = true; out.border = '#f7f3e8'; out.fg = '#f7f3e8'; out.accent = c ? c.accent : '#f2b544'; }
     if (style === 'clear') { out.transparent = true; if (c) out.fg = c.accent; }
+    if (['bar', 'top', 'pop', 'frame'].includes(style)) out.border = c ? c.accent : colors.accent;
     return out;
 }
