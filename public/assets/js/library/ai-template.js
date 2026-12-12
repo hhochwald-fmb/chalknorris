@@ -78,7 +78,7 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - todo: { "title", "steps": [{ "title", "minutes", "social", "screen", "desc", "warn": true|false, "isBreak": true|false }] }
   social (auch "symbol" bei worksymbols und task): einzel, partner, gruppe, plenum, tps (Think-Pair-Share), experten, stationen, galerie, helfen, diskutieren, vortrag, praesentieren, rollenspiel,
     lesen, markieren, schreiben, hefteintrag, notieren, zeichnen, rechnen, messen, experiment, beobachten, recherchieren, vergleichen, ordnen, nachdenken, fragen, ueben, kontrollieren, basteln, knobeln, spielen, test,
-    computer, tablet, video, hoeren, fotografieren, aufnehmen, abstimmen, musik,
+    computer, tablet, video (ansehen), filmen (Video aufnehmen), hoeren, fotografieren, aufnehmen (Ton), abstimmen, musik,
     still, fluestern, zuhoeren, melden, platz, material, handy, schutzbrille, warten, fertig, feedback, hausaufgabe, aufraeumen, lueften, bewegung, pause
 - timer: { "seconds": 600, "label": "Versuch aufbauen", "sound": "gong" }   (Größe etwa w 26, h 40)
 - worksymbols: { "symbol": "<ein social-Wert von oben>" }   (Größe etwa w 18, h 30)

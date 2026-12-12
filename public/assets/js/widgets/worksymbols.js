@@ -54,7 +54,8 @@ export const SYMBOLS = [
     { value: 'video', label: 'Video ansehen', icon: 'clapperboard', group: 'media' },
     { value: 'hoeren', label: 'Hören (Kopfhörer)', icon: 'headphones', group: 'media' },
     { value: 'fotografieren', label: 'Fotografieren', icon: 'camera', group: 'media' },
-    { value: 'aufnehmen', label: 'Aufnehmen', icon: 'mic', group: 'media' },
+    { value: 'filmen', label: 'Video aufnehmen', icon: 'video', group: 'media' },
+    { value: 'aufnehmen', label: 'Ton aufnehmen', icon: 'mic', group: 'media' },
     { value: 'abstimmen', label: 'Abstimmen', icon: 'vote', group: 'media' },
     { value: 'musik', label: 'Musik', icon: 'music', group: 'media' },
     // Klasse & Ordnung
