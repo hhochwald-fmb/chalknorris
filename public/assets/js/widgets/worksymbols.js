@@ -110,7 +110,9 @@ export default {
             const step = snap?.step;
             const s = step?.isBreak ? symbolFor('pause') : step?.social ? symbolFor(step.social) : null;
             const label = cfg.linkLabel === 'step' ? (step?.title || s?.label || '') : (s?.label ?? step?.title ?? '');
-            const key = `${s?.value}|${label}`;
+            const key = `${s?.value}|${label}|${cfg.showLabel}|${snap?.count ? 1 : 0}`;
+            // Nur bei echter Änderung neu zeichnen (die Kopplung meldet sich jede Sekunde wegen der Restzeit)
+            if (key === lastKey) return;
             btn.replaceChildren(
                 s ? icon(s.icon, 'ws-icon') : icon('circle-dashed', 'ws-icon ws-icon-empty'),
                 el('span', { class: 'ws-label', hidden: !cfg.showLabel }, snap?.count ? (label || 'ohne Sozialform') : 'Keine Todo-Liste'));
@@ -124,9 +126,11 @@ export default {
             }
             lastKey = key;
         }
+        btn.addEventListener('animationend', () => btn.classList.remove('is-changed'));
 
         function setLink() {
             stopWatch?.();
+            lastKey = '';
             stopWatch = null;
             body.classList.toggle('is-linked', !!cfg.link);
             if (cfg.link) {
@@ -156,6 +160,7 @@ export default {
             update(c) {
                 const was = !!cfg.link;
                 cfg = c;
+                lastKey = '';
                 if (was !== !!cfg.link) setLink(); else draw();
             },
             destroy() { stopWatch?.(); },
