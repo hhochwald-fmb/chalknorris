@@ -21,7 +21,7 @@ MySQL 8 oder MariaDB 10.6+, HTTPS-Zertifikat. Es werden **keine Composer-Pakete*
 ### B) Eigener Server mit SSH
 
 ```sh
-git clone https://github.com/<konto>/chalknorris.git /var/www/chalknorris   # oder Release-ZIP entpacken
+git clone https://github.com/hhochwald-fmb/chalknorris.git /var/www/chalknorris   # oder Release-ZIP entpacken
 cd /var/www/chalknorris
 php bin/setup.php            # fragt dieselben Angaben ab wie der Web-Installer
 chown -R www-data: storage config
@@ -75,3 +75,17 @@ docker compose exec app php tools/phpunit.phar
 node tests/js/todo-engine.test.mjs                 # Zeitlogik der Todo-Liste (Node auf dem Host)
 docker compose exec app php bin/check-external.php
 ```
+
+## Neue Version veröffentlichen (Maintainer)
+
+```sh
+echo "0.7.0" > VERSION                                   # Versionsnummer erhöhen
+docker compose exec app php tools/phpunit.phar           # Tests grün?
+docker compose exec app php bin/check-external.php       # alles lokal?
+git commit -am "Version 0.7.0" && git push
+docker compose exec app php bin/build-release.php /var/www/html/build
+gh release create v0.7.0 build/chalknorris-0.7.0.zip --title "ChalkNorris 0.7.0" --notes "…"
+```
+
+Installationen finden die neue Version danach unter Administration → Updates → „Nach Updates suchen“.
+Der Updater bevorzugt das angehängte `chalknorris-<version>.zip` (ohne Tests, Docker-Dateien usw.).
