@@ -94,7 +94,7 @@ Auf älteren Systemen ohne PHP 8.2: z. B. das Repository von Ondřej Surý (`ppa
 
 ```sh
 cd /var/www
-V=0.10.0   # aktuelle Version, siehe https://github.com/hhochwald-fmb/chalknorris/releases
+V=0.11.0   # aktuelle Version, siehe https://github.com/hhochwald-fmb/chalknorris/releases
 sudo curl -L -O https://github.com/hhochwald-fmb/chalknorris/releases/download/v$V/chalknorris-$V.zip
 sudo unzip chalknorris-$V.zip -d chalknorris
 sudo chown -R www-data:www-data /var/www/chalknorris
