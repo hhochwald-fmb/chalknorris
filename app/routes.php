@@ -159,6 +159,10 @@ return static function (Router $r): void {
     $r->get('/api/admin/settings', [AdminApiController::class, 'settings'], ['auth' => 'admin']);
     $r->put('/api/admin/settings', [AdminApiController::class, 'saveSettings'], ['auth' => 'admin']);
     $r->get('/api/admin/audit', [AdminApiController::class, 'audit'], ['auth' => 'admin']);
+    $r->get('/api/admin/mail', [AdminApiController::class, 'mail'], ['auth' => 'admin']);
+    $r->put('/api/admin/mail', [AdminApiController::class, 'saveMail'], ['auth' => 'admin']);
+    $r->post('/api/admin/mail/test', [AdminApiController::class, 'testMail'], ['auth' => 'admin']);
+    $r->post('/api/admin/mail/use-config', [AdminApiController::class, 'mailUseConfig'], ['auth' => 'admin']);
     $r->get('/api/admin/update', [UpdateApiController::class, 'status'], ['auth' => 'admin']);
     $r->post('/api/admin/update/check', [UpdateApiController::class, 'check'], ['auth' => 'admin']);
     $r->post('/api/admin/update/install', [UpdateApiController::class, 'install'], ['auth' => 'admin']);

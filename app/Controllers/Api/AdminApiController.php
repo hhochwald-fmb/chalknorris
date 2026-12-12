@@ -10,6 +10,8 @@ use ChalkNorris\Core\Response;
 use ChalkNorris\Services\AccountService;
 use ChalkNorris\Services\AuditLog;
 use ChalkNorris\Services\Auth;
+use ChalkNorris\Services\MailConfig;
+use ChalkNorris\Services\Mailer;
 use ChalkNorris\Services\Settings;
 
 final class AdminApiController
@@ -133,7 +135,44 @@ final class AdminApiController
 
     public function settings(Request $req): Response
     {
-        return Response::json(Settings::all());
+        // Mail-Einstellungen haben einen eigenen Endpunkt (Passwort nie ausliefern)
+        return Response::json(array_filter(Settings::all(), static fn ($k) => !str_starts_with((string) $k, 'mail_'), ARRAY_FILTER_USE_KEY));
+    }
+
+    public function mail(Request $req): Response
+    {
+        return Response::json(MailConfig::forAdmin());
+    }
+
+    public function saveMail(Request $req): Response
+    {
+        $cfg = MailConfig::fromInput($req->all());
+        MailConfig::save($cfg);
+        AuditLog::log(Auth::id(), 'admin.mail_changed', null, null, ['transport' => $cfg['transport'], 'host' => $cfg['host']]);
+        return Response::json(['ok' => true, 'message' => 'Mail-Einstellungen gespeichert.', 'mail' => MailConfig::forAdmin()]);
+    }
+
+    /** Testmail an die eigene Adresse – mit den Werten aus dem Formular (auch ungespeichert). */
+    public function testMail(Request $req): Response
+    {
+        $in = $req->all();
+        $cfg = !empty($in['use_saved']) ? MailConfig::effective() : MailConfig::fromInput($in);
+        $to = (string) (Auth::user()['email'] ?? '');
+        $error = Mailer::test($cfg, $to);
+        AuditLog::log(Auth::id(), 'admin.mail_test', null, null, ['ok' => $error === null]);
+        if ($error !== null) {
+            return Response::json(['ok' => false, 'error' => $error], 422);
+        }
+        return Response::json(['ok' => true, 'message' => $cfg['transport'] === 'log'
+            ? 'Testmail in storage/logs/mail.log geschrieben (kein echter Versand).'
+            : "Testmail an $to gesendet. Schau in dein Postfach (auch in den Spam-Ordner)."]);
+    }
+
+    public function mailUseConfig(Request $req): Response
+    {
+        MailConfig::useConfigFile();
+        AuditLog::log(Auth::id(), 'admin.mail_changed', null, null, ['source' => 'config']);
+        return Response::json(['ok' => true, 'message' => 'Es gelten wieder die Werte aus config/config.php.', 'mail' => MailConfig::forAdmin()]);
     }
 
     public function saveSettings(Request $req): Response
@@ -141,7 +180,7 @@ final class AdminApiController
         $in = $req->all();
         $changed = [];
         foreach (Settings::DEFAULTS as $key => $_) {
-            if (!array_key_exists($key, $in)) {
+            if (!array_key_exists($key, $in) || str_starts_with($key, 'mail_')) {
                 continue;
             }
             $value = $in[$key];

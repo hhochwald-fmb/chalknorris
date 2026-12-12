@@ -29,6 +29,16 @@ final class Settings
         // Tägliche Bereinigung: Zeitpunkt des letzten Laufs (Unix-Zeit) und geheimer Schlüssel für die Web-Cron-Adresse
         'cleanup_last_run' => '0',
         'cron_token' => '',
+        // E-Mail-Versand (MailConfig): 'config' = config/config.php, 'admin' = die Werte unten; Passwort verschlüsselt
+        'mail_source' => 'config',
+        'mail_transport' => '',
+        'mail_host' => '',
+        'mail_port' => '',
+        'mail_encryption' => '',
+        'mail_username' => '',
+        'mail_password' => '',
+        'mail_from' => '',
+        'mail_from_name' => '',
     ];
 
     public static function all(): array

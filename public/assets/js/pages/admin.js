@@ -33,6 +33,8 @@ const ACTIONS = {
     'admin.user_deleted': 'Konto gelöscht',
     'admin.user_created': 'Konto angelegt',
     'admin.settings_changed': 'Einstellungen geändert',
+    'admin.mail_changed': 'Mail-Einstellungen geändert',
+    'admin.mail_test': 'Testmail',
     'admin.update': 'Update installiert',
     'admin.migrations': 'Migrationen ausgeführt',
 };
@@ -59,6 +61,8 @@ function selectTab(button) {
         loadAudit();
     } else if (state.tab === 'updates') {
         loadUpdates();
+    } else if (state.tab === 'mail') {
+        loadMail();
     }
 }
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => selectTab(t)));
@@ -300,6 +304,96 @@ settingsForm.addEventListener('submit', async (ev) => {
     }
 });
 
+// ---------- E-Mail ----------
+const mailForm = $('[data-role="mail-form"]');
+
+function setTransport(value) {
+    mailForm.elements.transport.value = value;
+    mailForm.querySelectorAll('[data-role="mail-transport"] button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+    mailForm.querySelector('[data-role="mail-smtp"]').hidden = value !== 'smtp';
+    mailForm.querySelector('[data-role="mail-log-hint"]').hidden = value !== 'log';
+}
+
+function fillMail(m) {
+    for (const key of ['host', 'port', 'encryption', 'username', 'from', 'from_name']) mailForm.elements[key].value = m[key] ?? '';
+    mailForm.elements.password.value = '';
+    mailForm.elements.password.placeholder = m.has_password ? '•••••••• (gespeichert – leer lassen = unverändert)' : '';
+    mailForm.querySelector('[data-role="mail-pw-hint"]').textContent = m.has_password ? 'Ein Passwort ist hinterlegt.' : 'Noch kein Passwort hinterlegt.';
+    setTransport(m.transport === 'log' ? 'log' : 'smtp');
+    const src = mailForm.querySelector('[data-role="mail-source"]');
+    src.textContent = m.source === 'admin' ? 'Eingestellt hier im Admin-Bereich' : 'Aus config/config.php';
+    src.className = `pill ${m.source === 'admin' ? 'pill-ok' : ''}`;
+    mailForm.querySelector('[data-action="mail-use-config"]').hidden = m.source !== 'admin';
+}
+
+async function loadMail() {
+    clearFormErrors(mailForm);
+    try {
+        fillMail(await api.get('/api/admin/mail'));
+    } catch (err) {
+        toast(err.message, 'error');
+    }
+}
+
+mailForm.querySelector('[data-role="mail-transport"]').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-value]');
+    if (b) setTransport(b.dataset.value);
+});
+// Port passend zur Verschlüsselung vorschlagen
+mailForm.elements.encryption.addEventListener('change', () => {
+    const port = mailForm.elements.port;
+    const enc = mailForm.elements.encryption.value;
+    if (port.value === '' || port.value === '587' || port.value === '465') port.value = enc === 'ssl' ? '465' : '587';
+});
+
+mailForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    clearFormErrors(mailForm);
+    const button = mailForm.querySelector('button[type="submit"]');
+    setBusy(button, true);
+    try {
+        const res = await api.put('/api/admin/mail', formData(mailForm));
+        fillMail(res.mail);
+        toast(res.message);
+    } catch (err) {
+        showFormErrors(mailForm, err);
+    } finally {
+        setBusy(button, false);
+    }
+});
+
+mailForm.querySelector('[data-action="mail-test"]').addEventListener('click', async (ev) => {
+    const button = ev.currentTarget;
+    clearFormErrors(mailForm);
+    setBusy(button, true);
+    const alert = mailForm.querySelector('.form-alert');
+    try {
+        const res = await api.post('/api/admin/mail/test', formData(mailForm));
+        alert.textContent = res.message;
+        alert.classList.add('is-ok');
+        alert.hidden = false;
+    } catch (err) {
+        showFormErrors(mailForm, err);
+        if (!err.errors || Object.keys(err.errors).length === 0) {
+            alert.textContent = `Testmail fehlgeschlagen: ${err.message}`;
+            alert.hidden = false;
+        }
+    } finally {
+        setBusy(button, false);
+    }
+});
+
+mailForm.querySelector('[data-action="mail-use-config"]').addEventListener('click', async () => {
+    if (!(await confirmDialog('Die hier gespeicherten Mail-Einstellungen (auch das Passwort) werden gelöscht; es gelten wieder die Werte aus config/config.php.', { okLabel: 'Zurücksetzen' }))) return;
+    try {
+        const res = await api.post('/api/admin/mail/use-config', {});
+        fillMail(res.mail);
+        toast(res.message);
+    } catch (err) {
+        toast(err.message, 'error');
+    }
+});
+
 // ---------- Protokoll ----------
 async function loadAudit() {
     const tbody = $('[data-role="audit-table"] tbody');
@@ -329,3 +423,17 @@ async function loadAudit() {
 initUpdates();
 document.querySelector('a.nav-link[href="/admin"]')?.setAttribute('aria-current', 'page');
 loadUsers();
+
+// Kopieren-Knöpfe neben schreibgeschützten Feldern (Cron-Adresse)
+document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-action="copy"]');
+    if (!b) return;
+    const input = b.parentElement.querySelector('input');
+    try {
+        await navigator.clipboard.writeText(input.value);
+        toast('Kopiert.');
+    } catch {
+        input.select();
+        toast('Bitte mit Strg/Cmd + C kopieren.', 'error');
+    }
+});

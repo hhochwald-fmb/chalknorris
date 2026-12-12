@@ -15,6 +15,7 @@ return [
         'password' => '',
     ],
 
+    // Kann auch unter Administration → E-Mail eingestellt (und getestet) werden; das hat dann Vorrang.
     'mail' => [
         'transport'  => 'smtp',               // 'smtp' oder 'log' (schreibt nach storage/logs/mail.log)
         'host'       => 'smtp.example-schule.de',

@@ -11,19 +11,25 @@ final class SmtpClient
     /** @var resource|null */
     private $socket = null;
 
+    /** @param array|null $cfg Einstellungen wie MailConfig::effective() (null = aktive Einstellungen) */
+    public function __construct(private ?array $cfg = null)
+    {
+        $this->cfg ??= MailConfig::effective();
+    }
+
     public function send(string $to, string $subject, string $body): void
     {
-        $host = (string) Config::get('mail.host');
-        $port = (int) Config::get('mail.port', 587);
-        $enc = (string) Config::get('mail.encryption', 'tls');
-        $from = (string) Config::get('mail.from');
-        $fromName = (string) Config::get('mail.from_name', 'ChalkNorris');
+        $host = (string) $this->cfg['host'];
+        $port = (int) ($this->cfg['port'] ?: 587);
+        $enc = (string) $this->cfg['encryption'];
+        $from = (string) $this->cfg['from'];
+        $fromName = (string) ($this->cfg['from_name'] ?: 'ChalkNorris');
 
         $remote = ($enc === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
         $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
         $this->socket = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
         if (!$this->socket) {
-            throw new \RuntimeException("SMTP-Verbindung fehlgeschlagen: $errstr");
+            throw new \RuntimeException("Keine Verbindung zu $host:$port ($errstr). Servername, Port und Verschlüsselung prüfen.");
         }
         stream_set_timeout($this->socket, 15);
         $this->expect(220);
@@ -36,11 +42,11 @@ final class SmtpClient
             }
             $this->cmd("EHLO $ehloHost", 250);
         }
-        $user = (string) Config::get('mail.username', '');
+        $user = (string) $this->cfg['username'];
         if ($user !== '') {
             $this->cmd('AUTH LOGIN', 334);
             $this->cmd(base64_encode($user), 334);
-            $this->cmd(base64_encode((string) Config::get('mail.password', '')), 235);
+            $this->cmd(base64_encode((string) $this->cfg['password']), 235, 'Anmeldung am SMTP-Server fehlgeschlagen – Benutzername oder Passwort prüfen.');
         }
         $this->cmd('MAIL FROM:<' . $from . '>', 250);
         $this->cmd('RCPT TO:<' . $to . '>', [250, 251]);
@@ -67,13 +73,13 @@ final class SmtpClient
         return preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s;
     }
 
-    private function cmd(string $line, int|array $expect): void
+    private function cmd(string $line, int|array $expect, string $hint = ''): void
     {
         fwrite($this->socket, $line . "\r\n");
-        $this->expect($expect);
+        $this->expect($expect, $hint);
     }
 
-    private function expect(int|array $codes): void
+    private function expect(int|array $codes, string $hint = ''): void
     {
         $codes = (array) $codes;
         $response = '';
@@ -85,7 +91,7 @@ final class SmtpClient
         }
         $code = (int) substr($response, 0, 3);
         if (!in_array($code, $codes, true)) {
-            throw new \RuntimeException('SMTP-Fehler: ' . trim($response));
+            throw new \RuntimeException(($hint !== '' ? $hint . ' ' : '') . 'Antwort des Servers: ' . (trim($response) ?: 'keine (Zeitüberschreitung)'));
         }
     }
 }

@@ -12,6 +12,7 @@
         </button>
         <button class="tab" role="tab" data-tab="users" data-filter="all" aria-selected="false"><?= icon('users') ?> Alle Konten</button>
         <button class="tab" role="tab" data-tab="settings" aria-selected="false"><?= icon('settings') ?> Einstellungen</button>
+        <button class="tab" role="tab" data-tab="mail" aria-selected="false"><?= icon('mail') ?> E-Mail</button>
         <button class="tab" role="tab" data-tab="audit" aria-selected="false"><?= icon('scroll-text') ?> Protokoll</button>
         <button class="tab" role="tab" data-tab="updates" aria-selected="false"><?= icon('cloud-download') ?> Updates</button>
     </div>
@@ -122,49 +123,99 @@
 
     <div class="tab-panel" data-panel="updates" hidden>
         <div class="update-grid">
-            <div class="card">
-                <h2>Installierte Version</h2>
-                <p class="update-version"><strong data-role="cur-version">–</strong> <span class="hint" data-role="env"></span></p>
-                <div data-role="update-warnings"></div>
-                <div class="update-actions">
-                    <button type="button" class="btn btn-primary" data-action="check-update"><?= icon('refresh-cw') ?> Nach Updates suchen</button>
+            <div class="update-col">
+                <div class="card">
+                    <h2>Installierte Version</h2>
+                    <p class="update-version"><strong data-role="cur-version">–</strong> <span class="hint" data-role="env"></span></p>
+                    <div data-role="update-warnings"></div>
+                    <div class="update-actions">
+                        <button type="button" class="btn btn-primary" data-action="check-update"><?= icon('refresh-cw') ?> Nach Updates suchen</button>
+                    </div>
+                    <div data-role="update-result" aria-live="polite"></div>
                 </div>
-                <div data-role="update-result" aria-live="polite"></div>
+                <div class="card">
+                    <h2>Datensicherungen</h2>
+                    <p class="hint">Liegen auf dem Server in <code>storage/backups</code> (zum Zurückspielen per FTP entpacken). Die Datenbank sichert ein Update nicht – bitte regelmäßig beim Hoster sichern.</p>
+                    <ul class="backup-list" data-role="backups"></ul>
+                </div>
             </div>
-            <div class="card">
-                <h2>Update-Quelle</h2>
-                <label class="field">
-                    <span>GitHub-Repository</span>
-                    <input type="text" data-role="update-repo" placeholder="konto/projekt" maxlength="120" autocomplete="off" spellcheck="false">
-                    <small class="hint">Gesucht wird das neueste veröffentlichte Release. Vor jedem Update werden die Programmdateien in <code>storage/backups</code> gesichert; <code>config/config.php</code>, Uploads und <code>storage/</code> bleiben unangetastet.</small>
-                </label>
-                <button type="button" class="btn" data-action="save-repo"><?= icon('save') ?> Speichern</button>
-                <h2 class="update-sub">Paket von Hand installieren</h2>
-                <p class="hint">Falls der Server GitHub nicht erreicht: ZIP des Releases herunterladen und hier hochladen.</p>
-                <input type="file" accept=".zip,application/zip" data-role="update-file" hidden>
-                <button type="button" class="btn" data-action="upload-update"><?= icon('file-up') ?> ZIP hochladen und installieren</button>
-            </div>
-            <div class="card">
-                <h2>Tägliche Bereinigung</h2>
-                <p class="hint">Löscht Daten nach den Fristen (abgelaufene Stimmen, Papierkorb, unbestätigte Konten …).
-                    Läuft automatisch einmal am Tag bei der nächsten Seitenanfrage; zuverlässiger mit einem Cronjob.</p>
-                <p>Letzter Lauf: <strong><?= $cleanupLast ? e(date('d.m.Y, H:i', $cleanupLast)) . ' Uhr' : 'noch nie' ?></strong></p>
-                <label class="field">
-                    <span>Web-Cron-Adresse (täglich im Cron-Menü des Hosters aufrufen)</span>
-                    <input type="text" value="<?= e($cronUrl) ?>" readonly class="mono">
-                    <small class="hint">Geheim halten – wer sie kennt, kann nur die Bereinigung anstoßen (höchstens einmal pro Stunde).</small>
-                </label>
-                <label class="field">
-                    <span>Oder als Cronjob (eigener Server)</span>
-                    <input type="text" value="<?= e($cronLine) ?>" readonly class="mono">
-                </label>
-            </div>
-            <div class="card">
-                <h2>Datensicherungen</h2>
-                <p class="hint">Liegen auf dem Server in <code>storage/backups</code> (zum Zurückspielen per FTP entpacken). Die Datenbank sichert ein Update nicht – bitte regelmäßig beim Hoster sichern.</p>
-                <ul class="backup-list" data-role="backups"></ul>
+            <div class="update-col">
+                <div class="card">
+                    <h2>Update-Quelle</h2>
+                    <label class="field">
+                        <span>GitHub-Repository</span>
+                        <input type="text" data-role="update-repo" placeholder="konto/projekt" maxlength="120" autocomplete="off" spellcheck="false">
+                        <small class="hint">Gesucht wird das neueste veröffentlichte Release. Vor jedem Update werden die Programmdateien in <code>storage/backups</code> gesichert; <code>config/config.php</code>, Uploads und <code>storage/</code> bleiben unangetastet.</small>
+                    </label>
+                    <button type="button" class="btn" data-action="save-repo"><?= icon('save') ?> Speichern</button>
+                    <h2 class="update-sub">Paket von Hand installieren</h2>
+                    <p class="hint">Falls der Server GitHub nicht erreicht: ZIP des Releases herunterladen und hier hochladen.</p>
+                    <input type="file" accept=".zip,application/zip" data-role="update-file" hidden>
+                    <button type="button" class="btn" data-action="upload-update"><?= icon('file-up') ?> ZIP hochladen und installieren</button>
+                </div>
+                <div class="card">
+                    <h2>Tägliche Bereinigung</h2>
+                    <p class="hint">Löscht Daten nach den Fristen (abgelaufene Stimmen, Papierkorb, unbestätigte Konten …).
+                        Läuft automatisch einmal am Tag bei der nächsten Seitenanfrage; zuverlässiger mit einem Cronjob.</p>
+                    <p>Letzter Lauf: <strong><?= $cleanupLast ? e(date('d.m.Y, H:i', $cleanupLast)) . ' Uhr' : 'noch nie' ?></strong></p>
+                    <label class="field">
+                        <span>Web-Cron-Adresse (täglich im Cron-Menü des Hosters aufrufen)</span>
+                        <span class="copy-row"><input type="text" value="<?= e($cronUrl) ?>" readonly class="mono"><button type="button" class="btn btn-icon" data-action="copy" title="Kopieren" aria-label="Web-Cron-Adresse kopieren"><?= icon('copy') ?></button></span>
+                        <small class="hint">Geheim halten – wer sie kennt, kann nur die Bereinigung anstoßen (höchstens einmal pro Stunde).</small>
+                    </label>
+                    <label class="field">
+                        <span>Oder als Cronjob (eigener Server)</span>
+                        <span class="copy-row"><input type="text" value="<?= e($cronLine) ?>" readonly class="mono"><button type="button" class="btn btn-icon" data-action="copy" title="Kopieren" aria-label="Cronjob-Zeile kopieren"><?= icon('copy') ?></button></span>
+                    </label>
+                </div>
             </div>
         </div>
+    </div>
+
+    <div class="tab-panel" data-panel="mail" hidden>
+        <form class="form mail-form card" data-role="mail-form" novalidate autocomplete="off">
+            <div class="mail-head">
+                <h2>E-Mail-Versand</h2>
+                <span class="pill" data-role="mail-source"></span>
+            </div>
+            <p class="hint">ChalkNorris verschickt Mails zur Bestätigung der Adresse, bei Freischaltung, Ablehnung und zum Zurücksetzen des Passworts.
+                Trage hier die Zugangsdaten eines Postfachs ein (z. B. bei Mittwald: Server <code>mail.agenturserver.de</code>, Port 465 mit SSL oder 587 mit TLS, Benutzername = die volle Mailadresse).</p>
+            <div class="form-alert" role="alert" hidden></div>
+
+            <div class="field">
+                <span>Versand</span>
+                <div class="segmented" data-role="mail-transport">
+                    <button type="button" data-value="smtp" aria-pressed="true">Über SMTP-Server</button>
+                    <button type="button" data-value="log" aria-pressed="false">Nur protokollieren (Test)</button>
+                </div>
+                <input type="hidden" name="transport" value="smtp">
+                <small class="hint" data-role="mail-log-hint" hidden>Es wird nichts verschickt; Mails landen in <code>storage/logs/mail.log</code>. Nur für Tests – Registrierungen funktionieren so nicht.</small>
+            </div>
+            <div class="mail-smtp" data-role="mail-smtp">
+                <div class="field-row mail-row">
+                    <label class="field mail-host"><span>SMTP-Server</span><input type="text" name="host" placeholder="smtp.example.de" spellcheck="false" maxlength="253"><small class="field-error" data-for="host"></small></label>
+                    <label class="field mail-port"><span>Port</span><input type="number" name="port" min="1" max="65535" placeholder="587"><small class="field-error" data-for="port"></small></label>
+                    <label class="field mail-enc"><span>Verschlüsselung</span>
+                        <select name="encryption"><option value="tls">STARTTLS (meist Port 587)</option><option value="ssl">SSL/TLS (meist Port 465)</option><option value="">keine (nicht empfohlen)</option></select>
+                    </label>
+                </div>
+                <div class="field-row">
+                    <label class="field"><span>Benutzername</span><input type="text" name="username" autocomplete="off" spellcheck="false" maxlength="200"></label>
+                    <label class="field"><span>Passwort</span><input type="password" name="password" autocomplete="new-password" maxlength="500" data-role="mail-password">
+                        <small class="hint" data-role="mail-pw-hint"></small></label>
+                </div>
+                <div class="field-row">
+                    <label class="field"><span>Absenderadresse</span><input type="email" name="from" placeholder="chalknorris@schule.de" maxlength="190"><small class="field-error" data-for="from"></small></label>
+                    <label class="field"><span>Absendername</span><input type="text" name="from_name" placeholder="ChalkNorris" maxlength="100"></label>
+                </div>
+            </div>
+            <div class="mail-actions">
+                <button type="button" class="btn" data-action="mail-test"><?= icon('send') ?> Testmail an mich senden</button>
+                <button type="submit" class="btn btn-primary"><?= icon('save') ?> Speichern</button>
+                <button type="button" class="btn btn-ghost mail-reset" data-action="mail-use-config" hidden><?= icon('rotate-ccw') ?> Wieder config.php verwenden</button>
+            </div>
+            <p class="hint mail-foot">Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt. Die Testmail geht an deine eigene Adresse und nutzt die Werte im Formular – auch bevor du speicherst.</p>
+        </form>
     </div>
 
     <div class="tab-panel" data-panel="audit" hidden>

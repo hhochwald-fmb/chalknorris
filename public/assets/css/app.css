@@ -505,8 +505,28 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .lib-side .lib-actions .btn { justify-content: center; padding-inline: 8px; font-size: .8125rem; }
 
 /* Admin: Updates */
-.update-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
-.update-grid .card { display: grid; gap: 12px; }
+.update-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; max-width: 1100px; }
+.update-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (max-width: 860px) { .update-grid { grid-template-columns: minmax(0, 1fr); } }
+.update-grid .card { display: grid; gap: 12px; margin: 0; }
+.update-grid .card > .btn, .update-grid .update-actions .btn { justify-self: start; }
+.update-grid .field { margin: 0; }
+.copy-row { display: flex; gap: 6px; }
+.copy-row input { flex: 1; min-width: 0; }
+
+/* Admin: E-Mail */
+.mail-form { max-width: 860px; display: grid; gap: 14px; }
+.mail-form h2 { margin: 0; }
+.mail-form .field { margin: 0; }
+.mail-form .segmented { align-self: flex-start; }
+.mail-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mail-smtp { display: grid; gap: 14px; }
+.mail-smtp[hidden] { display: none; }
+.mail-row { grid-template-columns: minmax(0, 2fr) minmax(90px, .7fr) minmax(0, 1.4fr); }
+@media (max-width: 700px) { .mail-row { grid-template-columns: minmax(0, 1fr); } }
+.mail-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.mail-reset { margin-left: auto; }
+.mail-foot { margin: 0; }
 .update-grid .card h2 { margin: 0; }
 .update-sub { margin-top: 12px !important; font-size: 1rem; }
 .update-version { margin: 0; font-size: 1.25rem; }
