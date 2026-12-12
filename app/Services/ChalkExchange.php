@@ -173,12 +173,16 @@ final class ChalkExchange
                         return $o;
                     }, array_values(array_filter($cfg['steps'] ?? [], 'is_array')));
                 }
-                $widgets[] = [
+                $item = [
                     'type' => (string) ($w['type'] ?? ''),
                     'x' => (int) round((float) ($w['x'] ?? 0)), 'y' => (int) round((float) ($w['y'] ?? 0)),
                     'w' => (int) round((float) ($w['w'] ?? 10)), 'h' => (int) round((float) ($w['h'] ?? 10)),
                     'config' => self::dropKeys($cfg),
                 ];
+                if (is_array($w['look'] ?? null)) {
+                    $item['look'] = $w['look']; // Aussehen (Stil/Farbe) gehört zum Stil des Beispiels
+                }
+                $widgets[] = $item;
             }
             $out[] = ['title' => $s['title'], 'background' => $bg, 'theme' => $content['theme'] ?? 'light', 'widgets' => $widgets];
         }

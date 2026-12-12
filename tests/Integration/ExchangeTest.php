@@ -100,7 +100,11 @@ final class ExchangeTest extends DatabaseTestCase
                         ['title' => 'Versuch', 'minutes' => 15, 'screen' => 2, 'social' => 'gruppe'],
                     ]]],
                 ]],
-                ['title' => 'Versuch', 'widgets' => [['type' => 'timer', 'config' => ['seconds' => 900]]]],
+                ['title' => 'Versuch', 'widgets' => [
+                    ['type' => 'timer', 'config' => ['seconds' => 900]],
+                    ['type' => 'measure', 'look' => ['style' => 'note', 'color' => 'blue'], 'config' => ['data' => "0; 0\n1; 2"]],
+                    ['type' => 'task', 'look' => ['style' => 'glitzer', 'color' => 'neon'], 'config' => ['steps' => "A\nB"]],
+                ]],
             ],
         ], JSON_UNESCAPED_UNICODE) . "\n```\nViel Erfolg!";
         $r = ChalkExchange::import($uid, $this->file($json), null);
@@ -112,6 +116,11 @@ final class ExchangeTest extends DatabaseTestCase
         $this->assertSame(300, $steps[0]['duration']);
         $this->assertSame((int) $screens[1]['id'], $steps[1]['screenId']);
         $this->assertGreaterThan(0, $c['widgets'][1]['w']);
+        // Neue Widgets und Aussehen kommen an; unbekannte Stile/Farben fallen weg
+        $c2 = json_decode($screens[1]['content'], true);
+        $this->assertEquals(['style' => 'note', 'color' => 'blue'], $c2['widgets'][1]['look']);
+        $this->assertSame('task', $c2['widgets'][2]['type']);
+        $this->assertArrayNotHasKey('look', $c2['widgets'][2]);
     }
 
     public function testRejectsForeignOrBrokenFiles(): void
@@ -168,7 +177,7 @@ final class ExchangeTest extends DatabaseTestCase
         $screens = Database::all('SELECT id FROM screens WHERE deck_id = ?', [$deckId]);
         $sid = (int) $screens[0]['id'];
         $content = ['theme' => 'chalk', 'widgets' => [
-            ['uid' => 'a1', 'type' => 'image', 'x' => 2.4, 'y' => 3, 'w' => 30, 'h' => 40, 'config' => ['mediaId' => 77, 'caption' => 'Versuchsaufbau']],
+            ['uid' => 'a1', 'type' => 'image', 'x' => 2.4, 'y' => 3, 'w' => 30, 'h' => 40, 'look' => ['style' => 'note', 'color' => 'yellow'], 'config' => ['mediaId' => 77, 'caption' => 'Versuchsaufbau']],
             ['uid' => 'a2', 'type' => 'randomname', 'x' => 40, 'y' => 3, 'w' => 20, 'h' => 20, 'config' => ['listId' => 5, 'names' => "Anna\nBen", 'drawn' => ['Anna'], 'current' => 'Ben']],
             ['uid' => 'a3', 'type' => 'todo', 'x' => 66, 'y' => 6, 'w' => 30, 'h' => 86, 'config' => ['title' => 'Ablauf', 'steps' => [
                 ['id' => 's1', 'title' => 'Einstieg', 'duration' => 300, 'social' => 'plenum', 'screenId' => $sid, 'warn' => false],
@@ -184,6 +193,7 @@ final class ExchangeTest extends DatabaseTestCase
         $this->assertSame(['type' => 'preset', 'value' => 'chalkboard'], $ex['screens'][0]['background']);
         $w = $ex['screens'][0]['widgets'];
         $this->assertSame(['caption' => 'Versuchsaufbau'], $w[0]['config']);
+        $this->assertEquals(['style' => 'note', 'color' => 'yellow'], $w[0]['look']);
         $this->assertSame(2, $w[0]['x']);
         $this->assertSame([['title' => 'Einstieg', 'minutes' => 5, 'social' => 'plenum', 'screen' => 1]], $w[2]['config']['steps']);
 

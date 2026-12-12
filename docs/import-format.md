@@ -49,6 +49,8 @@ eingefügt). So arbeitet die KI-Vorlage („Mit KI“ in der Bibliothek).
 - `widgets` darf direkt am Screen stehen (statt `content.widgets`), `theme` ebenso.
 - `uid`, `z` und Positionen dürfen fehlen; Widgets ohne Position werden in einem Raster verteilt.
 - Todo-Schritte dürfen `minutes` statt `duration` (Sekunden) und `screen` (Nummer) statt `screenId` nutzen.
+- Jedes Widget darf `look` haben: `{ "style": "card|flat|outline|note|chalk|clear", "color": "yellow|orange|red|pink|purple|blue|teal|green|gray|dark" }`.
+  Unbekannte Werte werden beim Import verworfen.
 - Text vor oder nach dem JSON und Markdown-Codeblöcke (```` ```json ````) werden ignoriert.
 
 ### Stilbeispiel für die KI
@@ -57,7 +59,7 @@ eingefügt). So arbeitet die KI-Vorlage („Mit KI“ in der Bibliothek).
 (`GET /api/decks/{id}/ai-example`). Er steht schon im vereinfachten Format: Widgets direkt am Screen,
 `minutes` und `screen` (Nummer ab 1) in Todo-Schritten. Entfernt werden interne IDs, Medien
 (Bild-Widgets bleiben als Platzhalter, eigene Hintergrundbilder werden zu `chalkboard`),
-Klassenlisten und Laufzustände. Die KI soll Aufbau und Stil übernehmen, den Inhalt aber aus dem Entwurf.
+Klassenlisten und Laufzustände; das Aussehen (`look`) bleibt erhalten. Die KI soll Aufbau und Stil übernehmen, den Inhalt aber aus dem Entwurf.
 
 ## Sicherheit beim Import
 

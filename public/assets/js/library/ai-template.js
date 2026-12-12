@@ -31,7 +31,8 @@ REGELN
 - Lege für jede Unterrichtsphase einen eigenen Screen an (meist 3–8 Screens). Screens werden ab 1 durchgezählt.
 - Auf Screen 1 steht genau EINE Todo-Liste mit allen Phasen der Stunde („showEverywhere": true, dann ist sie auf allen Screens sichtbar – lass rechts ca. 32 % Platz frei). „screen" verweist auf die Nummer des Screens, der in dieser Phase gezeigt wird. Die Minuten aller Schritte ergeben zusammen höchstens lesson_minutes.
 - Texte für Schülerinnen und Schüler in Du-Form, kurz und gut lesbar. Keine Namen von Schülern.
-- Erlaubtes HTML im Text-Widget: h2, h3, p, b, strong, i, em, u, ul, ol, li, br, sub, sup. Keine Bilder, Links, Skripte oder Styles.
+- Erlaubtes HTML im Text-Widget: h2, h3, p, b, strong, i, em, u, ul, ol, li, br, sub, sup. Keine Bilder, Links, Skripte oder Styles. Emojis und Sonderzeichen (→ ≈ Δ Ω μ ²) sind erlaubt; ein Icon schreibst du als <span class=\"ic-atom\"></span> (Namen wie bei stickers).
+- Für Arbeitsaufträge nimm das task-Widget statt eines Textes mit Liste. Für ganz neue Screens kannst du dich an diesen Aufteilungen orientieren: Einstieg (Überschrift, Bild, Impulsfrage), Arbeitsphase (task + timer + worksymbols), Experiment (task + measure + stopwatch), Sicherung (Merksatz-Text als Notizzettel + drawing), Wiederholung (flashcards + scoreboard).
 
 WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "card|flat|outline|note|chalk|clear", "color": "yellow|orange|red|pink|purple|blue|teal|green|gray|dark" } haben (optional, sparsam einsetzen).
 - text: { "html": "…", "size": "s|m|l|xl", "align": "left|center|right", "note": "|yellow|green|blue|pink" }
