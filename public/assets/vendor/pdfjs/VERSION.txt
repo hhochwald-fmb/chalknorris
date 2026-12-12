@@ -1,0 +1,1 @@
+pdf.js 6.5.438 (pdfjs-dist, Legacy-Build für ältere Browser und unsichere Kontexte), Apache-2.0

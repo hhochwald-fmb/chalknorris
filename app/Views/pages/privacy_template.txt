@@ -1,0 +1,36 @@
+## Verantwortliche Stelle
+
+[Name der Schule bzw. Einrichtung], [Anschrift], vertreten durch [Schulleitung / Leitung].
+Datenschutzbeauftragte/r: [Name, Kontakt].
+
+## Zweck der Verarbeitung
+
+ChalkNorris ist ein Werkzeug für den Unterricht. Lehrkräfte erstellen damit Tafelbilder (Screens), Unterrichtsabläufe und anonyme Abstimmungen.
+
+## Welche Daten verarbeitet werden
+
+Von Lehrkräften: Name, dienstliche E-Mail-Adresse, Passwort (nur als nicht umkehrbarer Hash), Zeitpunkt der letzten Anmeldung, selbst erstellte Inhalte und hochgeladene Medien. Optional Vornamen oder Kürzel von Schülerinnen und Schülern in Klassenlisten.
+
+Von Schülerinnen und Schülern bei Abstimmungen: nur die anonyme Antwort und eine zufällige Geräte-ID, keine Namen, keine IP-Adressen. Abstimmungsdaten werden 24 Stunden nach dem Schließen gelöscht.
+
+## Rechtsgrundlage
+
+Art. 6 Abs. 1 lit. e DSGVO i. V. m. [Landesdatenschutzgesetz und Schulgesetz des Landes].
+
+## Hosting und E-Mail-Versand
+
+ChalkNorris läuft auf einem Server von [Hoster, Anschrift] in Deutschland. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Beim Aufruf der Seiten verarbeitet der Webserver technisch notwendig die IP-Adresse; Server-Protokolle werden nach [7] Tagen gelöscht. Systemmails (Bestätigung, Freischaltung, Passwort zurücksetzen) werden über [Mailserver/Hoster] versendet.
+
+## Cookies und externe Dienste
+
+Es werden nur technisch notwendige Cookies gesetzt (Anmeldung, Schutz vor Fälschung von Anfragen). Es werden keine Schriften oder Skripte Dritter und kein Tracking eingesetzt.
+
+[Nur falls unter „Videos per Link“ freigegeben:] Lehrkräfte können Videos von YouTube (youtube-nocookie.com), Vimeo oder anderen Videoservern einbinden. Diese werden erst geladen, wenn die Lehrkraft am Präsentationsgerät auf Abspielen tippt. Dann erhält der jeweilige Anbieter die IP-Adresse und technische Angaben dieses Geräts. Geräte von Schülerinnen und Schülern sind nicht beteiligt.
+
+## Speicherfristen
+
+Unbestätigte und abgelehnte Registrierungen: 30 Tage. Gelöschte Inhalte im Papierkorb: 30 Tage. Abstimmungen: 24 Stunden nach dem Schließen. Konten bis zur Löschung durch die Lehrkraft oder die Administration.
+
+## Deine Rechte
+
+Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch sowie das Recht auf Beschwerde bei der Aufsichtsbehörde ([Landesbeauftragte/r für den Datenschutz]). Unter „Mein Konto“ kannst du alle zu deinem Konto gespeicherten Daten als ZIP-Datei herunterladen und dein Konto samt aller Daten jederzeit löschen.

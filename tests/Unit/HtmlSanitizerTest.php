@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+
+namespace ChalkNorris\Tests\Unit;
+
+use ChalkNorris\Services\HtmlSanitizer;
+use PHPUnit\Framework\TestCase;
+
+final class HtmlSanitizerTest extends TestCase
+{
+    public function testRemovesScriptsHandlersAndStyles(): void
+    {
+        $out = HtmlSanitizer::clean('<p onclick="x()">Hallo<script>alert(1)</script><style>p{}</style></p><img src=x onerror=y>');
+        $this->assertStringNotContainsString('script', $out);
+        $this->assertStringNotContainsString('onclick', $out);
+        $this->assertStringNotContainsString('onerror', $out);
+        $this->assertStringNotContainsString('<img', $out);
+        $this->assertStringNotContainsString('<style', $out);
+        $this->assertStringContainsString('Hallo', $out);
+    }
+
+    public function testKeepsAllowedFormattingAndClasses(): void
+    {
+        $out = HtmlSanitizer::clean('<b>fett</b> <i>kursiv</i> <span class="tc-red evil">rot</span><ul><li>Punkt</li></ul>');
+        $this->assertStringContainsString('<b>fett</b>', $out);
+        $this->assertStringContainsString('<i>kursiv</i>', $out);
+        $this->assertStringContainsString('class="tc-red"', $out);
+        $this->assertStringNotContainsString('evil', $out);
+        $this->assertStringContainsString('<li>Punkt</li>', $out);
+    }
+
+    public function testDropsJavascriptLinksAndStyleAttributes(): void
+    {
+        $out = HtmlSanitizer::clean('<a href="javascript:alert(1)">x</a><span style="color:red">y</span>');
+        $this->assertStringNotContainsString('javascript:', $out);
+        $this->assertStringNotContainsString('style=', $out);
+    }
+}

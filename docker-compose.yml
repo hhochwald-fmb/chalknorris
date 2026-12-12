@@ -1,0 +1,37 @@
+# Lokale Entwicklung: docker compose up -d  →  http://localhost:8090
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        http_proxy: ${CN_PROXY:-}
+        https_proxy: ${CN_PROXY:-}
+    ports:
+      - "8090:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CN_ENV: development
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: chalknorris
+      MYSQL_USER: chalknorris
+      MYSQL_PASSWORD: chalknorris
+      MYSQL_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  dbdata:

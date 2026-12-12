@@ -1,0 +1,15 @@
+/vendor/
+/config/config.php
+/storage/uploads/*
+/storage/logs/*
+/storage/cache/*
+/storage/thumbs/*
+!/storage/**/.gitkeep
+/.phpunit.cache/
+/node_modules/
+.DS_Store
+/.env
+/tools/
+/storage/tmp/*
+/storage/backups/*
+/build/
