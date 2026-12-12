@@ -7,7 +7,7 @@ import { el, icon, setIcon } from '../core/ui.js';
 import { playSound, SOUNDS, soundOptionNodes } from '../core/sound.js';
 import { TodoEngine, TODO_MODES } from '../screen/todo-engine.js';
 import { formatDuration, parseDuration } from './common.js';
-import { SYMBOLS, symbolFor } from './worksymbols.js';
+import { SYMBOLS, SYMBOL_GROUPS, symbolFor } from './worksymbols.js';
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 const clockTime = (ts) => new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -317,20 +317,24 @@ function stepEditor(node, current, set, env) {
             socialBtn.setAttribute('aria-label', socialBtn.title);
         };
         paintSocialBtn();
-        const socialGrid = el('div', { class: 'social-grid', role: 'radiogroup', 'aria-label': `Sozialform für Schritt ${i + 1}`, hidden: '' },
-            ...[{ value: '', label: 'keine', icon: 'circle-dashed' }, ...SYMBOLS].map((sym) => {
-                const b = el('button', { type: 'button', class: 'social-option', role: 'radio', 'aria-checked': String(step.social === sym.value), title: sym.label },
-                    icon(sym.icon), el('span', {}, sym.label));
-                b.addEventListener('click', () => {
-                    step.social = sym.value;
-                    socialGrid.querySelectorAll('.social-option').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
-                    paintSocialBtn();
-                    socialGrid.hidden = true;
-                    socialBtn.setAttribute('aria-expanded', 'false');
-                    commit();
-                });
-                return b;
-            }));
+        const socialGrid = el('div', { class: 'social-grid', role: 'radiogroup', 'aria-label': `Sozialform für Schritt ${i + 1}`, hidden: '' });
+        const socialOption = (sym) => {
+            const b = el('button', { type: 'button', class: 'social-option', role: 'radio', 'aria-checked': String(step.social === sym.value), title: sym.label },
+                icon(sym.icon), el('span', {}, sym.label));
+            b.addEventListener('click', () => {
+                step.social = sym.value;
+                socialGrid.querySelectorAll('.social-option').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+                paintSocialBtn();
+                socialGrid.hidden = true;
+                socialBtn.setAttribute('aria-expanded', 'false');
+                commit();
+            });
+            return b;
+        };
+        socialGrid.append(socialOption({ value: '', label: 'keine', icon: 'circle-dashed' }));
+        for (const g of SYMBOL_GROUPS) {
+            socialGrid.append(el('div', { class: 'social-group' }, g.label), ...SYMBOLS.filter((x) => x.group === g.value).map(socialOption));
+        }
         socialBtn.addEventListener('click', () => {
             socialGrid.hidden = !socialGrid.hidden;
             socialBtn.setAttribute('aria-expanded', String(!socialGrid.hidden));

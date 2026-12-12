@@ -76,7 +76,10 @@ REGELN
 WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "card|flat|outline|note|chalk|clear|soft|glass|gradient|bar|top|pop|frame|paper|dots|grid|lines|shapes|arc", "color": "yellow|orange|red|pink|purple|blue|teal|green|gray|dark" } haben (optional, sparsam einsetzen).
 - text: { "html": "…", "size": "s|m|l|xl", "align": "left|center|right", "note": "|yellow|green|blue|pink" }
 - todo: { "title", "steps": [{ "title", "minutes", "social", "screen", "desc", "warn": true|false, "isBreak": true|false }] }
-  social: einzel, partner, gruppe, plenum, still, fluestern, zuhoeren, melden, lesen, schreiben, zeichnen, rechnen, experiment, computer, nachdenken, fragen, vortrag, aufraeumen, bewegung, pause
+  social (auch "symbol" bei worksymbols und task): einzel, partner, gruppe, plenum, tps (Think-Pair-Share), experten, stationen, galerie, helfen, diskutieren, vortrag, praesentieren, rollenspiel,
+    lesen, markieren, schreiben, hefteintrag, notieren, zeichnen, rechnen, messen, experiment, beobachten, recherchieren, vergleichen, ordnen, nachdenken, fragen, ueben, kontrollieren, basteln, knobeln, spielen, test,
+    computer, tablet, video, hoeren, fotografieren, aufnehmen, abstimmen, musik,
+    still, fluestern, zuhoeren, melden, platz, material, handy, schutzbrille, warten, fertig, feedback, hausaufgabe, aufraeumen, lueften, bewegung, pause
 - timer: { "seconds": 600, "label": "Versuch aufbauen", "sound": "gong" }   (Größe etwa w 26, h 40)
 - worksymbols: { "symbol": "<ein social-Wert von oben>" }   (Größe etwa w 18, h 30)
 - trafficlight: { "state": "red|yellow|green" }   (Größe etwa w 11, h 40)

@@ -775,3 +775,5 @@
 }
 /* Text-Widget: der Stil sitzt auf .text-wrap, der äußere Körper bleibt unsichtbar (sonst doppelte Rahmen/Schatten) */
 .widget.widget-text[data-look-style] .widget-body { background: transparent; box-shadow: none; border: 0; backdrop-filter: none; }
+.ws-group { grid-column: 1 / -1; font-size: max(10px, 3cqmin); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--w-muted); padding: 1cqmin .5cqmin 0; }
+.ws-group:first-child { padding-top: 0; }
