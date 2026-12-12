@@ -138,6 +138,7 @@ return static function (Router $r): void {
 
     // API: Medien und Klassenlisten
     $r->get('/api/media', [MediaApiController::class, 'index'], $u);
+    $r->get('/api/media/backgrounds', [MediaApiController::class, 'backgrounds'], $u);
     $r->post('/api/media', [MediaApiController::class, 'upload'], $u);
     $r->delete('/api/media/{id}', [MediaApiController::class, 'delete'], $u);
     $r->get('/api/class-lists', [ClassListApiController::class, 'index'], $u);

@@ -3,7 +3,11 @@ declare(strict_types=1);
 
 namespace ChalkNorris\Tests\Integration;
 
+use ChalkNorris\Controllers\Api\MediaApiController;
 use ChalkNorris\Core\Database;
+use ChalkNorris\Core\Request;
+use ChalkNorris\Services\Auth;
+use ChalkNorris\Services\DeckService;
 use ChalkNorris\Core\HttpException;
 use ChalkNorris\Services\ChalkExchange;
 use ChalkNorris\Services\MediaService;
@@ -47,5 +51,27 @@ final class HtmlMediaTest extends DatabaseTestCase
         $this->assertStringContainsString("script-src 'unsafe-inline' 'unsafe-eval' blob: data: https:", MediaService::htmlSandboxCsp());
         $this->assertStringContainsString("connect-src 'none'", MediaService::htmlSandboxCsp());
         @unlink($file);
+    }
+
+    public function testMyBackgroundsListsOnlyOwnImagesUsedAsBackground(): void
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $me = $this->user();
+        $other = (int) Database::insert('users', ['name' => 'O', 'email' => 'bg-other@example.de', 'password_hash' => 'x', 'status' => 'active']);
+        $used = MediaService::store($me, $this->file($png), 'tafel.png');
+        $unused = MediaService::store($me, $this->file($png), 'foto.png');
+        $foreign = MediaService::store($other, $this->file($png), 'fremd.png');
+
+        $deck = DeckService::create($me, 'Hintergründe', null);
+        $sid = (int) Database::one('SELECT id FROM screens WHERE deck_id = ?', [$deck])['id'];
+        Database::run('UPDATE screens SET background = ? WHERE id = ?', [json_encode(['type' => 'image', 'mediaId' => $used['id']]), $sid]);
+        $s2 = DeckService::addScreen($deck, 1);
+        Database::run('UPDATE screens SET background = ? WHERE id = ?', [json_encode(['type' => 'image', 'mediaId' => $foreign['id']]), $s2]);
+
+        Auth::actAs(Database::one('SELECT * FROM users WHERE id = ?', [$me]));
+        $res = (new MediaApiController())->backgrounds(new Request('GET', '/api/media/backgrounds', [], [], [], []));
+        $ids = array_column(json_decode($res->body, true)['media'], 'id');
+        $this->assertSame([(int) $used['id']], $ids);
+        $this->assertNotContains((int) $unused['id'], $ids);
     }
 }

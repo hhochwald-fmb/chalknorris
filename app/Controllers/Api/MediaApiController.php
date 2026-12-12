@@ -37,6 +37,33 @@ final class MediaApiController
         ]);
     }
 
+    /**
+     * „Meine Hintergründe“: eigene Bilder, die schon einmal als Screen-Hintergrund benutzt wurden
+     * (in eigenen oder geteilten Abläufen), zuletzt benutzte zuerst. Abgeleitet aus den Screens – keine
+     * eigene Liste, die gepflegt werden müsste.
+     */
+    public function backgrounds(Request $req): Response
+    {
+        $uid = (int) Auth::id();
+        $rows = Database::all(
+            "SELECT m.id, m.original_name, MAX(s.updated_at) AS last_used
+               FROM screens s
+               JOIN media m ON m.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(s.background, '$.mediaId')) AS UNSIGNED)
+              WHERE JSON_UNQUOTE(JSON_EXTRACT(s.background, '$.type')) = 'image'
+                AND s.deleted_at IS NULL
+                AND m.user_id = ? AND m.type = 'image'
+              GROUP BY m.id, m.original_name
+              ORDER BY last_used DESC
+              LIMIT 24",
+            [$uid]
+        );
+        return Response::json(['media' => array_map(static fn ($r) => [
+            'id' => (int) $r['id'],
+            'original_name' => $r['original_name'],
+            'url' => '/media/' . (int) $r['id'],
+        ], $rows)]);
+    }
+
     public function upload(Request $req): Response
     {
         if (!isset($_FILES['file'])) {

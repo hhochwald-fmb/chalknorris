@@ -498,7 +498,19 @@ function refreshSettingsPanel() {
     panelShell(`${item.def.label} – Einstellungen`, look, form);
 }
 
+/** „Meine Hintergründe“: schon benutzte eigene Hintergrundbilder (einmal pro Editor-Sitzung geladen). */
+let myBackgrounds = null;
+async function loadMyBackgrounds() {
+    try {
+        myBackgrounds = (await api.get('/api/media/backgrounds')).media ?? [];
+    } catch {
+        myBackgrounds = [];
+    }
+    if (state.panel === 'background') renderBackgroundPanel();
+}
+
 function renderBackgroundPanel() {
+    if (myBackgrounds === null) { myBackgrounds = []; loadMyBackgrounds(); }
     const s = current();
     const bg = s.background ?? {};
     const swatch = (cls, label, active, onClick, setup) => {
@@ -508,6 +520,9 @@ function renderBackgroundPanel() {
         return b;
     };
     const setBg = (next) => {
+        if (next.type === 'image' && !myBackgrounds.some((m) => m.id === next.mediaId)) {
+            myBackgrounds.unshift({ id: next.mediaId, original_name: '', url: `/media/${Number(next.mediaId)}` });
+        }
         s.background = next;
         stage.setBackground(next);
         markDirty();
@@ -526,6 +541,10 @@ function renderBackgroundPanel() {
         const m = await pickMedia({ type: 'image', title: 'Hintergrundbild' });
         if (m) setBg({ type: 'image', mediaId: m.id, fit: 'cover' });
     });
+    const mine = myBackgrounds.length ? el('div', { class: 'swatch-grid my-bg-grid' }, ...myBackgrounds.map((m) => swatch('bg-mine', m.original_name || 'Eigenes Bild',
+        bg.type === 'image' && Number(bg.mediaId) === m.id,
+        () => setBg({ type: 'image', mediaId: m.id, fit: bg.type === 'image' ? (bg.fit ?? 'cover') : 'cover' }),
+        (b) => { b.style.backgroundImage = `url("/media/${Number(m.id)}")`; }))) : null;
     let fitRow = null;
     if (bg.type === 'image') {
         fitRow = el('div', { class: 'segmented segmented-wrap' }, ...[['cover', 'Füllen'], ['contain', 'Ganz zeigen']].map(([v, l]) => {
@@ -553,7 +572,8 @@ function renderBackgroundPanel() {
         el('h3', { class: 'panel-sub' }, 'Vorlagen'), presets,
         el('h3', { class: 'panel-sub' }, 'Verläufe'), gradients,
         el('h3', { class: 'panel-sub' }, 'Farbe'), colors, el('label', { class: 'field field-inline' }, el('span', {}, 'Eigene Farbe'), custom),
-        el('h3', { class: 'panel-sub' }, 'Bild'), imgBtn, fitRow,
+        el('h3', { class: 'panel-sub' }, 'Bild'),
+        mine ? el('p', { class: 'hint my-bg-hint' }, 'Meine Hintergründe') : null, mine, imgBtn, fitRow,
         el('h3', { class: 'panel-sub' }, 'Widget-Design'), themes,
         el('p', { class: 'hint' }, 'Das Design gilt für alle Widgets auf diesem Screen.'));
 }

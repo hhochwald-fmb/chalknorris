@@ -357,3 +357,8 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .layout-prev.theme-glass .layout-box { background: rgb(255 255 255 / 65%); }
 .layout-name { display: flex; align-items: center; gap: 5px; padding: 0 2px 2px; }
 .layout-name .icon { width: 15px; height: 15px; color: var(--primary); flex: none; }
+
+/* „Meine Hintergründe“ im Hintergrund-Panel */
+.bg-swatch.bg-mine { background-color: #222; background-size: cover; background-position: center; }
+.my-bg-hint { margin: 0 0 6px; font-weight: 600; }
+.my-bg-grid { margin-bottom: 10px; }
