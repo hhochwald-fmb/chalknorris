@@ -1,0 +1,19 @@
+# Nicht ins Image: lokale Konfiguration, Daten, Entwicklungswerkzeuge
+.git
+.env
+.env.*
+config/config.php
+storage/uploads/*
+storage/logs/*
+storage/cache/*
+storage/thumbs/*
+storage/tmp/*
+storage/backups/*
+!storage/**/.gitkeep
+build
+tools
+tests
+node_modules
+.phpunit.cache
+.DS_Store
+historie-privat

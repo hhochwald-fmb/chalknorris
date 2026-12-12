@@ -1,0 +1,65 @@
+# ChalkNorris im Echtbetrieb mit Docker – Anleitung: docs/installation.md (Abschnitt „Docker“)
+#   cp .env.production.example .env   (Werte anpassen!)
+#   docker compose -f compose.production.yml up -d --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile
+      args:
+        http_proxy: ${CN_PROXY:-}
+        https_proxy: ${CN_PROXY:-}
+    restart: unless-stopped
+    environment:
+      CN_DB_HOST: db
+      CN_DB_NAME: chalknorris
+      CN_DB_USER: chalknorris
+    volumes:
+      - app:/var/www/html            # Programm, config/ und storage/ (Uploads, Sicherungen)
+    depends_on:
+      db:
+        condition: service_healthy
+    # Ohne Caddy (eigener Reverse-Proxy): Port freigeben, z. B. "127.0.0.1:8080:80"
+    ports:
+      - "${CN_HTTP_PORT:-127.0.0.1:8080}:80"
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: chalknorris
+      MARIADB_USER: chalknorris
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD in .env setzen}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD in .env setzen}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # HTTPS mit automatischem Zertifikat. Nur starten, wenn kein anderer Webserver/Proxy Port 80/443 nutzt:
+  #   docker compose -f compose.production.yml --profile https up -d
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      CN_DOMAIN: ${CN_DOMAIN:?CN_DOMAIN in .env setzen}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/production/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  app:
+  db:
+  caddy_data:
+  caddy_config:

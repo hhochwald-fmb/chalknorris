@@ -1,0 +1,11 @@
+# HTTPS mit automatischem Let's-Encrypt-Zertifikat (Caddy). Die Domain kommt aus CN_DOMAIN in .env.
+{$CN_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 72MB
+	}
+	reverse_proxy app:80
+	log {
+		output discard
+	}
+}

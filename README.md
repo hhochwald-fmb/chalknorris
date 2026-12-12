@@ -5,30 +5,15 @@ Keine Verbindungen zu Drittanbietern: Schriften, Icons, Skripte und Sounds liege
 
 ## Installation
 
+**Ausführliche Anleitung: [docs/installation.md](docs/installation.md)** – für drei Wege:
+
+- **A) Webspace per SFTP** (Schul-Webspace, Mittwald, all-inkl …): Release-ZIP hochladen, Dokumentenverzeichnis
+  auf `public/` setzen, Datenbank anlegen, Web-Installer im Browser.
+- **B) Eigener Linux-Server** mit Apache oder nginx (Konfigurationsbeispiele, HTTPS mit certbot, Cronjob).
+- **C) Docker**: `compose.production.yml` mit MariaDB und optional Caddy für HTTPS mit automatischem Zertifikat.
+
 Voraussetzungen: PHP 8.2+ mit `pdo_mysql`, `mbstring`, `openssl`, `zip`, `fileinfo` (empfohlen: `gd`, `curl`),
 MySQL 8 oder MariaDB 10.6+, HTTPS-Zertifikat. Es werden **keine Composer-Pakete** benötigt.
-
-### A) Webspace ohne SSH (Web-Installer)
-
-1. Release-Paket `chalknorris-<version>.zip` herunterladen, entpacken und per FTP hochladen.
-2. Beim Hoster den **Dokumentenstamm (Document Root) auf den Ordner `public/`** setzen.
-   Ohne diese Einstellung wären `config/` und `storage/` aus dem Netz erreichbar.
-3. Eine leere MySQL-/MariaDB-Datenbank anlegen.
-4. Die Adresse im Browser aufrufen – der Installer führt durch Voraussetzungen, Datenbank,
-   Adresse/Mail und Admin-Konto und schreibt `config/config.php`. Danach ist er gesperrt.
-   **Direkt nach dem Hochladen einrichten**: bis dahin könnte jede Person mit der Adresse den Installer starten.
-
-### B) Eigener Server mit SSH
-
-```sh
-git clone https://github.com/hhochwald-fmb/chalknorris.git /var/www/chalknorris   # oder Release-ZIP entpacken
-cd /var/www/chalknorris
-php bin/setup.php            # fragt dieselben Angaben ab wie der Web-Installer
-chown -R www-data: storage config
-```
-
-Webserver: Document Root auf `public/`, HTTPS erzwingen (Apache: `.htaccess` liegt bei; nginx: alle Anfragen,
-die keine Datei sind, an `public/index.php`). Webserver-Logs nach 7 Tagen löschen (Datensparsamkeit).
 
 ### Tägliche Bereinigung (Löschfristen)
 

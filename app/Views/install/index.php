@@ -52,7 +52,7 @@ $mail = $state['mail'] ?? [];
     <div class="install-row">
         <label class="field">
             <span>Datenbank-Server</span>
-            <input type="text" name="db_host" value="<?= $v('db_host', (string) ($db['host'] ?? 'localhost')) ?>" required>
+            <input type="text" name="db_host" value="<?= $v('db_host', (string) ($db['host'] ?? (getenv('CN_DB_HOST') ?: 'localhost'))) ?>" required>
         </label>
         <label class="field install-port">
             <span>Port</span>
@@ -61,11 +61,11 @@ $mail = $state['mail'] ?? [];
     </div>
     <label class="field">
         <span>Name der Datenbank</span>
-        <input type="text" name="db_name" value="<?= $v('db_name', (string) ($db['name'] ?? 'chalknorris')) ?>" required>
+        <input type="text" name="db_name" value="<?= $v('db_name', (string) ($db['name'] ?? (getenv('CN_DB_NAME') ?: 'chalknorris'))) ?>" required>
     </label>
     <label class="field">
         <span>Benutzer</span>
-        <input type="text" name="db_user" value="<?= $v('db_user', (string) ($db['user'] ?? '')) ?>" required autocomplete="off">
+        <input type="text" name="db_user" value="<?= $v('db_user', (string) ($db['user'] ?? (getenv('CN_DB_USER') ?: ''))) ?>" required autocomplete="off">
     </label>
     <label class="field">
         <span>Passwort</span>
