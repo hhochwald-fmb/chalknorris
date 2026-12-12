@@ -129,6 +129,7 @@ function showScreen(index, { transition = 'none', entered = true } = {}) {
     }
     node.classList.toggle('fade-in', transition === 'fade');
     node.classList.add('is-active');
+    stage.broadcast('enter'); // Widgets, die beim Erscheinen etwas tun (z. B. Audio automatisch starten)
     if (entered) runOnEnter(stage, deck.screens[index]);
     // Nachbar-Screen schon vorbereiten (schnelleres Blättern)
     if (index + 1 < deck.screens.length) requestIdleOrTimeout(() => stageFor(index + 1));

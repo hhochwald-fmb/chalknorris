@@ -62,7 +62,9 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - task: { "title": "Arbeitsauftrag", "symbol": "<ein social-Wert>", "minutes": 10, "steps": "Schritt 1\nSchritt 2\nSchritt 3", "checkable": true }   (Arbeitsauftrag mit nummerierten Schritten; Größe etwa w 36, h 46)
 - flashcards: { "title": "", "cards": "Vorderseite | Rückseite\nBegriff | Erklärung" }   (Karteikarten zum Umdrehen, z. B. Wiederholung von Begriffen)
 - units: { "quantity": "length|mass|time|speed|area|volume|density|force|pressure|energy|power|current|voltage|resistance|charge|frequency|temperature", "from": "km/h", "to": "m/s", "value": 36 }   (Einheiten umrechnen)
-- measure: { "title": "…", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\n1; 2", "fit": "none|origin|linear", "table": true }   (Messwerte als Tabelle und Diagramm; nur Werte, die der Entwurf nennt, sonst data leer lassen)
+- measure: { "title": "…", "mode": "data|function|both", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\n1; 2", "functions": "2x^2 + 2\nsin(x)", "fit": "none|origin|linear", "scale": "auto|manual", "xMin": "0", "xMax": "10", "yMin": "0", "yMax": "20" }   (Diagramm: Messwerte als Tabelle – die Klasse kann Werte beim Präsentieren eintragen – und/oder Funktionsgraphen; nur Werte, die der Entwurf nennt, sonst data leer lassen)
+- metronome: { "bpm": 90, "beats": 4, "sound": "click|wood|beep|drum" }   (Metronom, z. B. für Musik oder Bewegung)
+- audio: { "title": "Hörtext 1" }   (Platzhalter für eine Audiodatei – die Lehrkraft wählt sie später)
 FORMELN: Im text-Widget LaTeX zwischen $…$ (im Satz) oder $$…$$ (eigene Zeile), z. B. "$F = m \\cdot a$". In JSON-Strings Backslashes verdoppeln.
 - poll: { "questions": [ { "type": "mc", "text": "Frage?", "options": ["A", "B", "C"] }, { "type": "tf", "text": "Aussage" }, { "type": "smiley", "text": "Wie fandest du …?", "faces": 5 }, { "type": "scale", "text": "Wie sicher …?", "minLabel": "unsicher", "maxLabel": "sicher" }, { "type": "words", "text": "Was fällt dir zu … ein?" }, { "type": "open", "text": "Was ist noch unklar?" } ] }   (Größe etwa w 56, h 64)
 

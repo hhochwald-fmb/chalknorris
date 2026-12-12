@@ -288,6 +288,12 @@ export function playSound(name = 'gong') {
     }
 }
 
+/** Gemeinsamer Audio-Kontext und Ausgang (z. B. für das Metronom). */
+export function audioOut() {
+    const a = audio();
+    return { ctx: a, out: master };
+}
+
 /** Audio-Kontext bei der ersten Nutzerinteraktion freischalten (Safari/iPad). */
 export function unlockAudio() {
     const unlock = () => { try { audio(); } catch { /* egal */ } };

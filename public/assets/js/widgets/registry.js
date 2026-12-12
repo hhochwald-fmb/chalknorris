@@ -39,11 +39,13 @@ import task from './task.js';
 import flashcards from './flashcards.js';
 import units from './units.js';
 import measure from './measure.js';
+import metronome from './metronome.js';
+import audio from './audio.js';
 
 export const WIDGETS = [
     text, task, timer, clock, trafficlight, worksymbols, image, qr, randomname, groups, todo, poll,
     volume, visualtimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
-    flashcards, units, measure, pdf, video, drawing, embed, htmlfile,
+    flashcards, units, measure, metronome, pdf, video, audio, drawing, embed, htmlfile,
 ];
 
 /** Standard-Widgetleiste (vom Nutzer anpassbar). */
