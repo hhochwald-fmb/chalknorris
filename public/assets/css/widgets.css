@@ -561,3 +561,74 @@
 /* Icons im Text-Widget (<span class="ic-name">, das SVG ergänzt text.js beim Anzeigen) */
 .text-content [class^="ic-"] { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; }
 .text-content [class^="ic-"] .icon { width: 100%; height: 100%; stroke-width: 2.2; }
+
+/* ---------- Arbeitsauftrag ---------- */
+.task { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3cqmin; padding: 5cqmin 6cqmin; overflow: auto; scrollbar-width: thin; }
+.task-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2cqmin 3cqmin; }
+.task-title { font-weight: 800; font-size: max(14px, 7.5cqmin); line-height: 1.15; }
+.task-meta { display: flex; gap: 2cqmin; flex-wrap: wrap; }
+.task-chip { display: inline-flex; align-items: center; gap: .35em; padding: .3em .75em; border-radius: 999px; background: var(--w-soft); color: var(--w-fg); font-weight: 700; font-size: max(11px, 4cqmin); }
+.task-chip .icon { width: 1.2em; height: 1.2em; color: var(--w-accent); }
+.task-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2cqmin; }
+.task-steps li { display: flex; align-items: flex-start; gap: 3cqmin; font-size: max(13px, 5.4cqmin); line-height: 1.3; border-radius: 2cqmin; padding: 1cqmin; }
+.task-steps li.is-checkable { cursor: pointer; }
+.task-steps li.is-checkable:hover { background: var(--w-soft); }
+.task-num { flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; display: grid; place-items: center; background: var(--w-accent); color: var(--w-accent-ink); font-weight: 800; font-size: .85em; }
+.task-num .icon { width: 1em; height: 1em; stroke-width: 3; }
+.task-steps li.is-done .task-text { text-decoration: line-through; opacity: .5; }
+.task-steps li.is-done .task-num { background: #2e7d32; color: #fff; }
+
+/* ---------- Karteikarten ---------- */
+.fc { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3cqmin; padding: 4cqmin; }
+.fc-title { font-weight: 800; font-size: max(13px, 5.5cqmin); text-align: center; }
+.fc-card {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqmin;
+    border: 0; border-radius: 3cqmin; padding: 4cqmin; cursor: pointer; font: inherit;
+    background: var(--w-accent); color: var(--w-accent-ink); box-shadow: 0 1cqmin 3cqmin rgb(0 0 0 / 18%);
+    transition: background .2s;
+}
+.fc-card.is-flipped { background: var(--w-soft); color: var(--w-fg); box-shadow: inset 0 0 0 .5cqmin var(--w-accent); }
+.fc-card.fc-turn { animation: fc-turn .35s ease-out; }
+@keyframes fc-turn { 0% { transform: perspective(600px) rotateY(80deg); } 100% { transform: perspective(600px) rotateY(0); } }
+.fc-side { font-size: max(10px, 3.4cqmin); text-transform: uppercase; letter-spacing: .08em; opacity: .7; font-weight: 700; }
+.fc-text { font-size: max(15px, 8cqmin); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.fc-hint { font-size: max(10px, 3.2cqmin); opacity: .6; }
+.fc-count { font-weight: 700; font-size: max(12px, 4.4cqmin); min-width: 4em; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .fc-card.fc-turn { animation: none; } }
+
+/* ---------- Einheiten umrechnen ---------- */
+.un { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.5cqmin; padding: 5cqmin; }
+.un-row { display: flex; align-items: center; gap: 2.5cqmin; }
+.un-top { justify-content: center; }
+.un-mid { justify-content: center; }
+.un-mid .w-btn { min-width: max(30px, 10cqmin); height: max(30px, 10cqmin); }
+.un-select { font: inherit; font-weight: 700; font-size: max(12px, 5cqmin); padding: .25em .4em; border-radius: 1.8cqmin; border: 1px solid var(--w-line); background: var(--w-soft); color: var(--w-fg); min-width: 0; }
+.un-top .un-select { font-size: max(11px, 4.2cqmin); }
+.un-input, .un-result { flex: 1; min-width: 0; font: inherit; font-weight: 800; font-size: max(15px, 9cqmin); padding: .15em .35em; border-radius: 2cqmin; text-align: right; font-variant-numeric: tabular-nums; }
+.un-input { border: .4cqmin solid var(--w-line); background: transparent; color: var(--w-fg); }
+.un-input:focus { outline: none; border-color: var(--w-accent); }
+.un-result { color: var(--w-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: .4cqmin solid transparent; }
+.un-factor { text-align: center; color: var(--w-muted); font-size: max(11px, 3.8cqmin); font-weight: 600; min-height: 1.2em; }
+
+/* ---------- Messwerte ---------- */
+.ms { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.5cqmin; padding: 3cqmin 3.5cqmin; }
+.ms-title { font-weight: 800; font-size: max(13px, 5cqmin); text-align: center; }
+.ms-main { flex: 1; min-height: 0; display: flex; gap: 3cqmin; }
+.ms-plot { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; }
+.ms-svg { position: absolute; inset: 0; overflow: visible; }
+.ms-table { flex: none; overflow: auto; scrollbar-width: thin; max-width: 38%; }
+.ms-table table { border-collapse: collapse; font-size: max(10px, 3.6cqmin); font-variant-numeric: tabular-nums; }
+.ms-table th, .ms-table td { padding: .2em .6em; text-align: right; border-bottom: 1px solid var(--w-line); white-space: nowrap; }
+.ms-table th { font-weight: 700; color: var(--w-muted); position: sticky; top: 0; background: var(--w-bg); }
+.ms-grid { stroke: var(--w-line); stroke-width: 1; }
+.ms-axis { stroke: var(--w-fg); stroke-width: 1.5; }
+.ms-tick { fill: var(--w-muted); font-family: inherit; }
+.ms-label { fill: var(--w-fg); font-weight: 700; font-family: inherit; }
+.ms-line { fill: none; stroke: var(--w-muted); stroke-width: 1.5; }
+.ms-fitline { stroke: var(--w-accent); stroke-width: 2.5; stroke-linecap: round; }
+.ms-point { stroke: #d32f2f; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.theme-dark .ms-point, .theme-chalk .ms-point, .widget[data-look-style="chalk"] .ms-point { stroke: #ff8a80; }
+.ms-foot { display: flex; align-items: center; justify-content: space-between; gap: 2cqmin; min-height: max(24px, 7cqmin); }
+.ms-fit { font-weight: 700; color: var(--w-accent); font-size: max(11px, 4cqmin); }
+.ms-fitbtn { margin-left: auto; display: inline-flex; align-items: center; gap: .3em; }
+.ms-fitbtn .icon { width: 1.1em; height: 1.1em; }

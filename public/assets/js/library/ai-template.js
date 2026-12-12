@@ -33,7 +33,7 @@ REGELN
 - Texte für Schülerinnen und Schüler in Du-Form, kurz und gut lesbar. Keine Namen von Schülern.
 - Erlaubtes HTML im Text-Widget: h2, h3, p, b, strong, i, em, u, ul, ol, li, br, sub, sup. Keine Bilder, Links, Skripte oder Styles.
 
-WIDGETS (type → config)
+WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "card|flat|outline|note|chalk|clear", "color": "yellow|orange|red|pink|purple|blue|teal|green|gray|dark" } haben (optional, sparsam einsetzen).
 - text: { "html": "…", "size": "s|m|l|xl", "align": "left|center|right", "note": "|yellow|green|blue|pink" }
 - todo: { "title", "steps": [{ "title", "minutes", "social", "screen", "desc", "warn": true|false, "isBreak": true|false }] }
   social: einzel, partner, gruppe, plenum, still, fluestern, zuhoeren, melden, lesen, schreiben, zeichnen, rechnen, experiment, computer, nachdenken, fragen, vortrag, aufraeumen, bewegung, pause
@@ -53,11 +53,15 @@ WIDGETS (type → config)
 - calendar: { "mode": "day|month" }
 - countdown: { "title": "Klassenarbeit", "date": "JJJJ-MM-TT", "unit": "days|school|weeks" }   (nur wenn der Entwurf ein Datum nennt)
 - link: { "url": "<Link aus dem Entwurf>", "label": "Simulation öffnen" }
-- stickers: { "emoji": "⭐" }   (ein einzelnes Emoji als Deko, Größe etwa w 10, h 18)
+- stickers: { "emoji": "⭐" } oder { "kind": "icon", "icon": "atom|magnet|lightbulb|flask-conical|microscope|zap|…" }   (Deko, Größe etwa w 10, h 18)
 - webcam: {}   (Dokumentenkamera, z. B. zum Zeigen von Schülerlösungen)
 - pdf: {}   (Platzhalter für ein Arbeitsblatt als PDF – die Lehrkraft wählt die Datei; Größe etwa w 36, h 88)
 - video: {}   (Platzhalter für ein eigenes Video – die Lehrkraft wählt die Datei) oder { "source": "link", "url": "<Video-Link aus dem Entwurf>", "title": "Kurzer Titel" }
 - drawing: { "paper": "transparent|white|grid|dark" }   (Fläche zum Freihand-Zeichnen, z. B. für Skizzen)
+- task: { "title": "Arbeitsauftrag", "symbol": "<ein social-Wert>", "minutes": 10, "steps": "Schritt 1\nSchritt 2\nSchritt 3", "checkable": true }   (Arbeitsauftrag mit nummerierten Schritten; Größe etwa w 36, h 46)
+- flashcards: { "title": "", "cards": "Vorderseite | Rückseite\nBegriff | Erklärung" }   (Karteikarten zum Umdrehen, z. B. Wiederholung von Begriffen)
+- units: { "quantity": "length|mass|time|speed|area|volume|density|force|pressure|energy|power|current|voltage|resistance|charge|frequency|temperature", "from": "km/h", "to": "m/s", "value": 36 }   (Einheiten umrechnen)
+- measure: { "title": "…", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\n1; 2", "fit": "none|origin|linear", "table": true }   (Messwerte als Tabelle und Diagramm; nur Werte, die der Entwurf nennt, sonst data leer lassen)
 FORMELN: Im text-Widget LaTeX zwischen $…$ (im Satz) oder $$…$$ (eigene Zeile), z. B. "$F = m \\cdot a$". In JSON-Strings Backslashes verdoppeln.
 - poll: { "questions": [ { "type": "mc", "text": "Frage?", "options": ["A", "B", "C"] }, { "type": "tf", "text": "Aussage" }, { "type": "smiley", "text": "Wie fandest du …?", "faces": 5 }, { "type": "scale", "text": "Wie sicher …?", "minLabel": "unsicher", "maxLabel": "sicher" }, { "type": "words", "text": "Was fällt dir zu … ein?" }, { "type": "open", "text": "Was ist noch unklar?" } ] }   (Größe etwa w 56, h 64)
 

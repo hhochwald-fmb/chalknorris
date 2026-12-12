@@ -35,11 +35,15 @@ import video from './video.js';
 import drawing from './drawing.js';
 import embed from './embed.js';
 import htmlfile from './htmlfile.js';
+import task from './task.js';
+import flashcards from './flashcards.js';
+import units from './units.js';
+import measure from './measure.js';
 
 export const WIDGETS = [
-    text, timer, clock, trafficlight, worksymbols, image, qr, randomname, groups, todo, poll,
+    text, task, timer, clock, trafficlight, worksymbols, image, qr, randomname, groups, todo, poll,
     volume, visualtimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
-    pdf, video, drawing, embed, htmlfile,
+    flashcards, units, measure, pdf, video, drawing, embed, htmlfile,
 ];
 
 /** Standard-Widgetleiste (vom Nutzer anpassbar). */
