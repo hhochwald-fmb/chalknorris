@@ -95,7 +95,7 @@ const PROMPT_TAIL = 'Hier ist mein Stundenentwurf:\n';
 function promptWithExample(example) {
     const base = AI_PROMPT.endsWith(PROMPT_TAIL) ? AI_PROMPT.slice(0, -PROMPT_TAIL.length) : AI_PROMPT;
     return `${base}STILBEISPIEL
-So gestalte ich meine Abläufe. Übernimm Aufbau und Stil (Anzahl und Art der Screens, Anordnung und Größe der Widgets, Hintergründe, Themes, Länge und Sozialformen der Todo-Schritte, Art der Abstimmung am Ende) – aber NICHT den Inhalt. Der Inhalt kommt ausschließlich aus dem Stundenentwurf unten.
+So gestalte ich meine Abläufe. Übernimm Aufbau und Stil (Anzahl und Art der Screens, Anordnung und Größe der Widgets, Hintergründe, Themes, Länge und Sozialformen der Todo-Schritte, Art der Abstimmung am Ende) – aber NICHT den Inhalt. Der Inhalt kommt ausschließlich aus dem Stundenentwurf unten. Gestaltungsfragen, die dieses Beispiel schon beantwortet (Todo-Liste, Hintergründe, Widget-Stil, Abstimmung), stellst du nicht – frag höchstens nach Inhaltlichem.
 
 ${JSON.stringify(example)}
 
@@ -137,6 +137,7 @@ export function openAiDialog({ folderId = null, onDone = () => {}, exampleDeck =
         el('ol', { class: 'ai-steps' },
             el('li', {}, el('strong', {}, 'Vorlage kopieren'), ' – sie beschreibt der KI, wie ein ChalkNorris-Ablauf aufgebaut ist.'),
             el('li', {}, el('strong', {}, 'In eine KI einfügen'), ' (z. B. den KI-Assistenten deiner Schule) und deinen Stundenentwurf darunter einfügen.'),
+            el('li', {}, el('strong', {}, 'Kurz abstimmen'), ' – die KI fragt zuerst, ob sie dir ein paar Fragen stellen soll (Todo-Liste, Farben, Abstimmungen …) oder direkt loslegt. Willst du gleich loslegen, schreib unter den Entwurf einfach „direkt bauen“.'),
             el('li', {}, el('strong', {}, 'Antwort importieren'), ' – die Antwort (JSON) hier einfügen oder als .json-Datei speichern. Danach kannst du alles im Editor anpassen.')),
         exampleInfo,
         el('p', { class: 'form-alert panel-info' }, icon('shield-alert'), el('span', {}, 'ChalkNorris schickt nichts an eine KI. Achte selbst darauf, dass dein Entwurf keine personenbezogenen Daten von Schülerinnen und Schülern enthält, und nutze einen Dienst, den deine Schule freigegeben hat.')),
