@@ -6,9 +6,11 @@
 <?php
 // Domains für das Einbetten-Widget (gleiche Prüfung wie die CSP in SecurityHeaders)
 $cnEmbed = $cnVideoHosts = $cnPortals = [];
+$cnHtmlExt = '0';
 try {
     $cnEmbed = \ChalkNorris\Services\Settings::domains('embed_whitelist');
     $cnVideoHosts = \ChalkNorris\Services\Settings::domains('video_hosts');
+    $cnHtmlExt = \ChalkNorris\Services\Settings::get('html_external');
     foreach (['youtube', 'vimeo', 'any_https'] as $p) {
         if (\ChalkNorris\Services\Settings::get('video_' . $p) === '1') {
             $cnPortals[] = $p;
@@ -19,6 +21,7 @@ try {
 ?>
 <meta name="cn-embed" content="<?= e(implode(' ', $cnEmbed)) ?>">
 <meta name="cn-video" content="<?= e(implode(' ', $cnPortals)) ?>">
+<meta name="cn-html-external" content="<?= $cnHtmlExt === '1' ? '1' : '0' ?>">
 <meta name="cn-video-hosts" content="<?= e(implode(' ', $cnVideoHosts)) ?>">
 <title><?= e(($title ?? '') !== '' ? $title . ' · ChalkNorris' : 'ChalkNorris') ?></title>
 <link rel="icon" href="<?= e(asset('img/favicon.png')) ?>" type="image/png">

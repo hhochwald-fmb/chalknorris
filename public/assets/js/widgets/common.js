@@ -222,7 +222,7 @@ export async function uploadFile(file) {
 
 /** Mediathek-Dialog: Datei hochladen oder vorhandene wählen. Liefert das Medium oder null. */
 export function pickMedia({ type = 'image', title = 'Bild auswählen' } = {}) {
-    const accept = { image: 'image/jpeg,image/png,image/gif,image/webp', pdf: 'application/pdf', video: 'video/mp4,video/webm', audio: 'audio/*' }[type];
+    const accept = { image: 'image/jpeg,image/png,image/gif,image/webp', pdf: 'application/pdf', video: 'video/mp4,video/webm', audio: 'audio/*', html: '.html,.htm,text/html' }[type];
     const input = el('input', { type: 'file', accept, hidden: true });
     const grid = el('div', { class: 'media-grid' });
     const usage = el('small', { class: 'hint' });
@@ -251,7 +251,7 @@ export function pickMedia({ type = 'image', title = 'Bild auswählen' } = {}) {
                     });
                     const preview = m.type === 'image'
                         ? el('img', { src: m.url, alt: '', loading: 'lazy' })
-                        : el('div', { class: 'media-icon' }, icon(m.type === 'pdf' ? 'file-text' : m.type === 'video' ? 'video' : 'volume-2'));
+                        : el('div', { class: 'media-icon' }, icon({ pdf: 'file-text', video: 'video', html: 'file-code' }[m.type] ?? 'volume-2'));
                     const card = el('button', { type: 'button', class: 'media-item', title: m.original_name }, preview, el('span', {}, m.original_name), del);
                     card.addEventListener('click', () => done(m));
                     return card;

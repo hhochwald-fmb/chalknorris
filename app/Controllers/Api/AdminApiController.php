@@ -146,7 +146,7 @@ final class AdminApiController
             }
             $value = $in[$key];
             $value = match ($key) {
-                'registration_enabled', 'video_youtube', 'video_vimeo', 'video_any_https' => $value ? '1' : '0',
+                'registration_enabled', 'video_youtube', 'video_vimeo', 'video_any_https', 'html_external' => $value ? '1' : '0',
                 'default_quota_mb', 'max_upload_mb' => (string) max(1, min(1_000_000, (int) $value)),
                 'privacy_text', 'imprint_text' => mb_substr((string) $value, 0, 50_000),
                 'update_repo' => preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', trim((string) $value)) ? trim((string) $value) : '',

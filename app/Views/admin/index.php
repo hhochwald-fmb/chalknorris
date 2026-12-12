@@ -68,6 +68,12 @@
                     <textarea name="embed_whitelist" rows="3" placeholder="eine Domain pro Zeile, z. B. phet.colorado.edu"></textarea>
                     <small class="hint">Standardmäßig leer = Einbetten ist aus. Eingetragene Domains werden in die Content-Security-Policy übernommen.</small>
                 </label>
+                <label class="switch">
+                    <input type="checkbox" name="html_external">
+                    <span>HTML-Dateien dürfen Bibliotheken aus dem Internet nachladen (z. B. React, Tailwind, Chart.js aus einem CDN)</span>
+                </label>
+                <small class="hint">Für das Widget „HTML-Datei“ (z. B. heruntergeladene Claude-Artefakte). Aus: nur Dateien, die alles selbst enthalten, funktionieren.
+                    An: die Tafel lädt beim Anzeigen Dateien von diesen Servern (die erfahren IP-Adresse und Gerät der Tafel). Die HTML-Datei bleibt in jedem Fall abgeschottet und kann keine Daten von ChalkNorris lesen oder senden.</small>
                 <label class="field">
                     <span>Wortfilter für Freitext-Abstimmungen</span>
                     <textarea name="word_filter" rows="3" placeholder="ein Wort pro Zeile"></textarea>

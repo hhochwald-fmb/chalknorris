@@ -27,6 +27,8 @@ Es werden nur technisch notwendige Cookies gesetzt (Anmeldung, Schutz vor Fälsc
 
 [Nur falls unter „Videos per Link“ freigegeben:] Lehrkräfte können Videos von YouTube (youtube-nocookie.com), Vimeo oder anderen Videoservern einbinden. Diese werden erst geladen, wenn die Lehrkraft am Präsentationsgerät auf Abspielen tippt. Dann erhält der jeweilige Anbieter die IP-Adresse und technische Angaben dieses Geräts. Geräte von Schülerinnen und Schülern sind nicht beteiligt.
 
+[Nur falls „HTML-Dateien dürfen Bibliotheken aus dem Internet nachladen“ eingeschaltet ist:] Von Lehrkräften hochgeladene HTML-Dateien können beim Anzeigen Programmbibliotheken von externen Servern (z. B. cdnjs.cloudflare.com, cdn.jsdelivr.net) laden. Diese erhalten dabei die IP-Adresse und technische Angaben des Präsentationsgeräts.
+
 ## Speicherfristen
 
 Unbestätigte und abgelehnte Registrierungen: 30 Tage. Gelöschte Inhalte im Papierkorb: 30 Tage. Abstimmungen: 24 Stunden nach dem Schließen. Konten bis zur Löschung durch die Lehrkraft oder die Administration.

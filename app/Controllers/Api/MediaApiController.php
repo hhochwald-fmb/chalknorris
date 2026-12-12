@@ -19,7 +19,7 @@ final class MediaApiController
         $type = (string) ($req->query['type'] ?? '');
         $params = [$uid];
         $where = 'user_id = ?';
-        if (in_array($type, ['image', 'pdf', 'video', 'audio'], true)) {
+        if (in_array($type, ['image', 'pdf', 'video', 'audio', 'html'], true)) {
             $where .= ' AND type = ?';
             $params[] = $type;
         }

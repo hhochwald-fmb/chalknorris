@@ -21,6 +21,7 @@ final class Settings
         'video_vimeo' => '0',
         'video_hosts' => '',
         'video_any_https' => '0', // Direktlinks von jedem https-Server (lädt erst beim Abspielen)
+        'html_external' => '0', // HTML-Dateien dürfen Skripte/Styles/Bilder von https-Servern (CDNs) nachladen
         'word_filter' => '',
         'privacy_text' => '',
         'imprint_text' => '',

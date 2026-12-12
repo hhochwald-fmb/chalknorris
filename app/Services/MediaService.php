@@ -17,6 +17,8 @@ final class MediaService
         'image/gif' => ['image', 'gif'],
         'image/webp' => ['image', 'webp'],
         'application/pdf' => ['pdf', 'pdf'],
+        // Einzelne HTML-Datei (z. B. Claude-Artefakt) – nur abgeschottet ausgeliefert, siehe htmlSandboxCsp()
+        'text/html' => ['html', 'html'],
         'video/mp4' => ['video', 'mp4'],
         'video/webm' => ['video', 'webm'],
         'audio/mpeg' => ['audio', 'mp3'],
@@ -73,7 +75,10 @@ final class MediaService
         }
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmpPath) ?: '';
         if (!isset(self::MIME[$mime])) {
-            throw new HttpException(415, 'Dieser Dateityp ist nicht erlaubt. Erlaubt sind Bilder (JPG, PNG, GIF, WebP), PDF, MP4/WebM und MP3/OGG/WAV.');
+            throw new HttpException(415, 'Dieser Dateityp ist nicht erlaubt. Erlaubt sind Bilder (JPG, PNG, GIF, WebP), PDF, MP4/WebM, MP3/OGG/WAV und HTML-Dateien.');
+        }
+        if ($mime === 'text/html' && !preg_match('/\.html?$/i', $originalName)) {
+            throw new HttpException(415, 'HTML-Dateien müssen auf .html enden.');
         }
         [$type, $ext] = self::MIME[$mime];
         $name = bin2hex(random_bytes(16)) . '.' . $ext;
@@ -109,6 +114,31 @@ final class MediaService
         }
     }
 
+    /**
+     * Abschottung für hochgeladenes HTML: eigene, „herkunftslose“ Umgebung (sandbox ohne allow-same-origin).
+     * Die Seite kann weder Cookies/Sitzung noch die API von ChalkNorris nutzen und keine Daten senden (connect-src 'none').
+     * Externe Skripte/Styles/Bilder (CDNs) nur, wenn die Administration es erlaubt.
+     */
+    public static function htmlSandboxCsp(): string
+    {
+        $ext = Settings::get('html_external') === '1' ? ' https:' : '';
+        return implode('; ', [
+            'sandbox allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock',
+            "default-src 'none'",
+            "script-src 'unsafe-inline' 'unsafe-eval' blob: data:$ext",
+            "style-src 'unsafe-inline' data:$ext",
+            "img-src data: blob:$ext",
+            "font-src data:$ext",
+            'media-src data: blob:',
+            'worker-src blob:',
+            "connect-src 'none'",
+            "frame-src 'none'",
+            "form-action 'none'",
+            "base-uri 'none'",
+            "frame-ancestors 'self'",
+        ]);
+    }
+
     /** Datei ausliefern, mit HTTP-Range-Unterstützung (Safari braucht das für Videos). */
     public static function serveFile(string $path, string $mime, string $downloadName = ''): Response
     {
@@ -141,6 +171,14 @@ final class MediaService
             'X-Content-Type-Options' => 'nosniff',
             'Content-Disposition' => 'inline' . ($downloadName !== '' ? "; filename*=UTF-8''" . rawurlencode($downloadName) : ''),
         ];
+        if ($mime === 'text/html') {
+            // Auch bei direktem Aufruf nie mit den Rechten von ChalkNorris ausführen
+            $headers['Content-Security-Policy'] = self::htmlSandboxCsp();
+            $headers['Content-Type'] = 'text/html; charset=utf-8';
+            $headers['Cross-Origin-Opener-Policy'] = 'same-origin';
+            $headers['Referrer-Policy'] = 'no-referrer';
+            $headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
+        }
         if ($status === 206) {
             $headers['Content-Range'] = "bytes $start-$end/$size";
         }

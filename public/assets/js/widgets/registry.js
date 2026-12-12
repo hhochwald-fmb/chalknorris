@@ -34,11 +34,12 @@ import pdf from './pdf.js';
 import video from './video.js';
 import drawing from './drawing.js';
 import embed from './embed.js';
+import htmlfile from './htmlfile.js';
 
 export const WIDGETS = [
     text, timer, clock, trafficlight, worksymbols, image, qr, randomname, groups, todo, poll,
     volume, visualtimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
-    pdf, video, drawing, embed,
+    pdf, video, drawing, embed, htmlfile,
 ];
 
 /** Standard-Widgetleiste (vom Nutzer anpassbar). */
