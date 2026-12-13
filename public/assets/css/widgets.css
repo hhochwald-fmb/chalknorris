@@ -482,6 +482,15 @@
 .video-w { flex: 1; min-height: 0; display: flex; background: #000; border-radius: inherit; overflow: hidden; }
 .video-w .w-empty { margin: auto; color: #ccc; border-color: rgb(255 255 255 / 30%); }
 .video-el { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.video-w { position: relative; }
+/* Vollbild-Knopf oben rechts: auf Touch immer sichtbar, mit Maus beim Darüberfahren */
+.video-fs { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: rgb(0 0 0 / 55%); color: #fff; cursor: pointer; opacity: .75; transition: opacity .15s; }
+.video-fs .icon { width: 24px; height: 24px; }
+.video-fs:hover, .video-fs:focus-visible { opacity: 1; background: rgb(0 0 0 / 75%); }
+@media (hover: hover) { .video-w:not(:hover) .video-fs:not(:focus-visible) { opacity: 0; } }
+.video-w.is-full, .video-w:fullscreen { border-radius: 0; background: #000; }
+.video-w.is-full .video-fs { top: 16px; right: 16px; width: 56px; height: 56px; opacity: .85; }
+.video-w.is-full .video-fs .icon { width: 30px; height: 30px; }
 
 /* ---------- Einbetten ---------- */
 .embed-w { flex: 1; min-height: 0; display: flex; border-radius: inherit; overflow: hidden; }

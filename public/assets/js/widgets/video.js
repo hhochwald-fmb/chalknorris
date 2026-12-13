@@ -89,6 +89,7 @@ export default {
                 video = el('video', { class: 'video-el no-drag', src, controls: true, preload: lazy ? 'none' : 'metadata', playsinline: true });
                 video.dataset.src = src;
                 wrap.replaceChildren(video);
+                addFsButton();
             }
             video.loop = !!cfg.loop;
             video.muted = !!cfg.muted;
@@ -113,8 +114,52 @@ export default {
                     sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
                 });
                 wrap.replaceChildren(frame);
+                addFsButton();
             });
             wrap.replaceChildren(btn);
+        }
+
+        // ---- Vollbild: dasselbe Element wird groß (Fullscreen-API) – kein Neuladen, Wiedergabe und
+        // Steuerung (Pause, Lautstärke, Position) bleiben erhalten. Auch YouTube/Vimeo laufen weiter.
+        const fsEl = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+        const isFull = () => fsEl() === wrap;
+        const canFull = !!(wrap.requestFullscreen ?? wrap.webkitRequestFullscreen);
+        const fsBtn = el('button', { type: 'button', class: 'video-fs no-drag' });
+        function setFsButton() {
+            const full = isFull();
+            fsBtn.replaceChildren(icon(full ? 'minimize' : 'maximize'));
+            fsBtn.setAttribute('aria-label', full ? 'Verkleinern' : 'Vollbild');
+            fsBtn.title = full ? 'Verkleinern (Esc)' : 'Vollbild';
+            wrap.classList.toggle('is-full', full);
+            if (full) wrap.focus({ preventScroll: true }); // Leertaste soll nicht den Knopf auslösen
+        }
+        function toggleFull() {
+            if (isFull()) {
+                (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
+            } else if (canFull) {
+                (wrap.requestFullscreen ?? wrap.webkitRequestFullscreen).call(wrap);
+            } else if (video?.webkitEnterFullscreen) {
+                video.webkitEnterFullscreen(); // iPhone: nur der eingebaute Player kann Vollbild
+            }
+        }
+        fsBtn.addEventListener('click', (ev) => { ev.stopPropagation(); toggleFull(); });
+        const onFsChange = () => setFsButton();
+        document.addEventListener('fullscreenchange', onFsChange);
+        document.addEventListener('webkitfullscreenchange', onFsChange);
+        // Leertaste im Vollbild: Pause/Weiter für eigene Videos (die Präsentation reagiert dann nicht)
+        wrap.addEventListener('keydown', (ev) => {
+            if (ev.key === ' ' && video && isFull() && ev.target === wrap) {
+                ev.preventDefault();
+                if (video.paused) video.play().catch(() => {}); else video.pause();
+            }
+        });
+        wrap.tabIndex = -1;
+
+        /** Knopf einblenden, sobald etwas abspielbar ist (nicht im Editor). */
+        function addFsButton() {
+            if (ctx.editing || (!canFull && !video?.webkitEnterFullscreen)) return;
+            setFsButton();
+            wrap.append(fsBtn);
         }
 
         function draw(force = false) {
@@ -135,13 +180,23 @@ export default {
         }
 
         // Beim Verlassen des Screens: Portal-Video schließen (sonst läuft der Ton weiter)
-        const onLeave = (ev) => { if (ev.target.contains(body) && wrap.querySelector('iframe')) draw(true); };
+        const onLeave = (ev) => {
+            if (!ev.target.contains(body)) return;
+            if (isFull()) toggleFull();
+            if (wrap.querySelector('iframe')) draw(true);
+        };
         document.addEventListener('cn:screen-leave', onLeave);
 
         draw();
         return {
             update(c) { cfg = c; draw(); },
-            destroy() { video?.pause(); document.removeEventListener('cn:screen-leave', onLeave); },
+            destroy() {
+                if (isFull()) toggleFull();
+                video?.pause();
+                document.removeEventListener('cn:screen-leave', onLeave);
+                document.removeEventListener('fullscreenchange', onFsChange);
+                document.removeEventListener('webkitfullscreenchange', onFsChange);
+            },
         };
     },
 

@@ -324,6 +324,8 @@ function bindInput() {
 
     document.addEventListener('keydown', (ev) => {
         if (ev.target instanceof Element && ev.target.closest('input, textarea, [contenteditable="true"]')) return;
+        // Ein Widget (z. B. Video) ist im Vollbild: nicht blättern, Tasten gehören dem Widget
+        if (widgetFullscreen()) return;
         switch (ev.key) {
             case 'ArrowRight': case 'PageDown': ev.preventDefault(); ctrl.next(); break;
             case 'ArrowLeft': case 'PageUp': ev.preventDefault(); ctrl.prev(); break;
@@ -347,7 +349,7 @@ function bindInput() {
         start = { x: ev.clientX, y: ev.clientY, t: performance.now() };
     });
     area.addEventListener('pointerup', (ev) => {
-        if (!start) return;
+        if (!start || widgetFullscreen()) return;
         const dx = ev.clientX - start.x;
         const dy = ev.clientY - start.y;
         const fast = performance.now() - start.t < 700;
@@ -444,6 +446,7 @@ function showRemoteQr() {
 }
 
 const fullscreenElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+const widgetFullscreen = () => !!fullscreenElement()?.closest?.('.widget');
 
 function toggleFullscreen() {
     const root = document.documentElement;
