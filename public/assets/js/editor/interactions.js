@@ -45,6 +45,7 @@ export class EditLayer {
             btn('look', 'palette', 'Aussehen: Stil und Farbe'),
             btn('settings', 'settings', 'Einstellungen (E)'),
             btn('duplicate', 'copy', 'Duplizieren (Strg+D)'),
+            btn('copyto', 'files', 'Kopieren nach … (anderer Screen, Strg+C)'),
             btn('front', 'bring-to-front', 'In den Vordergrund'),
             btn('back', 'send-to-back', 'In den Hintergrund'),
             lockBtn,

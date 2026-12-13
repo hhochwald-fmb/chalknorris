@@ -403,3 +403,10 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .scope-list { display: grid; gap: 2px; max-height: 220px; overflow: auto; }
 .scope-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
 .scope-item input:disabled + span { opacity: .7; }
+
+/* Widget kopieren nach … */
+.copy-menu { z-index: 300000; width: 260px; max-height: min(420px, 70vh); overflow-y: auto; }
+.copy-menu .menu-head { padding: 6px 10px 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.copy-menu .menu-sep { height: 1px; background: var(--line); margin: 4px 0; }
+.copy-menu .copy-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.copy-menu button:last-child .copy-label { white-space: normal; line-height: 1.25; padding: 4px 0; }

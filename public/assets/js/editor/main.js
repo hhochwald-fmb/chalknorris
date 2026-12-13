@@ -203,6 +203,7 @@ function restore(step) {
     current().content = data.content;
     current().background = data.background;
     stage.load(current());
+    paintTodoGhost();
     if (sel && stage.get(sel)) layer.select(sel);
     else layer.select(null);
     if (state.panel === 'background') renderBackgroundPanel();
@@ -402,6 +403,9 @@ async function widgetAction(name, wuid, anchor = null) {
             commit('Duplizieren');
             break;
         }
+        case 'copyto':
+            copyMenu(wuid, anchor ?? item.node);
+            break;
         case 'look':
             openLookPopover(anchor ?? item.node, item.data.look, (look) => setWidgetLook(wuid, look));
             break;
@@ -829,6 +833,114 @@ function highlightStrip() {
     document.querySelector('.strip-item.is-current')?.scrollIntoView({ block: 'nearest' });
 }
 
+// ---------------------------------------------------------------- Widgets zwischen Screens kopieren
+// Zwischenablage im localStorage: funktioniert auch zwischen Abläufen und Browser-Tabs.
+
+const CLIP_KEY = 'cn.clipboard';
+
+function widgetSnapshot(wuid) {
+    const w = stage.content().widgets.find((x) => x.uid === wuid);
+    return w ? JSON.parse(JSON.stringify(w)) : null;
+}
+
+function clipboardWidget() {
+    try {
+        const c = JSON.parse(localStorage.getItem(CLIP_KEY) ?? 'null');
+        return c?.widget?.type ? c.widget : null;
+    } catch { return null; }
+}
+
+function updatePasteButton() {
+    const w = clipboardWidget();
+    document.querySelectorAll('[data-action="paste"]').forEach((b) => {
+        b.hidden = !w;
+        if (w) b.title = `${getWidget(w.type)?.label ?? 'Widget'} einfügen (Strg+V)`;
+    });
+}
+
+function copyToClipboard(wuid) {
+    const w = widgetSnapshot(wuid);
+    if (!w) return;
+    localStorage.setItem(CLIP_KEY, JSON.stringify({ v: 1, at: Date.now(), widget: w }));
+    updatePasteButton();
+    toast('Widget kopiert. Auf einem anderen Screen (auch in einem anderen Ablauf) mit Strg+V oder dem Einfügen-Knopf oben einfügen.');
+}
+
+/** Kopie für einen Ziel-Screen: neue uid, ganz vorn, entsperrt; liegt dort schon eines an derselben Stelle, leicht versetzt. */
+function prepareCopy(w, targetWidgets) {
+    const c = JSON.parse(JSON.stringify(w));
+    c.uid = uid();
+    c.locked = false;
+    c.z = Math.max(0, ...targetWidgets.map((x) => x.z ?? 1)) + 1;
+    while (targetWidgets.some((x) => Math.abs(x.x - c.x) < 1 && Math.abs(x.y - c.y) < 1)) {
+        if (c.x + c.w + 3 > 100 || c.y + c.h + 3 > 100) break;
+        c.x += 3;
+        c.y += 3;
+    }
+    return c;
+}
+
+function pasteWidget() {
+    const w = clipboardWidget();
+    if (!w) return;
+    if (!getWidget(w.type)) { toast('Dieses Widget gibt es hier nicht.', 'error'); return; }
+    const c = prepareCopy(w, stage.content().widgets);
+    stage.addWidget(c);
+    layer.select(c.uid);
+    markDirty();
+    commit('Einfügen');
+}
+
+/** Direkt in andere Screens dieses Ablaufs kopieren (ohne dorthin zu wechseln). */
+function copyToScreens(wuid, targets) {
+    syncCurrentContent();
+    const w = widgetSnapshot(wuid);
+    if (!w || targets.length === 0) return;
+    for (const s of targets) {
+        s.content = s.content ?? {};
+        const list = s.content.widgets ?? [];
+        s.content.widgets = [...list, prepareCopy(w, list)];
+        // Verlauf des Ziel-Screens fortschreiben, damit Rückgängig dort die Kopie entfernt
+        const h = state.history.get(s.id);
+        if (h) {
+            h.stack = h.stack.slice(0, h.pos + 1);
+            h.stack.push(JSON.stringify({ content: s.content, background: s.background }));
+            h.pos = h.stack.length - 1;
+        }
+        markDirty(s.id);
+    }
+    const one = targets.length === 1 ? targets[0] : null;
+    toast(one ? `Kopiert nach Screen ${state.screens.indexOf(one) + 1}.` : `Kopiert auf ${targets.length} Screens.`, 'ok',
+        one ? { label: 'Anzeigen', fn: () => showScreen(state.screens.indexOf(one)) } : null);
+}
+
+function copyMenu(wuid, anchor) {
+    document.querySelector('.popup-menu')?.remove();
+    const item = (label, ic, fn) => {
+        const b = el('button', { type: 'button' }, icon(ic), el('span', { class: 'copy-label' }, label));
+        b.addEventListener('click', () => { menu.remove(); fn(); });
+        return b;
+    };
+    const others = state.screens.filter((s) => s !== current());
+    const menu = el('div', { class: 'menu-list popup-menu copy-menu', role: 'menu', 'aria-label': 'Widget kopieren nach' },
+        el('div', { class: 'menu-head' }, 'Kopieren nach …'),
+        ...others.map((s) => {
+            const i = state.screens.indexOf(s);
+            return item(`${i + 1} · ${s.title || `Screen ${i + 1}`}`, 'monitor', () => copyToScreens(wuid, [s]));
+        }),
+        others.length > 1 ? item('Alle anderen Screens', 'layers', () => copyToScreens(wuid, others)) : null,
+        el('div', { class: 'menu-sep' }),
+        item('Zwischenablage – für einen anderen Ablauf (Strg+C)', 'clipboard-paste', () => copyToClipboard(wuid)));
+    document.body.append(menu);
+    const r = anchor.getBoundingClientRect();
+    menu.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 260))}px`;
+    menu.style.top = `${Math.min(r.bottom + 4, window.innerHeight - menu.offsetHeight - 8)}px`;
+    const close = (ev) => {
+        if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('pointerdown', close, true); }
+    };
+    setTimeout(() => document.addEventListener('pointerdown', close, true));
+}
+
 function screenMenu(s, anchor) {
     document.querySelector('.popup-menu')?.remove();
     const item = (label, ic, fn, danger = false) => {
@@ -928,6 +1040,9 @@ function bindTopbar() {
     });
     const on = (action, fn) => document.querySelectorAll(`[data-action="${action}"]`).forEach((b) => b.addEventListener('click', fn));
     on('undo', () => restore(-1));
+    on('paste', pasteWidget);
+    updatePasteButton();
+    window.addEventListener('storage', (ev) => { if (ev.key === CLIP_KEY) updatePasteButton(); });
     on('redo', () => restore(1));
     on('prev-screen', () => showScreen(state.index - 1));
     on('next-screen', () => showScreen(state.index + 1));
@@ -972,6 +1087,7 @@ function toggleFullscreen() {
 const SHORTCUTS = [
     ['Entf / ⌫', 'Ausgewähltes Widget löschen'],
     ['Strg + D', 'Widget duplizieren'],
+    ['Strg + C / Strg + V', 'Widget kopieren / auf einem anderen Screen einfügen'],
     ['E oder Enter', 'Einstellungen des Widgets'],
     ['Pfeiltasten', 'Widget verschieben (mit Umschalt: größere Schritte)'],
     ['Strg + Z', 'Rückgängig'],
@@ -1006,6 +1122,8 @@ function bindKeys() {
         if (mod && key === 'y') { ev.preventDefault(); restore(1); return; }
         if (mod && key === 's') { ev.preventDefault(); save(); return; }
         if (mod && key === 'd') { ev.preventDefault(); if (layer.selected) widgetAction('duplicate', layer.selected); return; }
+        if (mod && key === 'c' && layer.selected && !window.getSelection()?.toString()) { ev.preventDefault(); copyToClipboard(layer.selected); return; }
+        if (mod && key === 'v' && clipboardWidget()) { ev.preventDefault(); pasteWidget(); return; }
         if (mod || ev.altKey) return;
         switch (ev.key) {
             case 'Delete':

@@ -16,6 +16,7 @@
     <div class="ed-actions">
         <button type="button" class="btn btn-icon btn-ghost" data-action="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><?= icon('undo-2') ?></button>
         <button type="button" class="btn btn-icon btn-ghost" data-action="redo" title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen"><?= icon('redo-2') ?></button>
+        <button type="button" class="btn btn-icon btn-ghost" data-action="paste" title="Kopiertes Widget einfügen (Strg+V)" aria-label="Kopiertes Widget einfügen" hidden><?= icon('clipboard-paste') ?></button>
         <span class="ed-sep"></span>
         <button type="button" class="btn btn-ghost" data-action="background" data-panel-toggle="background" aria-pressed="false" title="Hintergrund und Design (H)"><?= icon('wallpaper') ?><span class="hide-sm">Hintergrund</span></button>
         <button type="button" class="btn btn-ghost" data-action="deck-settings" data-panel-toggle="deck" aria-pressed="false" title="Ablauf: Wiedergabe, Dauer, Übergänge"><?= icon('sliders-horizontal') ?><span class="hide-sm">Ablauf</span></button>
