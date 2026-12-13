@@ -488,7 +488,10 @@
 .video-fs .icon { width: 24px; height: 24px; }
 .video-fs:hover, .video-fs:focus-visible { opacity: 1; background: rgb(0 0 0 / 75%); }
 @media (hover: hover) { .video-w:not(:hover) .video-fs:not(:focus-visible) { opacity: 0; } }
-.video-w.is-full, .video-w:fullscreen { border-radius: 0; background: #000; }
+/* Groß: Widget füllt die ganze Tafel (ohne DOM-Umbau, damit nichts neu lädt) */
+.widget.is-maximized { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; z-index: 900 !important; transform: none !important; }
+.widget.is-maximized .widget-body { border-radius: 0; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.video-w.is-full { border-radius: 0; background: #000; }
 .video-w.is-full .video-fs { top: 16px; right: 16px; width: 56px; height: 56px; opacity: .85; }
 .video-w.is-full .video-fs .icon { width: 30px; height: 30px; }
 

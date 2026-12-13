@@ -446,7 +446,7 @@ function showRemoteQr() {
 }
 
 const fullscreenElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-const widgetFullscreen = () => !!fullscreenElement()?.closest?.('.widget');
+const widgetFullscreen = () => !!fullscreenElement()?.closest?.('.widget') || !!document.querySelector('.widget.is-maximized');
 
 function toggleFullscreen() {
     const root = document.documentElement;

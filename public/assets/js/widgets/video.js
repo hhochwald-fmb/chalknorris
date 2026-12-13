@@ -119,45 +119,67 @@ export default {
             wrap.replaceChildren(btn);
         }
 
-        // ---- Vollbild: dasselbe Element wird groß (Fullscreen-API) – kein Neuladen, Wiedergabe und
-        // Steuerung (Pause, Lautstärke, Position) bleiben erhalten. Auch YouTube/Vimeo laufen weiter.
+        // ---- Groß/Vollbild: dasselbe Element wird nur größer dargestellt – kein Neuladen, Wiedergabe und
+        // Steuerung (Pause, Lautstärke, Position) bleiben erhalten, auch bei YouTube/Vimeo.
+        // Zuverlässig in jedem Browser: das Widget füllt die ganze Tafel (CSS). Zusätzlich wird echtes
+        // Browser-Vollbild versucht; lehnt der Browser ab (z. B. Safari), bleibt es bei der Tafelgröße.
         const fsEl = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-        const isFull = () => fsEl() === wrap;
-        const canFull = !!(wrap.requestFullscreen ?? wrap.webkitRequestFullscreen);
+        const widgetNode = () => body.closest('.widget');
+        let big = false;
+        let nativeFull = false; // wir haben das Browser-Vollbild angefordert
         const fsBtn = el('button', { type: 'button', class: 'video-fs no-drag' });
         function setFsButton() {
-            const full = isFull();
-            fsBtn.replaceChildren(icon(full ? 'minimize' : 'maximize'));
-            fsBtn.setAttribute('aria-label', full ? 'Verkleinern' : 'Vollbild');
-            fsBtn.title = full ? 'Verkleinern (Esc)' : 'Vollbild';
-            wrap.classList.toggle('is-full', full);
-            if (full) wrap.focus({ preventScroll: true }); // Leertaste soll nicht den Knopf auslösen
+            fsBtn.replaceChildren(icon(big ? 'minimize' : 'maximize'));
+            fsBtn.setAttribute('aria-label', big ? 'Verkleinern' : 'Vollbild');
+            fsBtn.title = big ? 'Verkleinern (Esc)' : 'Vollbild';
         }
-        function toggleFull() {
-            if (isFull()) {
-                (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
-            } else if (canFull) {
-                (wrap.requestFullscreen ?? wrap.webkitRequestFullscreen).call(wrap);
-            } else if (video?.webkitEnterFullscreen) {
-                video.webkitEnterFullscreen(); // iPhone: nur der eingebaute Player kann Vollbild
-            }
+        function setBig(on) {
+            big = on;
+            widgetNode()?.classList.toggle('is-maximized', on);
+            document.body.classList.toggle('has-maximized', !!document.querySelector('.widget.is-maximized'));
+            wrap.classList.toggle('is-full', on);
+            setFsButton();
+            if (on) wrap.focus({ preventScroll: true }); // Leertaste soll nicht den Knopf auslösen
         }
+        function enlarge() {
+            setBig(true);
+            // Nur wenn die Seite noch nicht im Vollbild ist: sonst reicht die volle Tafel
+            if (fsEl()) return;
+            const root = document.documentElement;
+            const req = root.requestFullscreen ?? root.webkitRequestFullscreen;
+            if (!req) return;
+            nativeFull = true;
+            try {
+                const r = req.call(root);
+                r?.catch?.(() => { nativeFull = false; });
+            } catch { nativeFull = false; }
+        }
+        function shrink() {
+            setBig(false);
+            if (nativeFull && fsEl()) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
+            nativeFull = false;
+        }
+        const toggleFull = () => (big ? shrink() : enlarge());
         fsBtn.addEventListener('click', (ev) => { ev.stopPropagation(); toggleFull(); });
-        const onFsChange = () => setFsButton();
+        // Browser-Vollbild per Esc beendet → auch wieder klein
+        const onFsChange = () => { if (big && nativeFull && !fsEl()) { nativeFull = false; setBig(false); } };
         document.addEventListener('fullscreenchange', onFsChange);
         document.addEventListener('webkitfullscreenchange', onFsChange);
-        // Leertaste im Vollbild: Pause/Weiter für eigene Videos (die Präsentation reagiert dann nicht)
-        wrap.addEventListener('keydown', (ev) => {
-            if (ev.key === ' ' && video && isFull() && ev.target === wrap) {
+        // Esc verkleinert, Leertaste pausiert eigene Videos (die Präsentation blättert solange nicht)
+        const onKey = (ev) => {
+            if (!big) return;
+            if (ev.key === 'Escape') { ev.preventDefault(); shrink(); }
+            else if (ev.key === ' ' && video && !(ev.target instanceof Element && ev.target.closest('button, input'))) {
                 ev.preventDefault();
                 if (video.paused) video.play().catch(() => {}); else video.pause();
             }
-        });
+        };
+        document.addEventListener('keydown', onKey, true);
         wrap.tabIndex = -1;
 
         /** Knopf einblenden, sobald etwas abspielbar ist (nicht im Editor). */
         function addFsButton() {
-            if (ctx.editing || (!canFull && !video?.webkitEnterFullscreen)) return;
+            if (ctx.editing) return;
             setFsButton();
             wrap.append(fsBtn);
         }
@@ -182,7 +204,7 @@ export default {
         // Beim Verlassen des Screens: Portal-Video schließen (sonst läuft der Ton weiter)
         const onLeave = (ev) => {
             if (!ev.target.contains(body)) return;
-            if (isFull()) toggleFull();
+            if (big) shrink();
             if (wrap.querySelector('iframe')) draw(true);
         };
         document.addEventListener('cn:screen-leave', onLeave);
@@ -191,8 +213,9 @@ export default {
         return {
             update(c) { cfg = c; draw(); },
             destroy() {
-                if (isFull()) toggleFull();
+                if (big) shrink();
                 video?.pause();
+                document.removeEventListener('keydown', onKey, true);
                 document.removeEventListener('cn:screen-leave', onLeave);
                 document.removeEventListener('fullscreenchange', onFsChange);
                 document.removeEventListener('webkitfullscreenchange', onFsChange);
