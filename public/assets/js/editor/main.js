@@ -252,7 +252,7 @@ async function save() {
     try {
         if (state.deckDirty) {
             state.deckDirty = false;
-            await api.patch(`/api/decks/${deckId}`, { title: state.deck.title, play_mode: state.deck.play_mode, settings: state.deck.settings ?? {} });
+            await api.patch(`/api/decks/${deckId}`, { title: state.deck.title, description: state.deck.description ?? '', play_mode: state.deck.play_mode, settings: state.deck.settings ?? {} });
         }
         for (const id of ids) {
             const s = state.screens.find((x) => x.id === id);
@@ -696,8 +696,21 @@ function renderDeckPanel() {
     const present = el('a', { class: 'btn btn-primary btn-block', href: `/present/${deckId}` }, icon('presentation'), 'Präsentieren');
     present.addEventListener('click', async (ev) => { ev.preventDefault(); await save(); location.href = present.href; });
 
+    // Beschreibung: beim Tippen nur speichern, nicht neu zeichnen (Cursor bleibt)
+    const desc = el('textarea', { id: 'deck-desc', rows: '3', maxlength: '1000', placeholder: 'Klasse, Ziel, Material, Hinweise …' });
+    desc.value = d.description ?? '';
+    desc.addEventListener('keydown', (ev) => ev.stopPropagation());
+    desc.addEventListener('input', () => {
+        d.description = desc.value;
+        state.deckDirty = true;
+        setStatus('dirty');
+        clearTimeout(state.saveTimer);
+        state.saveTimer = setTimeout(save, 1000);
+    });
+
     panelShell('Ablauf',
         present,
+        el('label', { class: 'field', for: 'deck-desc' }, el('span', {}, 'Beschreibung'), desc, el('small', { class: 'hint' }, 'Erscheint in der Bibliothek unter dem Titel und wird bei der Suche gefunden.')),
         el('h3', { class: 'panel-sub' }, 'Wiedergabe'), mode,
         todoHint ? el('p', { class: 'form-alert panel-info' }, icon('info'), todoHint) : null,
         el('label', { class: 'switch', for: 'deck-overlay' }, overlay, el('span', {}, 'Todo-Schritt als Overlay auf allen Screens zeigen')),

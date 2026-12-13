@@ -429,6 +429,7 @@ function deckCard(d) {
         thumb,
         el('div', { class: 'deck-info' },
             el('div', { class: 'deck-title' }, d.title),
+            d.description ? el('div', { class: 'deck-desc', title: d.description }, d.description) : null,
             el('div', { class: 'deck-meta' },
                 folder ? el('span', { class: 'deck-folder' }, el('span', { class: `folder-dot color-${folder.color || 'none'}` }, icon('folder')), folder.name) : null,
                 d.owner_name ? el('span', { class: 'deck-owner' }, icon('user'), d.owner_name) : null,
@@ -455,6 +456,10 @@ function deckMenu(d, anchor) {
         items.push(['Umbenennen', 'type', async () => {
             const title = await promptDialog('Ablauf umbenennen', { value: d.title, label: 'Titel' });
             if (title) api.patch(`/api/decks/${d.id}`, { title }).then(load).catch(err);
+        }]);
+        items.push([d.description ? 'Beschreibung ändern' : 'Beschreibung hinzufügen', 'notebook-text', async () => {
+            const description = await promptDialog('Beschreibung', { value: d.description ?? '', label: 'Worum geht es? (Klasse, Ziel, Material, Hinweise …)', placeholder: 'z. B. Klasse 8, Einstieg Brechung: Versuch mit Laser und Wasserbecken. Danach Arbeitsblatt S. 12.', maxlength: 1000, multiline: true });
+            if (description !== null) api.patch(`/api/decks/${d.id}`, { description }).then(load).catch(err);
         }]);
         items.push(['Schlagwörter', 'tag', async () => {
             const tags = await promptDialog('Schlagwörter', { value: d.tags.join(', '), label: 'Durch Komma getrennt', placeholder: 'z. B. Optik, Einstieg', maxlength: 500 });

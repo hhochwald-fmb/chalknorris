@@ -86,6 +86,18 @@ final class ExchangeTest extends DatabaseTestCase
         $this->assertSame(2, (int) Database::value('SELECT COUNT(*) FROM todo_steps ts JOIN todo_lists tl ON tl.id = ts.todo_list_id WHERE tl.screen_id = ? AND ts.linked_screen_id IS NOT NULL', [$screens[0]['id']]));
     }
 
+    public function testCopyKeepsDescription(): void
+    {
+        $a = $this->user('a@schule.de');
+        $b = $this->user('b@schule.de');
+        $id = DeckService::create($a, 'Brechung', null);
+        Database::run('UPDATE decks SET description = ? WHERE id = ?', ["Klasse 8\nVersuch mit Laser", $id]);
+        $deck = Database::one('SELECT * FROM decks WHERE id = ?', [$id]);
+        $r = ChalkExchange::copyDeck($deck, $b);
+        $this->assertSame("Klasse 8\nVersuch mit Laser", Database::value('SELECT description FROM decks WHERE id = ?', [$r['id']]));
+        $this->assertSame("Klasse 8\nVersuch mit Laser", DeckService::deckToArray($deck, false)['description']);
+    }
+
     public function testAiJsonWithCodeFenceMinutesAndScreenNumbers(): void
     {
         $uid = $this->user('a@example.de');

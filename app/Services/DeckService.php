@@ -132,6 +132,7 @@ final class DeckService
         $out = [
             'id' => (int) $d['id'],
             'title' => $d['title'],
+            'description' => $d['description'] ?? null,
             'folder_id' => $d['folder_id'] === null ? null : (int) $d['folder_id'],
             'play_mode' => $d['play_mode'],
             'lesson_minutes' => (int) $d['lesson_minutes'],

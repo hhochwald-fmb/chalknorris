@@ -90,6 +90,7 @@ final class ChalkExchange
             'exported_at' => date('c'),
             'deck' => [
                 'title' => $deck['title'],
+                'description' => $deck['description'] ?? null,
                 'play_mode' => $deck['play_mode'],
                 'lesson_minutes' => (int) $deck['lesson_minutes'],
                 'tags' => DeckService::tags($deck['tags']),
@@ -402,6 +403,7 @@ final class ChalkExchange
                     'user_id' => $userId,
                     'folder_id' => $folderId,
                     'title' => $title,
+                    'description' => is_string($deckIn['description'] ?? null) && trim($deckIn['description']) !== '' ? mb_substr(trim($deckIn['description']), 0, 1000) : null,
                     'play_mode' => $mode,
                     'lesson_minutes' => max(5, min(600, (int) ($deckIn['lesson_minutes'] ?? 45))),
                     'tags' => DeckService::normalizeTags($deckIn['tags'] ?? null),

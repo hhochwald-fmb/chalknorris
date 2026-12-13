@@ -59,9 +59,11 @@ export function toast(message, type = 'ok', action = null) {
 }
 
 /** Eingabedialog (statt prompt()). Liefert den Text oder null. */
-export function promptDialog(title, { value = '', label = '', okLabel = 'OK', placeholder = '', maxlength = 200 } = {}) {
+export function promptDialog(title, { value = '', label = '', okLabel = 'OK', placeholder = '', maxlength = 200, multiline = false } = {}) {
     return new Promise((resolve) => {
-        const input = el('input', { type: 'text', maxlength: String(maxlength), placeholder });
+        const input = multiline
+            ? el('textarea', { maxlength: String(maxlength), placeholder, rows: '5' })
+            : el('input', { type: 'text', maxlength: String(maxlength), placeholder });
         input.value = value;
         const dlg = el('dialog', { class: 'dialog' },
             el('form', { method: 'dialog', class: 'form' },

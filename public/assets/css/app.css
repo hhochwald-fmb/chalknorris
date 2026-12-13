@@ -461,6 +461,7 @@ body.app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction:
 .deck-count { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgb(0 0 0 / 60%); color: #fff; font-size: .75rem; font-weight: 600; }
 .deck-info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
 .deck-title { font-weight: 700; font-family: var(--font-display); font-size: 1.05rem; padding-right: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-desc { margin-top: 2px; color: var(--muted); font-size: .85rem; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .deck-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
 .deck-folder { display: inline-flex; gap: 4px; align-items: center; }
 .deck-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }

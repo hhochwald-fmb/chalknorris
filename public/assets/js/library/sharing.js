@@ -103,7 +103,7 @@ export function openTemplateDialog({ deck = null, template = null, onDone = () =
     const title = el('input', { type: 'text', required: '', maxlength: '200' });
     title.value = template?.title ?? deck?.title ?? '';
     const desc = el('textarea', { rows: '3', maxlength: '1000', placeholder: 'Wofür eignet sich die Vorlage? (optional)' });
-    desc.value = template?.description ?? '';
+    desc.value = template?.description ?? deck?.description ?? '';
     const ok = el('button', { type: 'submit', class: 'btn btn-primary' }, icon(template ? 'save' : 'sparkles'), template ? 'Speichern' : 'Veröffentlichen');
     const form = el('form', { class: 'form' },
         el('h2', {}, template ? 'Vorlage bearbeiten' : 'Als Vorlage veröffentlichen'),

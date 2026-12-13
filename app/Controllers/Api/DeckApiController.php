@@ -44,6 +44,11 @@ final class DeckApiController
             $set[] = 'title = ?';
             $params[] = $t;
         }
+        if (array_key_exists('description', $data)) {
+            $desc = mb_substr(trim(str_replace("\r\n", "\n", $req->str('description', 2000))), 0, 1000);
+            $set[] = 'description = ?';
+            $params[] = $desc === '' ? null : $desc;
+        }
         if (array_key_exists('folder_id', $data)) {
             $set[] = 'folder_id = ?';
             $params[] = Access::folderIdOrNull($data['folder_id']);

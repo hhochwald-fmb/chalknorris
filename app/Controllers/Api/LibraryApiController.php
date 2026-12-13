@@ -67,8 +67,8 @@ final class LibraryApiController
         }
         if ($q !== '') {
             $like = '%' . addcslashes($q, '%_\\') . '%';
-            $where[] = '(d.title LIKE ? OR d.tags LIKE ? OR EXISTS (SELECT 1 FROM screens s2 WHERE s2.deck_id = d.id AND s2.deleted_at IS NULL AND (s2.title LIKE ? OR s2.search_text LIKE ?)))';
-            array_push($params, $like, $like, $like, $like);
+            $where[] = '(d.title LIKE ? OR d.description LIKE ? OR d.tags LIKE ? OR EXISTS (SELECT 1 FROM screens s2 WHERE s2.deck_id = d.id AND s2.deleted_at IS NULL AND (s2.title LIKE ? OR s2.search_text LIKE ?)))';
+            array_push($params, $like, $like, $like, $like, $like);
         }
         if ($tag !== '') {
             $where[] = 'FIND_IN_SET(?, d.tags) > 0';
