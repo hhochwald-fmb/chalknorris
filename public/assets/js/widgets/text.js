@@ -181,7 +181,10 @@ export default {
                 content.contentEditable = 'true';
                 content.classList.add('no-drag');
                 bar = toolbar(content, openSymbols);
-                body.closest('.widget')?.append(bar);
+                const node = body.closest('.widget');
+                node?.classList.add('is-text-editing');
+                node?.append(bar);
+                placeBar();
                 content.focus();
                 // Cursor ans Ende setzen
                 const sel = window.getSelection();
@@ -208,6 +211,25 @@ export default {
                 if (picking) return; // Symbolfenster offen: Bearbeitung läuft weiter
                 finishEdit();
             });
+            /**
+             * Formatierungsleiste ganz sichtbar halten: über dem Textfeld, sonst darunter, sonst innen unten (oben steht meist der Text).
+             * Gemessen an der Tafel, denn alles außerhalb wird abgeschnitten.
+             */
+            function placeBar() {
+                const node = body.closest('.widget');
+                const board = node?.closest('.stage');
+                if (!bar || !node || !board) return;
+                const b = board.getBoundingClientRect();
+                const r = node.getBoundingClientRect();
+                bar.style.maxWidth = `${Math.max(200, Math.min(640, b.width - 8))}px`;
+                const need = bar.offsetHeight + 14;
+                const above = r.top - b.top >= need;
+                const below = !above && b.bottom - r.bottom >= need;
+                node.classList.toggle('tt-above', above);
+                node.classList.toggle('tt-below', below);
+                node.classList.toggle('tt-inside', !above && !below);
+                node.classList.toggle('tt-right', r.left + bar.offsetWidth > b.right - 4);
+            }
             function finishEdit() {
                 clearTimeout(timer);
                 save();
@@ -215,6 +237,7 @@ export default {
                 content.classList.remove('no-drag');
                 bar?.remove();
                 bar = null;
+                body.closest('.widget')?.classList.remove('is-text-editing', 'tt-above', 'tt-below', 'tt-inside', 'tt-right');
                 content.innerHTML = sanitizeHtml(content.innerHTML);
                 hydrateIcons(content);
                 showMath();
