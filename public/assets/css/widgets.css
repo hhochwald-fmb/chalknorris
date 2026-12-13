@@ -483,17 +483,17 @@
 .video-w .w-empty { margin: auto; color: #ccc; border-color: rgb(255 255 255 / 30%); }
 .video-el { width: 100%; height: 100%; object-fit: contain; background: #000; }
 .video-w { position: relative; }
-/* Vollbild-Knopf oben rechts: auf Touch immer sichtbar, mit Maus beim Darüberfahren */
-.video-fs { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: rgb(0 0 0 / 55%); color: #fff; cursor: pointer; opacity: .75; transition: opacity .15s; }
-.video-fs .icon { width: 24px; height: 24px; }
-.video-fs:hover, .video-fs:focus-visible { opacity: 1; background: rgb(0 0 0 / 75%); }
-@media (hover: hover) { .video-w:not(:hover) .video-fs:not(:focus-visible) { opacity: 0; } }
-/* Groß: Widget füllt die ganze Tafel (ohne DOM-Umbau, damit nichts neu lädt) */
+/* Vollbild-Knopf (Video, PDF) oben rechts: auf Touch immer sichtbar, mit Maus beim Darüberfahren */
+.w-max { position: absolute; top: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: rgb(0 0 0 / 55%); color: #fff; cursor: pointer; opacity: .75; transition: opacity .15s; }
+.w-max[hidden] { display: none; }
+.w-max .icon { width: 24px; height: 24px; }
+.w-max:hover, .w-max:focus-visible { opacity: 1; background: rgb(0 0 0 / 75%); }
+@media (hover: hover) { .widget-body:not(:hover) > .w-max:not(:focus-visible) { opacity: 0; } }
 .widget.is-maximized { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; z-index: 900 !important; transform: none !important; }
 .widget.is-maximized .widget-body { border-radius: 0; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .video-w.is-full { border-radius: 0; background: #000; }
-.video-w.is-full .video-fs { top: 16px; right: 16px; width: 56px; height: 56px; opacity: .85; }
-.video-w.is-full .video-fs .icon { width: 30px; height: 30px; }
+.is-maximized .w-max { top: 16px; right: 16px; width: 56px; height: 56px; opacity: .85; }
+.is-maximized .w-max .icon { width: 30px; height: 30px; }
 
 /* ---------- Einbetten ---------- */
 .embed-w { flex: 1; min-height: 0; display: flex; border-radius: inherit; overflow: hidden; }

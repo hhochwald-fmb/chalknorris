@@ -4,7 +4,7 @@
 // Direktlinks (MP4/WebM) von freigegebenen eigenen Servern wie Clipo spielen im eigenen Player.
 
 import { el, icon } from '../core/ui.js';
-import { pickMedia } from './common.js';
+import { maximizer, pickMedia } from './common.js';
 
 const meta = (name) => (document.querySelector(`meta[name="${name}"]`)?.content ?? '').split(/\s+/).filter(Boolean);
 export const videoPortals = () => meta('cn-video');
@@ -78,6 +78,7 @@ export default {
 
         function message(text, withPick = false) {
             video = null;
+            if (max) { max.shrink(); max.button.hidden = true; }
             const b = el('button', { type: 'button', class: 'w-empty', disabled: !(ctx.editing && withPick) }, icon('film'), el('span', {}, text));
             if (withPick) b.addEventListener('click', choose);
             wrap.replaceChildren(b);
@@ -100,6 +101,7 @@ export default {
         /** Platzhalter für YouTube/Vimeo – lädt das Portal erst beim Klick. */
         function placeholder(link) {
             video = null;
+            if (max) { max.shrink(); max.button.hidden = true; }
             const btn = el('button', { type: 'button', class: 'video-gate no-drag', disabled: ctx.editing },
                 el('span', { class: 'video-gate-play' }, icon('play')),
                 el('span', { class: 'video-gate-title' }, cfg.title || `${link.label}-Video`),
@@ -119,69 +121,21 @@ export default {
             wrap.replaceChildren(btn);
         }
 
-        // ---- Groß/Vollbild: dasselbe Element wird nur größer dargestellt – kein Neuladen, Wiedergabe und
-        // Steuerung (Pause, Lautstärke, Position) bleiben erhalten, auch bei YouTube/Vimeo.
-        // Zuverlässig in jedem Browser: das Widget füllt die ganze Tafel (CSS). Zusätzlich wird echtes
-        // Browser-Vollbild versucht; lehnt der Browser ab (z. B. Safari), bleibt es bei der Tafelgröße.
-        const fsEl = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-        const widgetNode = () => body.closest('.widget');
-        let big = false;
-        let nativeFull = false; // wir haben das Browser-Vollbild angefordert
-        const fsBtn = el('button', { type: 'button', class: 'video-fs no-drag' });
-        function setFsButton() {
-            fsBtn.replaceChildren(icon(big ? 'minimize' : 'maximize'));
-            fsBtn.setAttribute('aria-label', big ? 'Verkleinern' : 'Vollbild');
-            fsBtn.title = big ? 'Verkleinern (Esc)' : 'Vollbild';
-        }
-        function setBig(on) {
-            big = on;
-            widgetNode()?.classList.toggle('is-maximized', on);
-            document.body.classList.toggle('has-maximized', !!document.querySelector('.widget.is-maximized'));
-            wrap.classList.toggle('is-full', on);
-            setFsButton();
-            if (on) wrap.focus({ preventScroll: true }); // Leertaste soll nicht den Knopf auslösen
-        }
-        function enlarge() {
-            setBig(true);
-            // Nur wenn die Seite noch nicht im Vollbild ist: sonst reicht die volle Tafel
-            if (fsEl()) return;
-            const root = document.documentElement;
-            const req = root.requestFullscreen ?? root.webkitRequestFullscreen;
-            if (!req) return;
-            nativeFull = true;
-            try {
-                const r = req.call(root);
-                r?.catch?.(() => { nativeFull = false; });
-            } catch { nativeFull = false; }
-        }
-        function shrink() {
-            setBig(false);
-            if (nativeFull && fsEl()) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
-            nativeFull = false;
-        }
-        const toggleFull = () => (big ? shrink() : enlarge());
-        fsBtn.addEventListener('click', (ev) => { ev.stopPropagation(); toggleFull(); });
-        // Browser-Vollbild per Esc beendet → auch wieder klein
-        const onFsChange = () => { if (big && nativeFull && !fsEl()) { nativeFull = false; setBig(false); } };
-        document.addEventListener('fullscreenchange', onFsChange);
-        document.addEventListener('webkitfullscreenchange', onFsChange);
-        // Esc verkleinert, Leertaste pausiert eigene Videos (die Präsentation blättert solange nicht)
-        const onKey = (ev) => {
-            if (!big) return;
-            if (ev.key === 'Escape') { ev.preventDefault(); shrink(); }
-            else if (ev.key === ' ' && video && !(ev.target instanceof Element && ev.target.closest('button, input'))) {
-                ev.preventDefault();
+        // ---- Groß/Vollbild (siehe maximizer): Leertaste pausiert eigene Videos, solange es groß ist
+        const max = maximizer(body, {
+            onKey: (ev) => {
+                if (ev.key !== ' ' || !video || (ev.target instanceof Element && ev.target.closest('button'))) return false;
                 if (video.paused) video.play().catch(() => {}); else video.pause();
-            }
-        };
-        document.addEventListener('keydown', onKey, true);
-        wrap.tabIndex = -1;
+                return true;
+            },
+            onChange: (on) => wrap.classList.toggle('is-full', on),
+        });
+        max.button.hidden = true;
+        body.append(max.button);
 
         /** Knopf einblenden, sobald etwas abspielbar ist (nicht im Editor). */
         function addFsButton() {
-            if (ctx.editing) return;
-            setFsButton();
-            wrap.append(fsBtn);
+            max.button.hidden = !!ctx.editing;
         }
 
         function draw(force = false) {
@@ -204,7 +158,7 @@ export default {
         // Beim Verlassen des Screens: Portal-Video schließen (sonst läuft der Ton weiter)
         const onLeave = (ev) => {
             if (!ev.target.contains(body)) return;
-            if (big) shrink();
+            max.shrink();
             if (wrap.querySelector('iframe')) draw(true);
         };
         document.addEventListener('cn:screen-leave', onLeave);
@@ -213,12 +167,9 @@ export default {
         return {
             update(c) { cfg = c; draw(); },
             destroy() {
-                if (big) shrink();
+                max.destroy();
                 video?.pause();
-                document.removeEventListener('keydown', onKey, true);
                 document.removeEventListener('cn:screen-leave', onLeave);
-                document.removeEventListener('fullscreenchange', onFsChange);
-                document.removeEventListener('webkitfullscreenchange', onFsChange);
             },
         };
     },

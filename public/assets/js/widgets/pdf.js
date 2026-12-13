@@ -3,7 +3,7 @@
 // Im Editor legt das Blättern die Startseite fest, beim Präsentieren blättert man frei.
 
 import { el, icon } from '../core/ui.js';
-import { pickMedia } from './common.js';
+import { maximizer, pickMedia } from './common.js';
 
 const VENDOR = new URL('../../vendor/pdfjs/', import.meta.url);
 let lib = null;
@@ -126,6 +126,17 @@ export default {
             draw();
         }
 
+        // Vollbild beim Präsentieren: Pfeiltasten/Bild ↑↓/Leertaste blättern im PDF, solange es groß ist
+        const max = ctx.editing ? null : maximizer(body, {
+            onKey: (ev) => {
+                if (ev.target instanceof Element && ev.target.closest('button')) return false;
+                if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(ev.key)) { go(1); return true; }
+                if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(ev.key)) { go(-1); return true; }
+                return false;
+            },
+        });
+        if (max) body.append(max.button);
+
         prev.addEventListener('click', () => go(-1));
         next.addEventListener('click', () => go(1));
         const ro = new ResizeObserver(() => {
@@ -142,7 +153,7 @@ export default {
                 if (changed) { page = cfg.page || 1; failed = null; }
                 draw();
             },
-            destroy() { ro.disconnect(); task?.cancel(); clearTimeout(resizeTimer); },
+            destroy() { max?.destroy(); ro.disconnect(); task?.cancel(); clearTimeout(resizeTimer); },
         };
     },
 

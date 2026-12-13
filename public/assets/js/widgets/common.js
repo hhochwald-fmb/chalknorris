@@ -376,3 +376,74 @@ export function screenScopeField(env, showIf = () => true) {
         },
     };
 }
+
+/**
+ * Vollbild-Knopf für ein Widget (Video, PDF …). Das Widget wird nur größer dargestellt – kein Neuladen,
+ * laufende Wiedergabe und Zustand bleiben erhalten.
+ * Zuverlässig in jedem Browser: das Widget füllt die ganze Tafel (CSS-Klasse is-maximized). Zusätzlich wird
+ * echtes Browser-Vollbild für die Seite versucht; lehnt der Browser ab (z. B. Safari), bleibt es bei Tafelgröße.
+ * onKey(ev) bekommt Tasten, solange das Widget groß ist (true zurückgeben = erledigt). Esc verkleinert.
+ * Der Knopf muss vom Widget in body eingehängt werden.
+ */
+export function maximizer(body, { onKey = null, onChange = null } = {}) {
+    const fsEl = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+    let big = false;
+    let nativeFull = false; // wir haben das Browser-Vollbild angefordert
+    const button = el('button', { type: 'button', class: 'w-max no-drag' });
+
+    function setButton() {
+        button.replaceChildren(icon(big ? 'minimize' : 'maximize'));
+        button.setAttribute('aria-label', big ? 'Verkleinern' : 'Vollbild');
+        button.title = big ? 'Verkleinern (Esc)' : 'Vollbild';
+    }
+    function setBig(on) {
+        big = on;
+        body.closest('.widget')?.classList.toggle('is-maximized', on);
+        document.body.classList.toggle('has-maximized', !!document.querySelector('.widget.is-maximized'));
+        setButton();
+        if (on) button.blur(); // Leertaste/Enter sollen nicht den Knopf auslösen
+        onChange?.(on);
+    }
+    function enlarge() {
+        setBig(true);
+        if (fsEl()) return; // Seite schon im Vollbild: volle Tafel reicht
+        const root = document.documentElement;
+        const req = root.requestFullscreen ?? root.webkitRequestFullscreen;
+        if (!req) return;
+        nativeFull = true;
+        try {
+            req.call(root)?.catch?.(() => { nativeFull = false; });
+        } catch { nativeFull = false; }
+    }
+    function shrink() {
+        if (!big) return;
+        setBig(false);
+        if (nativeFull && fsEl()) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
+        nativeFull = false;
+    }
+    button.addEventListener('click', (ev) => { ev.stopPropagation(); if (big) shrink(); else enlarge(); });
+    // Browser-Vollbild per Esc beendet → auch wieder klein
+    const onFs = () => { if (big && nativeFull && !fsEl()) { nativeFull = false; setBig(false); } };
+    const keys = (ev) => {
+        if (!big) return;
+        if (ev.key === 'Escape') { ev.preventDefault(); shrink(); return; }
+        if (ev.target instanceof Element && ev.target.closest('input, textarea, select')) return;
+        if (onKey?.(ev)) ev.preventDefault();
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs);
+    document.addEventListener('keydown', keys, true);
+    setButton();
+
+    return {
+        button,
+        shrink,
+        isBig: () => big,
+        destroy() {
+            shrink();
+            document.removeEventListener('fullscreenchange', onFs);
+            document.removeEventListener('webkitfullscreenchange', onFs);
+            document.removeEventListener('keydown', keys, true);
+        },
+    };
+}
