@@ -94,6 +94,12 @@ async function init() {
     buildScreenStrip();
     showScreen(idx >= 0 ? idx : 0);
     fitStage();
+    // Fehlende Vorschaubilder nachholen (z. B. nach Import oder KI-Ablauf), gestaffelt
+    if (state.deck.permission !== 'view') {
+        state.screens.filter((s) => !s.thumb).forEach((s, i) => {
+            state.thumbTimers.set(s.id, setTimeout(() => makeThumb(s.id), 1500 + i * 500));
+        });
+    }
     new ResizeObserver(fitStage).observe($('[data-role="canvas"]'));
     bindTopbar();
     bindKeys();

@@ -401,6 +401,38 @@ function renderDecks(decks) {
         return;
     }
     content.append(el('div', { class: 'deck-grid' }, ...decks.map(deckCard)));
+    fillMissingThumbs(decks);
+}
+
+/**
+ * Abläufe ohne Vorschaubild (z. B. mit KI erstellt oder importiert, noch nie im Editor gespeichert):
+ * Vorschau des ersten Screens hier zeichnen und hochladen. Nur eigene/bearbeitbare, nacheinander, höchstens 8.
+ */
+let thumbRun = 0;
+async function fillMissingThumbs(decks) {
+    const todo = decks.filter((d) => d.thumbs?.[0] && !d.thumbs[0].url && (d.permission === 'own' || d.permission === 'edit')).slice(0, 8);
+    if (todo.length === 0) return;
+    const run = ++thumbRun;
+    const { renderThumbnail } = await import('../screen/thumbnail.js');
+    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    for (const d of todo) {
+        if (run !== thumbRun) return; // Ansicht gewechselt
+        try {
+            const full = await api.get(`/api/decks/${d.id}`);
+            const s = full.screens?.[0];
+            if (!s || s.thumb) continue;
+            const blob = await renderThumbnail(s);
+            if (!blob) continue;
+            const res = await fetch(`/api/screens/${s.id}/thumbnail`, {
+                method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type, 'X-CSRF-Token': token }, body: blob,
+            });
+            if (!res.ok) continue;
+            const { thumb } = await res.json();
+            d.thumbs[0].url = thumb;
+            const box = document.querySelector(`.deck-card[data-deck="${d.id}"] .deck-thumb`);
+            if (box && !box.querySelector('img')) box.prepend(el('img', { src: thumb, alt: '', loading: 'lazy', draggable: 'false' }));
+        } catch { /* Vorschau ist nicht wichtig */ }
+    }
 }
 
 function newDeckButton() {
@@ -425,7 +457,7 @@ function deckCard(d) {
 
     const folder = state.view !== 'folder' && d.folder_id ? state.folders.find((f) => f.id === d.folder_id) : null;
     const own = d.permission === 'own';
-    const card = el('a', { class: 'deck-card', href: d.permission === 'view' ? `/present/${d.id}` : `/edit/${d.id}`, draggable: String(own) },
+    const card = el('a', { class: 'deck-card', dataset: { deck: String(d.id) }, href: d.permission === 'view' ? `/present/${d.id}` : `/edit/${d.id}`, draggable: String(own) },
         thumb,
         el('div', { class: 'deck-info' },
             el('div', { class: 'deck-title' }, d.title),
