@@ -7,6 +7,7 @@ use ChalkNorris\Core\Request;
 use ChalkNorris\Core\Response;
 use ChalkNorris\Services\AccountService;
 use ChalkNorris\Services\Auth;
+use ChalkNorris\Services\DeviceLogin;
 
 final class AuthApiController
 {
@@ -67,5 +68,38 @@ final class AuthApiController
     {
         $u = Auth::user();
         return Response::json(['id' => (int) $u['id'], 'name' => $u['name'], 'email' => $u['email'], 'role' => $u['role']]);
+    }
+
+    // ---------------------------------------------------------------- Anmeldung per Handy
+
+    /** Display: QR-Code anfordern. */
+    public function pairStart(Request $req): Response
+    {
+        return Response::json(DeviceLogin::create($req));
+    }
+
+    /** Display: schon bestätigt? */
+    public function pairPoll(Request $req): Response
+    {
+        $status = DeviceLogin::poll($req);
+        $next = $req->str('next', 300);
+        if (!preg_match('#^/(?!/)[\w/\-]*$#', $next)) {
+            $next = '/';
+        }
+        return Response::json(['status' => $status] + ($status === 'ok' ? ['redirect' => $next] : []));
+    }
+
+    /** Handy: Display anmelden. */
+    public function pairApprove(Request $req): Response
+    {
+        DeviceLogin::approve($req->str('token', 100), (int) Auth::id(), (bool) $req->input('remember', false));
+        return Response::json(['ok' => true, 'message' => 'Erledigt! Das Display meldet sich in wenigen Sekunden an. Denk daran, dich dort am Ende der Stunde abzumelden.']);
+    }
+
+    /** Handy: Anfrage ablehnen (z. B. Code passt nicht). */
+    public function pairReject(Request $req): Response
+    {
+        DeviceLogin::reject($req->str('token', 100));
+        return Response::json(['ok' => true, 'message' => 'Abgelehnt. Das Display wird nicht angemeldet.']);
     }
 }

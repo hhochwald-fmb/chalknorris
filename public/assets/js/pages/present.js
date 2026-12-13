@@ -225,6 +225,9 @@ function buildControls() {
     ui.prev = b('chevron-left', 'Zurück (←)', () => ctrl.prev());
     ui.play = b('play', 'Start (Leertaste)', () => ctrl.toggle(), 'pc-play');
     ui.next = b('chevron-right', 'Weiter (→)', () => ctrl.next());
+    // Todo-Liste von Hand weiterschalten – auch wenn sie auf dem aktuellen Screen nicht zu sehen ist
+    ui.stepPrev = b('skip-back', 'Todo: Schritt zurück (↑)', () => stepPrev());
+    ui.stepNext = b('skip-forward', 'Todo: nächster Schritt (↓)', () => stepNext());
     ui.pos = el('span', { class: 'pc-pos' });
     ui.rest = el('span', { class: 'pc-rest' });
     ui.progress = el('div', { class: 'pc-progress' }, el('div', { class: 'pc-progress-bar' }));
@@ -238,6 +241,7 @@ function buildControls() {
     ui.remote = b('smartphone', 'Fernbedienung (Handy)', showRemoteQr);
     ui.bar = $('[data-role="controls"]');
     ui.bar.replaceChildren(ui.exit, el('span', { class: 'pc-sep' }), ui.prev, ui.play, ui.next,
+        ui.stepSep = el('span', { class: 'pc-sep' }), ui.stepPrev, ui.stepNext,
         el('div', { class: 'pc-info' }, el('div', { class: 'pc-text' }, ui.pos, ui.rest), ui.progress),
         ui.restart, ui.overlayToggle, ui.remote, ui.fs);
     ui.overlayToggle.hidden = !ctrl.engine || !!ctrl.master?.config.showEverywhere;
@@ -256,6 +260,15 @@ function updateUi() {
     ui.prev.disabled = ctrl.index === 0;
     ui.next.disabled = ctrl.index >= total - 1 && ctrl.mode !== 'loop';
     ui.play.hidden = !ctrl.playable;
+    const e = ctrl.engine;
+    const steps = !!e?.timed;
+    ui.stepSep.hidden = !steps;
+    ui.stepPrev.hidden = !steps;
+    ui.stepNext.hidden = !steps;
+    if (steps) {
+        ui.stepPrev.disabled = !(e.index > 0);
+        ui.stepNext.disabled = e.finished || e.steps.length === 0;
+    }
     setIcon(ui.play, ctrl.playing ? 'pause' : 'play');
     ui.play.setAttribute('aria-label', ctrl.playing ? 'Pause (Leertaste)' : 'Start (Leertaste)');
     ui.play.title = ui.play.getAttribute('aria-label');
@@ -315,6 +328,8 @@ function bindInput() {
             case 'ArrowRight': case 'PageDown': ev.preventDefault(); ctrl.next(); break;
             case 'ArrowLeft': case 'PageUp': ev.preventDefault(); ctrl.prev(); break;
             case ' ': ev.preventDefault(); ctrl.toggle(); break;
+            case 'ArrowDown': ev.preventDefault(); stepNext(); break;
+            case 'ArrowUp': ev.preventDefault(); stepPrev(); break;
             case 'f': case 'F': toggleFullscreen(); break;
             case 'b': case 'B': case '.': toggleBlank(); break;
             case 'Home': ctrl.show(0); break;
@@ -341,6 +356,17 @@ function bindInput() {
             if (dx < 0) ctrl.next(); else ctrl.prev();
         }
     });
+}
+
+/** Nächster Todo-Schritt; vor dem Start startet das die Liste. */
+function stepNext() {
+    const e = ctrl.engine;
+    if (!e?.timed || e.finished) return;
+    e.next(); // vor dem Start: startet die Liste
+}
+
+function stepPrev() {
+    ctrl.engine?.prev();
 }
 
 // ---------------------------------------------------------------- Fernbedienung

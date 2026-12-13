@@ -1,5 +1,6 @@
 <h1>Anmelden</h1>
-<form method="post" class="form" data-api="/api/auth/login" novalidate>
+<div class="pair-box" data-role="pair" data-next="<?= e($next) ?>" hidden></div>
+<form method="post" class="form" data-api="/api/auth/login" data-role="login-form" novalidate>
     <input type="hidden" name="next" value="<?= e($next) ?>">
     <div class="form-alert" role="alert" hidden></div>
     <label class="field">
@@ -18,6 +19,11 @@
     </label>
     <button type="submit" class="btn btn-primary btn-block"><?= icon('log-in') ?> Anmelden</button>
 </form>
+<div class="pair-start" data-role="pair-start">
+    <div class="pair-or"><span>oder</span></div>
+    <button type="button" class="btn btn-block" data-action="pair"><?= icon('smartphone') ?> Mit dem Handy anmelden</button>
+    <small>Für das Display im Klassenzimmer: QR-Code scannen, am Handy bestätigen – niemand sieht dein Passwort.</small>
+</div>
 <p class="auth-links">
     <a href="/forgot">Passwort vergessen?</a>
     <?php if ($registrationEnabled): ?>

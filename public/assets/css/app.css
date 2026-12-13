@@ -650,3 +650,21 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .avatar-icons .avatar { border: 0; cursor: pointer; }
 .avatar-icons .avatar:hover, .avatar-icons .avatar:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .profile-form .btn { justify-self: start; }
+
+/* Anmeldung per Handy (QR-Code am Display) */
+.pair-start { margin-top: 18px; display: grid; gap: 10px; }
+.pair-start small { color: var(--muted); text-align: center; }
+.pair-start[hidden], .pair-box[hidden] { display: none; }
+.pair-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .9rem; }
+.pair-or::before, .pair-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pair-box { display: grid; gap: 12px; text-align: center; }
+.pair-box p { margin: 0; }
+.pair-qr { width: min(260px, 70vw); margin: 4px auto; }
+.pair-qr .qr-svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.pair-label { color: var(--muted); }
+.pair-code { font-size: 2.6rem; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; text-align: center; margin: 4px 0; padding-left: .3em; }
+.pair-wait { color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pair-wait .icon { animation: pair-spin 2s linear infinite; }
+@keyframes pair-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pair-wait .icon { animation: none; } }
+.message-box form + form { margin-top: 10px; }

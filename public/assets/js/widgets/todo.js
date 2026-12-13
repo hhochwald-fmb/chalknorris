@@ -204,14 +204,14 @@ export default {
             body.classList.toggle('is-running', running);
         }
 
-        // Tippen auf Schritte: Checkliste abhaken, im manuellen Zeitplan den nächsten Schritt starten
+        // Tippen auf Schritte: Checkliste abhaken, im Zeitplan (manuell und automatisch) den nächsten Schritt vorziehen
         list.addEventListener('click', (ev) => {
             const row = ev.target.closest('.todo-step');
             if (!row || !engine) return;
             const i = Number(row.dataset.index);
             if (cfg.mode === 'checklist') engine.toggleDone(i);
-            else if (cfg.mode === 'manual' && engine.running && i === engine.index + 1) engine.next();
-            else if (cfg.mode === 'manual' && engine.index < 0 && i === 0) engine.start();
+            else if (engine.timed && engine.running && i === engine.index + 1) engine.next();
+            else if (engine.timed && engine.index < 0 && i === 0) engine.start();
         });
 
         setupEngine();

@@ -7,6 +7,7 @@ use ChalkNorris\Core\Request;
 use ChalkNorris\Core\Response;
 use ChalkNorris\Core\View;
 use ChalkNorris\Services\Auth;
+use ChalkNorris\Services\DeviceLogin;
 use ChalkNorris\Services\Settings;
 use ChalkNorris\Services\Tokens;
 
@@ -31,6 +32,19 @@ final class AuthController
         return $this->guestPage('auth/login', [
             'title' => 'Anmelden', 'next' => $next, 'registrationEnabled' => Settings::bool('registration_enabled'),
         ]);
+    }
+
+    /** Handy: Bestätigungsseite für die Anmeldung am Display (nur angemeldet, siehe Route). */
+    public function pair(Request $req, string $token): Response
+    {
+        $row = DeviceLogin::find($token);
+        return Response::html(View::render('auth/pair', [
+            'title' => 'Display anmelden',
+            'token' => $token,
+            'code' => $row['code'] ?? null,
+            'user' => Auth::user(),
+            'scripts' => ['pages/auth.js'],
+        ], 'layouts/auth'));
     }
 
     public function register(Request $req): Response

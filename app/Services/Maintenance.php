@@ -21,6 +21,7 @@ final class Maintenance
             'Abgelaufene Tokens' => 'DELETE FROM user_tokens WHERE expires_at IS NOT NULL AND expires_at < NOW()',
             // Login-Drosselung: Einträge ohne aktive Sperre, älter als 15 Minuten
             'Login-Drosselung' => 'DELETE FROM login_attempts WHERE (locked_until IS NULL OR locked_until < NOW()) AND updated_at < NOW() - INTERVAL 15 MINUTE',
+            'Display-Anmeldungen per Handy' => 'DELETE FROM login_pairings WHERE expires_at < NOW()',
             'Fernbedienungs-Befehle' => 'DELETE FROM remote_commands WHERE created_at < NOW() - INTERVAL 1 HOUR',
             'Alte Präsentationsstände' => 'DELETE FROM playback_states WHERE updated_at < NOW() - INTERVAL 30 DAY',
             // Unbestätigte und abgelehnte Konten nach 30 Tagen

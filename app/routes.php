@@ -52,6 +52,7 @@ return static function (Router $r): void {
     $r->get('/verify/{token}', [AuthController::class, 'verify']);
     $r->get('/forgot', [AuthController::class, 'forgot']);
     $r->get('/reset/{token}', [AuthController::class, 'reset']);
+    $r->get('/pair/{token}', [AuthController::class, 'pair'], ['auth' => 'user']);
     $r->post('/logout', [AuthController::class, 'logout']);
 
     $r->get('/admin', [AdminController::class, 'index'], ['auth' => 'admin']);
@@ -63,6 +64,11 @@ return static function (Router $r): void {
     $r->post('/api/auth/logout', [AuthApiController::class, 'logout']);
     $r->post('/api/auth/forgot', [AuthApiController::class, 'forgot']);
     $r->post('/api/auth/reset', [AuthApiController::class, 'reset']);
+    // Anmeldung am Display per Handy (QR-Code)
+    $r->post('/api/auth/pair', [AuthApiController::class, 'pairStart']);
+    $r->post('/api/auth/pair/poll', [AuthApiController::class, 'pairPoll']);
+    $r->post('/api/auth/pair/approve', [AuthApiController::class, 'pairApprove'], ['auth' => 'user']);
+    $r->post('/api/auth/pair/reject', [AuthApiController::class, 'pairReject'], ['auth' => 'user']);
     $r->get('/api/auth/me', [AuthApiController::class, 'me'], ['auth' => 'user']);
 
     $r->post('/api/account/password', [AccountApiController::class, 'password'], ['auth' => 'user']);
