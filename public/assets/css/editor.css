@@ -169,7 +169,11 @@ body.editor-page {
 .color-pick { display: flex; flex-direction: column; gap: 6px; padding: 4px; }
 .color-pick-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 260px; }
 .color-pick .tt-color { width: 30px; height: 30px; margin: 0; border-color: var(--line-strong, #9aa); }
-.font-pick { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.cn-popover.font-popover { width: min(540px, calc(100vw - 16px)); }
+.font-pick { columns: 2 220px; column-gap: 12px; }
+.font-pick-group { display: flex; flex-direction: column; gap: 2px; break-inside: avoid; margin-bottom: 8px; }
+.font-pick-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; white-space: nowrap; overflow: hidden; }
+.font-pick-note { font: 500 .7rem var(--font); opacity: .6; }
 .font-pick-item { text-align: left; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 1.25rem; cursor: pointer; }
 .font-pick-item:hover { background: var(--surface-2, rgb(0 0 0 / 6%)); }
 .font-pick-item[aria-pressed="true"] { background: var(--info-bg, #e3f0ff); }

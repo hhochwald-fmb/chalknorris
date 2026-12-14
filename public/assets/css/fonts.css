@@ -1,4 +1,4 @@
-/* Lokal eingebundene Schriften (SIL Open Font License, siehe assets/fonts/LICENSE-*.txt) */
+/* Lokal eingebundene Schriften (SIL Open Font License bzw. Apache 2.0, siehe assets/fonts/LICENSE-*.txt) */
 @font-face {
     font-family: "Inter";
     font-style: normal;
@@ -119,4 +119,118 @@
     font-weight: 400 700;
     font-display: swap;
     src: url("../fonts/lora-latin-wght-italic.woff2") format("woff2");
+}
+
+/* Plakat-, Schreibmaschinen- und Effektschriften (Text-Widget) */
+@font-face {
+    font-family: "Orbitron";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url("../fonts/orbitron-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Audiowide";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/audiowide-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Anton";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/anton-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Bebas Neue";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/bebas-neue-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Special Elite";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/special-elite-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Bungee";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/bungee-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Creepster";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/creepster-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Press Start 2P";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Monoton";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/monoton-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "UnifrakturMaguntia";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/unifrakturmaguntia-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Permanent Marker";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/permanent-marker-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Pacifico";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/pacifico-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/courier-prime-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/courier-prime-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/courier-prime-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Courier Prime";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/courier-prime-latin-700-italic.woff2") format("woff2");
 }

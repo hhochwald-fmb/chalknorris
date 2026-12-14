@@ -106,7 +106,23 @@
 .font-comic .text-content, .ff-comic { font-family: "Comic Neue", var(--font); }
 .font-serif .text-content, .ff-serif { font-family: "Lora", Georgia, serif; }
 .ff-sans { font-family: var(--font); }
+.font-marker .text-content, .ff-marker { font-family: "Permanent Marker", cursive; }
+.font-surf .text-content, .ff-surf { font-family: "Pacifico", cursive; }
+.font-typewriter .text-content, .ff-typewriter { font-family: "Special Elite", monospace; }
+.font-courier .text-content, .ff-courier { font-family: "Courier Prime", "Courier New", monospace; }
+.font-fraktur .text-content, .ff-fraktur { font-family: "UnifrakturMaguntia", serif; }
+.font-poster .text-content, .ff-poster { font-family: "Anton", Impact, sans-serif; }
+.font-caps .text-content, .ff-caps { font-family: "Bebas Neue", Impact, sans-serif; }
+.font-future .text-content, .ff-future { font-family: "Orbitron", sans-serif; }
+.font-tech .text-content, .ff-tech { font-family: "Audiowide", sans-serif; }
+.font-block .text-content, .ff-block { font-family: "Bungee", Impact, sans-serif; }
+.font-pixel .text-content, .ff-pixel { font-family: "Press Start 2P", monospace; }
+.font-neon .text-content, .ff-neon { font-family: "Monoton", sans-serif; }
+.font-horror .text-content, .ff-horror { font-family: "Creepster", cursive; }
+/* Pixelschrift ist sehr breit: etwas kleiner, mit mehr Zeilenabstand */
+.font-pixel .text-content, .text-content .ff-pixel { font-size-adjust: .46; line-height: 1.5; }
 /* Überschriften im Feld übernehmen eine gewählte Schrift (sonst Atkinson) */
+.font-marker .text-content :is(h2, h3), .font-surf .text-content :is(h2, h3), .font-typewriter .text-content :is(h2, h3), .font-courier .text-content :is(h2, h3), .font-fraktur .text-content :is(h2, h3), .font-poster .text-content :is(h2, h3), .font-caps .text-content :is(h2, h3), .font-future .text-content :is(h2, h3), .font-tech .text-content :is(h2, h3), .font-block .text-content :is(h2, h3), .font-pixel .text-content :is(h2, h3), .font-neon .text-content :is(h2, h3), .font-horror .text-content :is(h2, h3) { font-family: inherit; }
 .font-school .text-content :is(h2, h3), .font-hand .text-content :is(h2, h3), .font-comic .text-content :is(h2, h3), .font-serif .text-content :is(h2, h3), .font-mono .text-content :is(h2, h3) { font-family: inherit; }
 .tc-ink { color: #1c2321; } .tc-red { color: #d32f2f; } .tc-orange { color: #e8710a; } .tc-green { color: #2e7d32; }
 .tc-blue { color: #1565c0; } .tc-violet { color: #7b1fa2; } .tc-white { color: #ffffff; } .tc-yellow { color: #f2b544; }

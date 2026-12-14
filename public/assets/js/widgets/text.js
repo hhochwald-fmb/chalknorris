@@ -34,13 +34,26 @@ const MARKERS = [
 
 /** Schriften (alle lokal in assets/fonts bzw. Systemschrift). value = Klasse font-… (Feld) bzw. ff-… (Auswahl). */
 export const FONTS = [
-    { value: 'sans', label: 'Standard' },
-    { value: 'hyper', label: 'Gut lesbar' },
-    { value: 'school', label: 'Schulschrift' },
-    { value: 'hand', label: 'Handschrift' },
-    { value: 'comic', label: 'Comic' },
-    { value: 'serif', label: 'Serifen' },
-    { value: 'mono', label: 'Mono' },
+    { value: 'sans', label: 'Standard', group: 'Gut lesbar' },
+    { value: 'hyper', label: 'Gut lesbar', group: 'Gut lesbar' },
+    { value: 'school', label: 'Schulschrift', group: 'Gut lesbar' },
+    { value: 'serif', label: 'Serifen', group: 'Gut lesbar' },
+    { value: 'mono', label: 'Mono', group: 'Gut lesbar' },
+    { value: 'hand', label: 'Handschrift', group: 'Schrift & Hand' },
+    { value: 'marker', label: 'Filzstift', group: 'Schrift & Hand' },
+    { value: 'comic', label: 'Comic', group: 'Schrift & Hand' },
+    { value: 'surf', label: 'Schwungschrift', group: 'Schrift & Hand' },
+    { value: 'typewriter', label: 'Alte Schreibmaschine', group: 'Schrift & Hand' },
+    { value: 'courier', label: 'Schreibmaschine', group: 'Schrift & Hand' },
+    { value: 'fraktur', label: 'Fraktur', group: 'Schrift & Hand' },
+    { value: 'poster', label: 'Plakat (wie Impact)', group: 'Plakat & Technik' },
+    { value: 'caps', label: 'PLAKAT SCHMAL', group: 'Plakat & Technik', short: true },
+    { value: 'future', label: 'Future', group: 'Plakat & Technik' },
+    { value: 'tech', label: 'Technik', group: 'Plakat & Technik' },
+    { value: 'block', label: 'Block', group: 'Plakat & Technik', short: true },
+    { value: 'pixel', label: 'Pixel', group: 'Effekt', short: true },
+    { value: 'neon', label: 'Neon', group: 'Effekt', short: true },
+    { value: 'horror', label: 'Grusel', group: 'Effekt' },
 ];
 
 /** Stufen für A−/A+ in Prozent der Grundgröße des Feldes (Klasse fz-…; 100 = ohne Klasse). */
@@ -217,11 +230,16 @@ function toolbar(content, actions) {
 
 /** Fenster „Schriftart“: jede Schrift in sich selbst als Vorschau. */
 function fontPicker(current, onPick) {
-    return el('div', { class: 'font-pick' }, ...FONTS.map((f) => {
-        const b = el('button', { type: 'button', class: `font-pick-item ff-${f.value}`, 'aria-pressed': String(current === f.value) }, f.label);
-        b.addEventListener('click', () => onPick(f.value));
-        return b;
-    }));
+    const groups = [...new Set(FONTS.map((f) => f.group))];
+    return el('div', { class: 'font-pick' }, ...groups.map((g) => el('div', { class: 'font-pick-group' },
+        el('div', { class: 'icon-pick-title' }, g),
+        ...FONTS.filter((f) => f.group === g).map((f) => {
+            const b = el('button', { type: 'button', class: 'font-pick-item', 'aria-pressed': String(current === f.value) },
+                el('span', { class: `ff-${f.value}` }, f.label),
+                f.short ? el('small', { class: 'font-pick-note' }, 'nur kurze Überschriften') : null);
+            b.addEventListener('click', () => onPick(f.value));
+            return b;
+        }))));
 }
 
 /** Fenster „Farbe“: Textfarben und Textmarker. */
