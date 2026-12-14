@@ -41,3 +41,82 @@
     font-display: swap;
     src: url("../fonts/atkinson-hyperlegible-latin-700-italic.woff2") format("woff2");
 }
+
+/* Zusätzliche Schriften für das Text-Widget (SIL OFL, Lizenzen in assets/fonts/LICENSE-*.txt) */
+@font-face {
+    font-family: "Andika";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/andika-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Comic Neue";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/comic-neue-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Andika";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/andika-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Comic Neue";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/comic-neue-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Andika";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/andika-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Comic Neue";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/comic-neue-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Andika";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/andika-latin-700-italic.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Comic Neue";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/comic-neue-latin-700-italic.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Caveat";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/caveat-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Lora";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/lora-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Lora";
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/lora-latin-wght-italic.woff2") format("woff2");
+}

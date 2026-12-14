@@ -1,5 +1,6 @@
-// Text-Widget: Rich Text mit Fett, Kursiv, Unterstrichen, Listen und Farben aus einer festen Palette.
-// Bearbeiten per Doppelklick (bzw. zweitem Tipp). Gespeichert wird bereinigtes HTML.
+// Text-Widget: Rich Text mit Fett, Kursiv, Unterstrichen, Listen, Farben und Textmarker aus einer festen Palette,
+// Schriftgröße (A−/A+) und Schriftart für markierten Text oder das ganze Feld.
+// Bearbeiten per Doppelklick (bzw. zweitem Tipp). Gespeichert wird bereinigtes HTML (nur Klassen, keine Styles).
 // TODO(Entscheidung): Formeln (KaTeX) folgen in Phase 6.
 
 import { el, icon } from '../core/ui.js';
@@ -10,18 +11,47 @@ import { STICKER_GROUPS } from './stickers.js';
 
 export const TEXT_COLORS = [
     { name: 'ink', hex: '#1c2321', label: 'Schwarz' },
+    { name: 'gray', hex: '#6b7280', label: 'Grau' },
     { name: 'red', hex: '#d32f2f', label: 'Rot' },
     { name: 'orange', hex: '#e8710a', label: 'Orange' },
+    { name: 'yellow', hex: '#f2b544', label: 'Kreidegelb' },
     { name: 'green', hex: '#2e7d32', label: 'Grün' },
+    { name: 'teal', hex: '#00897b', label: 'Türkis' },
     { name: 'blue', hex: '#1565c0', label: 'Blau' },
     { name: 'violet', hex: '#7b1fa2', label: 'Violett' },
+    { name: 'pink', hex: '#d81b60', label: 'Pink' },
+    { name: 'brown', hex: '#795548', label: 'Braun' },
     { name: 'white', hex: '#ffffff', label: 'Weiß' },
-    { name: 'yellow', hex: '#f2b544', label: 'Kreidegelb' },
 ];
+
+/** Textmarker (Hintergrund hinter markiertem Text); „none“ hebt einen Marker wieder auf. */
+const MARKERS = [
+    { name: 'yellow', label: 'Gelb' },
+    { name: 'green', label: 'Grün' },
+    { name: 'blue', label: 'Blau' },
+    { name: 'pink', label: 'Rosa' },
+];
+
+/** Schriften (alle lokal in assets/fonts bzw. Systemschrift). value = Klasse font-… (Feld) bzw. ff-… (Auswahl). */
+export const FONTS = [
+    { value: 'sans', label: 'Standard' },
+    { value: 'hyper', label: 'Gut lesbar' },
+    { value: 'school', label: 'Schulschrift' },
+    { value: 'hand', label: 'Handschrift' },
+    { value: 'comic', label: 'Comic' },
+    { value: 'serif', label: 'Serifen' },
+    { value: 'mono', label: 'Mono' },
+];
+
+/** Stufen für A−/A+ in Prozent der Grundgröße des Feldes (Klasse fz-…; 100 = ohne Klasse). */
+const SIZE_STEPS = [60, 75, 90, 100, 115, 135, 160, 200, 250];
+/** Feinabstimmung des ganzen Feldes (config.scale, Prozent). */
+const SCALE_MIN = 50;
+const SCALE_MAX = 250;
 
 const TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'SPAN', 'SUB', 'SUP', 'H2', 'H3']);
 const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE', 'IMG', 'VIDEO', 'AUDIO', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'LINK', 'META']);
-const CLASS_RE = /^(tc|hl|fs|ta)-[a-z0-9]{1,12}$/;
+const CLASS_RE = /^(tc|hl|fs|ta|ff|fz)-[a-z0-9]{1,12}$/;
 const ICON_RE = /^ic-[a-z0-9-]{1,40}$/;
 
 /** Sonderzeichen für den Unterricht (Pfeile, Mathe, griechische Buchstaben). */
@@ -41,10 +71,13 @@ export function sanitizeHtml(html) {
                 const color = (child.getAttribute('color') ?? '').toLowerCase();
                 const match = TEXT_COLORS.find((c) => c.hex === color);
                 const span = doc.createElement('span');
-                if (match) span.className = `tc-${match.name}`;
+                const keep = [...child.classList].filter((c) => CLASS_RE.test(c) && !(match && c.startsWith('tc-')));
+                if (match) keep.push(`tc-${match.name}`);
+                if (keep.length) span.className = keep.join(' ');
                 span.append(...child.childNodes);
                 child.replaceWith(span);
                 walk(span);
+                if (!keep.length) span.replaceWith(...span.childNodes); // z. B. A− zurück auf 100 %
                 continue;
             }
             walk(child);
@@ -95,6 +128,43 @@ function symbolPicker(onIcon, onText) {
     return el('div', { class: 'symbol-picker' }, tabBar, body);
 }
 
+/** Klassen mit diesem Präfix entfernen (z. B. „fz“ → fz-135). */
+function dropPrefix(node, prefix) {
+    for (const c of [...node.classList]) if (c.startsWith(`${prefix}-`)) node.classList.remove(c);
+    if (!node.classList.length) node.removeAttribute('class');
+}
+
+/**
+ * Markierten Text mit einer Klasse versehen (prefix-value; value null = Klasse entfernen).
+ * Trick: execCommand('fontSize', 7) umschließt die Auswahl über Absätze hinweg mit <font size="7">;
+ * daraus wird hier an Ort und Stelle <font class="…"> (die Auswahl bleibt so erhalten). Beim Speichern
+ * macht sanitizeHtml daraus <span class="…">.
+ */
+function wrapSelection(content, prefix, value) {
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand('fontSize', false, '7');
+    for (const f of content.querySelectorAll('font[size="7"]')) {
+        f.removeAttribute('size');
+        dropPrefix(f, prefix);
+        for (const inner of f.querySelectorAll('[class]')) dropPrefix(inner, prefix);
+        if (value) f.classList.add(`${prefix}-${value}`);
+    }
+    content.dispatchEvent(new Event('input'));
+}
+
+/** Aktuelle Größenstufe am Anfang der Auswahl (gemessen relativ zur Grundgröße des Feldes). */
+function currentStep(content) {
+    const sel = window.getSelection();
+    let node = sel.rangeCount ? sel.getRangeAt(0).startContainer : content;
+    if (node.nodeType !== Node.ELEMENT_NODE) node = node.parentElement;
+    if (!content.contains(node)) node = content;
+    const base = parseFloat(getComputedStyle(content).fontSize) || 1;
+    const pct = (parseFloat(getComputedStyle(node).fontSize) / base) * 100;
+    let best = 0;
+    SIZE_STEPS.forEach((v, i) => { if (Math.abs(v - pct) < Math.abs(SIZE_STEPS[best] - pct)) best = i; });
+    return best;
+}
+
 const SIZES = [
     { value: 's', label: 'Klein' },
     { value: 'm', label: 'Mittel' },
@@ -110,7 +180,7 @@ const NOTES = [
     { value: 'none', label: 'Ohne Karte' },
 ];
 
-function toolbar(content, symbols) {
+function toolbar(content, actions) {
     const cmd = (name, value = null) => (ev) => {
         ev.preventDefault();
         content.focus();
@@ -123,22 +193,51 @@ function toolbar(content, symbols) {
         b.addEventListener('pointerdown', fn);
         return b;
     };
-    const colors = TEXT_COLORS.map((c) => {
-        const b = el('button', { type: 'button', class: `tt-color tc-swatch-${c.name}`, title: c.label, 'aria-label': `Farbe ${c.label}` });
-        b.addEventListener('pointerdown', cmd('foreColor', c.hex));
+    const textBtn = (text, cls, label, fn) => {
+        const b = el('button', { type: 'button', class: `tt-btn tt-text ${cls}`, title: label, 'aria-label': label }, text);
+        b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); fn(ev); });
         return b;
-    });
+    };
+    const pick = (fn) => (ev) => { ev.preventDefault(); fn(ev.currentTarget); };
     return el('div', { class: 'text-toolbar no-drag', role: 'toolbar', 'aria-label': 'Textformat' },
         btn('bold', 'Fett (Strg+B)', cmd('bold')),
         btn('italic', 'Kursiv (Strg+I)', cmd('italic')),
         btn('underline', 'Unterstrichen (Strg+U)', cmd('underline')),
         btn('list', 'Aufzählung', cmd('insertUnorderedList')),
         btn('list-ordered', 'Nummerierung', cmd('insertOrderedList')),
-        btn('smile-plus', 'Symbol einfügen', (ev) => { ev.preventDefault(); symbols(ev.currentTarget); }),
+        btn('smile-plus', 'Symbol einfügen', pick(actions.symbols)),
         el('span', { class: 'tt-sep' }),
-        ...colors,
+        textBtn('A−', 'tt-smaller', 'Kleiner (markierter Text, sonst ganzes Feld)', () => actions.size(-1)),
+        textBtn('A+', 'tt-bigger', 'Größer (markierter Text, sonst ganzes Feld)', () => actions.size(1)),
+        btn('case-sensitive', 'Schriftart', pick(actions.fonts)),
+        btn('palette', 'Farbe und Textmarker', pick(actions.colors)),
         el('span', { class: 'tt-sep' }),
         btn('eraser', 'Formatierung entfernen', cmd('removeFormat')));
+}
+
+/** Fenster „Schriftart“: jede Schrift in sich selbst als Vorschau. */
+function fontPicker(current, onPick) {
+    return el('div', { class: 'font-pick' }, ...FONTS.map((f) => {
+        const b = el('button', { type: 'button', class: `font-pick-item ff-${f.value}`, 'aria-pressed': String(current === f.value) }, f.label);
+        b.addEventListener('click', () => onPick(f.value));
+        return b;
+    }));
+}
+
+/** Fenster „Farbe“: Textfarben und Textmarker. */
+function colorPicker(onColor, onMarker) {
+    const swatch = (cls, label, fn) => {
+        const b = el('button', { type: 'button', class: `tt-color ${cls}`, title: label, 'aria-label': label });
+        b.addEventListener('click', fn);
+        return b;
+    };
+    return el('div', { class: 'color-pick' },
+        el('div', { class: 'icon-pick-title' }, 'Textfarbe'),
+        el('div', { class: 'color-pick-row' }, ...TEXT_COLORS.map((c) => swatch(`tc-swatch-${c.name}`, `Farbe ${c.label}`, () => onColor(c.hex)))),
+        el('div', { class: 'icon-pick-title' }, 'Textmarker'),
+        el('div', { class: 'color-pick-row' },
+            ...MARKERS.map((m) => swatch(`hl-swatch-${m.name}`, `Textmarker ${m.label}`, () => onMarker(m.name))),
+            swatch('hl-swatch-none', 'Textmarker entfernen', () => onMarker(null))));
 }
 
 export default {
@@ -146,7 +245,7 @@ export default {
     label: 'Text',
     icon: 'type',
     size: { w: 30, h: 28 },
-    defaults: () => ({ html: '', size: 'm', align: 'left', note: '', font: 'sans', math: true }),
+    defaults: () => ({ html: '', size: 'm', align: 'left', note: '', font: 'sans', scale: 100, math: true }),
 
     render(body, config, ctx) {
         const content = el('div', { class: 'text-content', 'data-placeholder': ctx.editing ? 'Doppelklick zum Schreiben' : '' });
@@ -156,10 +255,12 @@ export default {
         let timer = null;
 
         let cfg = config;
+        const scaleOf = (c) => Math.min(SCALE_MAX, Math.max(SCALE_MIN, Number(c.scale) || 100));
         const showMath = () => { if (cfg.math !== false && !content.isContentEditable) renderMath(content, () => !content.isContentEditable); };
         const apply = (c) => {
             cfg = c;
-            wrap.className = `text-wrap fs-${c.size} ta-${c.align} note-${c.note || 'theme'} font-${c.font}`;
+            wrap.className = `text-wrap fs-${c.size} ta-${c.align} note-${c.note || 'theme'} font-${c.font || 'sans'}`;
+            content.style.setProperty('--tscale', String(scaleOf(c) / 100));
             if (document.activeElement !== content) {
                 content.innerHTML = sanitizeHtml(c.html);
                 hydrateIcons(content);
@@ -180,7 +281,7 @@ export default {
                 hydrateIcons(content);
                 content.contentEditable = 'true';
                 content.classList.add('no-drag');
-                bar = toolbar(content, openSymbols);
+                bar = toolbar(content, { symbols: openSymbols, fonts: openFonts, colors: openColors, size: changeSize });
                 const node = body.closest('.widget');
                 node?.classList.add('is-text-editing');
                 node?.append(bar);
@@ -263,9 +364,77 @@ export default {
                 savedRange = range.cloneRange();
                 content.dispatchEvent(new Event('input'));
             };
-            function openSymbols(anchor) {
+            const rememberRange = () => {
                 const sel = window.getSelection();
                 savedRange = sel.rangeCount && content.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+            };
+            const hasSelection = () => !!savedRange && !savedRange.collapsed;
+            /** Feldweite Einstellung ändern (eigenes Widget bekommt kein update(), daher selbst anwenden). */
+            const setField = (patch) => {
+                ctx.updateConfig(patch);
+                apply({ ...cfg, ...patch });
+            };
+            /** Fenster neben der Leiste öffnen; die Bearbeitung läuft weiter, danach gilt die alte Auswahl. */
+            function openPicker(anchor, node, label, className) {
+                rememberRange();
+                picking = true;
+                return openPopover(anchor, node, {
+                    label,
+                    className,
+                    onClose: (reason, target) => {
+                        picking = false;
+                        if (reason === 'outside' && !content.contains(target) && !bar?.contains(target)) finishEdit();
+                        else if (reason !== 'outside') restoreRange();
+                    },
+                });
+            }
+            /** Aktion an der gemerkten Auswahl ausführen und die neue Auswahl merken. */
+            const atRange = (fn) => {
+                restoreRange();
+                fn();
+                rememberRange();
+            };
+
+            function changeSize(dir) {
+                rememberRange();
+                if (hasSelection()) {
+                    atRange(() => {
+                        const i = Math.min(SIZE_STEPS.length - 1, Math.max(0, currentStep(content) + dir));
+                        wrapSelection(content, 'fz', SIZE_STEPS[i] === 100 ? null : String(SIZE_STEPS[i]));
+                    });
+                } else {
+                    setField({ scale: Math.min(SCALE_MAX, Math.max(SCALE_MIN, scaleOf(cfg) + dir * 10)) });
+                    content.focus();
+                }
+            }
+            function openFonts(anchor) {
+                let close = null;
+                close = openPicker(anchor, fontPicker(cfg.font || 'sans', (value) => {
+                    if (hasSelection()) atRange(() => wrapSelection(content, 'ff', value === (cfg.font || 'sans') ? null : value));
+                    else setField({ font: value });
+                    close?.();
+                }), 'Schriftart', 'font-popover');
+            }
+            function openColors(anchor) {
+                let close = null;
+                close = openPicker(anchor, colorPicker(
+                    (hex) => {
+                        atRange(() => {
+                            document.execCommand('styleWithCSS', false, false);
+                            document.execCommand('foreColor', false, hex);
+                            content.dispatchEvent(new Event('input'));
+                        });
+                        close?.();
+                    },
+                    (name) => {
+                        if (hasSelection()) atRange(() => wrapSelection(content, 'hl', name ?? 'none'));
+                        close?.();
+                    },
+                ), 'Farbe', 'color-popover');
+            }
+
+            function openSymbols(anchor) {
+                rememberRange();
                 picking = true;
                 openPopover(anchor, symbolPicker(
                     (name) => {
@@ -298,11 +467,12 @@ export default {
     settings: () => [
         { key: 'size', label: 'Schriftgröße', type: 'segmented', options: SIZES },
         { key: 'align', label: 'Ausrichtung', type: 'segmented', options: [{ value: 'left', label: 'Links' }, { value: 'center', label: 'Mitte' }, { value: 'right', label: 'Rechts' }] },
-        { key: 'font', label: 'Schrift', type: 'segmented', options: [{ value: 'sans', label: 'Standard' }, { value: 'hyper', label: 'Gut lesbar' }, { value: 'mono', label: 'Mono' }] },
+        { key: 'scale', label: 'Feinabstimmung der Größe (%)', type: 'number', min: SCALE_MIN, max: SCALE_MAX, step: 10, hint: 'Auch über A− / A+ in der Formatierungsleiste, wenn nichts markiert ist.' },
+        { key: 'font', label: 'Schrift', type: 'select', options: FONTS },
         { key: 'note', label: 'Karte', type: 'segmented', options: NOTES },
         { key: 'math', label: 'Formeln darstellen ($…$ im Text, $$…$$ als eigene Zeile)', type: 'checkbox' },
         { type: 'hint', text: 'Formeln in LaTeX-Schreibweise, z. B. $F = m \\cdot a$ oder $$v = \\frac{s}{t}$$. Ein Dollarzeichen schreibst du als \\$.', showIf: (c) => c.math !== false },
-        { type: 'hint', text: 'Text bearbeiten: Doppelklick auf das Widget. Formatieren über die Leiste, die dann erscheint.' },
+        { type: 'hint', text: 'Text bearbeiten: Doppelklick auf das Widget. Formatieren über die Leiste, die dann erscheint: Größe, Schriftart, Farbe und Textmarker wirken auf markierten Text, ohne Markierung auf das ganze Feld (Farbe: auf das Weiterschreiben).' },
     ],
 
     thumb(c, r, config, colors) {

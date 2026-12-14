@@ -1,5 +1,5 @@
 /* ChalkNorris – Basis-Stylesheet. Nur lokale Ressourcen. */
-@import url("fonts.css");
+/* Schriften: fonts.css wird in partials/head.php mit Versionsnummer eingebunden (kein @import – das wäre ohne Version ein Jahr im Cache) */
 
 :root {
     --board: #1f4a3f;

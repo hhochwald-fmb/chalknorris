@@ -88,15 +88,35 @@
 .text-content h2, .text-content h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.15; margin: 0 0 .35em; color: inherit; letter-spacing: 0; }
 .text-content h2 { font-size: 1.45em; }
 .text-content h3 { font-size: 1.2em; }
-.fs-s .text-content { font-size: calc(var(--sw) * 0.017); }
-.fs-m .text-content { font-size: calc(var(--sw) * 0.025); }
-.fs-l .text-content { font-size: calc(var(--sw) * 0.036); }
-.fs-xl .text-content { font-size: calc(var(--sw) * 0.055); line-height: 1.15; }
+/* Grundgröße des Feldes (--tbase) × Feinabstimmung (--tscale, aus config.scale); fz-… beziehen sich auf --tbase */
+.text-content { --tbase: calc(var(--sw) * 0.025 * var(--tscale, 1)); font-size: var(--tbase); }
+.fs-s .text-content { --tbase: calc(var(--sw) * 0.017 * var(--tscale, 1)); }
+.fs-m .text-content { --tbase: calc(var(--sw) * 0.025 * var(--tscale, 1)); }
+.fs-l .text-content { --tbase: calc(var(--sw) * 0.036 * var(--tscale, 1)); }
+.fs-xl .text-content { --tbase: calc(var(--sw) * 0.055 * var(--tscale, 1)); line-height: 1.15; }
+.text-content .fz-60 { font-size: calc(var(--tbase) * .6); } .text-content .fz-75 { font-size: calc(var(--tbase) * .75); }
+.text-content .fz-90 { font-size: calc(var(--tbase) * .9); } .text-content .fz-115 { font-size: calc(var(--tbase) * 1.15); }
+.text-content .fz-135 { font-size: calc(var(--tbase) * 1.35); line-height: 1.2; } .text-content .fz-160 { font-size: calc(var(--tbase) * 1.6); line-height: 1.15; }
+.text-content .fz-200 { font-size: calc(var(--tbase) * 2); line-height: 1.1; } .text-content .fz-250 { font-size: calc(var(--tbase) * 2.5); line-height: 1.05; }
 .ta-left { text-align: left; } .ta-center { text-align: center; } .ta-right { text-align: right; }
-.font-hyper .text-content { font-family: var(--font-display); }
-.font-mono .text-content { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.font-hyper .text-content, .ff-hyper { font-family: var(--font-display); }
+.font-mono .text-content, .ff-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.font-school .text-content, .ff-school { font-family: "Andika", var(--font); }
+.font-hand .text-content, .ff-hand { font-family: "Caveat", var(--font); font-size-adjust: .54; } /* Caveat ist von Haus aus klein */
+.font-comic .text-content, .ff-comic { font-family: "Comic Neue", var(--font); }
+.font-serif .text-content, .ff-serif { font-family: "Lora", Georgia, serif; }
+.ff-sans { font-family: var(--font); }
+/* Überschriften im Feld übernehmen eine gewählte Schrift (sonst Atkinson) */
+.font-school .text-content :is(h2, h3), .font-hand .text-content :is(h2, h3), .font-comic .text-content :is(h2, h3), .font-serif .text-content :is(h2, h3), .font-mono .text-content :is(h2, h3) { font-family: inherit; }
 .tc-ink { color: #1c2321; } .tc-red { color: #d32f2f; } .tc-orange { color: #e8710a; } .tc-green { color: #2e7d32; }
 .tc-blue { color: #1565c0; } .tc-violet { color: #7b1fa2; } .tc-white { color: #ffffff; } .tc-yellow { color: #f2b544; }
+.tc-gray { color: #6b7280; } .tc-teal { color: #00897b; } .tc-pink { color: #d81b60; } .tc-brown { color: #795548; }
+/* Textmarker: halbtransparent, damit er auf hellen und dunklen Karten funktioniert; Text darauf dunkel */
+.hl-yellow, .hl-green, .hl-blue, .hl-pink { border-radius: .15em; padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+:where(.hl-yellow, .hl-green, .hl-blue, .hl-pink) { color: #1c2321; } /* gewählte Textfarbe (tc-…) hat Vorrang */
+.hl-yellow { background: rgb(255 230 0 / 75%); } .hl-green { background: rgb(120 220 120 / 70%); }
+.hl-blue { background: rgb(120 190 255 / 70%); } .hl-pink { background: rgb(255 150 190 / 70%); }
+.hl-none { background: none; }
 
 /* ---------- Timer ---------- */
 .timer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5cqmin; padding: 4cqmin; }

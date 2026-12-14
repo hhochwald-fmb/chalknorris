@@ -29,6 +29,14 @@ final class HtmlSanitizerTest extends TestCase
         $this->assertStringContainsString('<li>Punkt</li>', $out);
     }
 
+    public function testKeepsFontSizeAndMarkerClasses(): void
+    {
+        $out = HtmlSanitizer::clean('<span class="fz-135 ff-hand hl-yellow ff-Evil fz-1234567890123">x</span>');
+        $this->assertStringContainsString('class="fz-135 ff-hand hl-yellow"', $out);
+        $this->assertStringNotContainsString('Evil', $out);
+        $this->assertStringNotContainsString('1234567890123', $out);
+    }
+
     public function testDropsJavascriptLinksAndStyleAttributes(): void
     {
         $out = HtmlSanitizer::clean('<a href="javascript:alert(1)">x</a><span style="color:red">y</span>');

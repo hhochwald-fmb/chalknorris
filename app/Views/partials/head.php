@@ -27,6 +27,7 @@ try {
 <link rel="icon" href="<?= e(asset('img/favicon.png')) ?>" type="image/png">
 <link rel="apple-touch-icon" href="<?= e(asset('img/apple-touch-icon.png')) ?>">
 <meta name="theme-color" content="#1f4a3f">
+<link rel="stylesheet" href="<?= e(asset('css/fonts.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 <?php foreach (($scripts ?? []) as $s): ?>
 <script type="module" src="<?= e(module_url('js/' . $s)) ?>"></script>
