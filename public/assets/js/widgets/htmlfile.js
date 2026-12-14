@@ -3,7 +3,7 @@
 // (MediaService::htmlSandboxCsp) – kein Zugriff auf Sitzung, Daten oder API von ChalkNorris.
 
 import { el, icon } from '../core/ui.js';
-import { pickMedia } from './common.js';
+import { maximizer, pickMedia } from './common.js';
 
 const externalAllowed = () => document.querySelector('meta[name="cn-html-external"]')?.content === '1';
 
@@ -19,6 +19,9 @@ export default {
         const wrap = el('div', { class: 'embed-w htmlfile-w' });
         body.append(wrap);
         let shown = null;
+        // Vollbild beim Präsentieren (CSS-Vergrößerung auf die Tafel, siehe maximizer); Scrollen bleibt in der Seite
+        const max = ctx.editing ? null : maximizer(body);
+        if (max) { max.button.hidden = true; body.append(max.button); }
 
         async function choose() {
             const m = await pickMedia({ type: 'html', title: 'HTML-Datei auswählen' });
@@ -32,6 +35,7 @@ export default {
         function draw(force = false) {
             if (!cfg.mediaId) {
                 shown = null;
+                if (max) { max.shrink(); max.button.hidden = true; }
                 const b = el('button', { type: 'button', class: 'w-empty', disabled: !ctx.editing }, icon('file-code'),
                     el('span', {}, ctx.editing ? 'HTML-Datei auswählen (z. B. Claude-Artefakt)' : 'Keine Datei'));
                 b.addEventListener('click', choose);
@@ -49,16 +53,21 @@ export default {
             // Im Editor nicht bedienbar, damit Ziehen und Auswählen funktionieren
             if (ctx.editing) frame.classList.add('is-inert');
             wrap.replaceChildren(frame);
+            if (max) max.button.hidden = false;
         }
 
         // Beim Verlassen des Screens neu laden (stoppt Ton/Animationen, beginnt beim nächsten Mal von vorn)
-        const onLeave = (ev) => { if (ev.target.contains(body) && shown) draw(true); };
+        const onLeave = (ev) => {
+            if (!ev.target.contains(body)) return;
+            max?.shrink();
+            if (shown) draw(true);
+        };
         document.addEventListener('cn:screen-leave', onLeave);
 
         draw();
         return {
             update(c) { cfg = c; draw(); },
-            destroy() { document.removeEventListener('cn:screen-leave', onLeave); },
+            destroy() { max?.destroy(); document.removeEventListener('cn:screen-leave', onLeave); },
         };
     },
 

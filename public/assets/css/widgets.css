@@ -202,7 +202,7 @@
 .todo-progress-bar { height: 100%; background: var(--w-accent); transform-origin: left; transition: transform .3s; }
 .todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.2cqmin; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; }
 .todo-step {
-    position: relative; display: flex; align-items: center; gap: 2cqmin; padding: 1.6cqmin 2cqmin; border-radius: 10px;
+    position: relative; display: flex; flex: none; align-items: center; gap: 2cqmin; padding: 1.6cqmin 2cqmin; border-radius: 10px;
     background: var(--w-soft); overflow: hidden; touch-action: manipulation;
 }
 .todo-check { flex: none; width: max(22px, 6.5cqmin); height: max(22px, 6.5cqmin); border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--w-line); font-size: max(10px, 3cqmin); font-weight: 800; color: var(--w-muted); }
@@ -488,7 +488,8 @@
 .w-max[hidden] { display: none; }
 .w-max .icon { width: 24px; height: 24px; }
 .w-max:hover, .w-max:focus-visible { opacity: 1; background: rgb(0 0 0 / 75%); }
-@media (hover: hover) { .widget-body:not(:hover) > .w-max:not(:focus-visible) { opacity: 0; } }
+/* Über einem iframe meldet der Browser kein :hover an die Seite – dort bleibt der Knopf sichtbar */
+@media (hover: hover) { .widget-body:not(:hover):not(:has(> .embed-w)) > .w-max:not(:focus-visible) { opacity: 0; } }
 .widget.is-maximized { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; z-index: 900 !important; transform: none !important; }
 .widget.is-maximized .widget-body { border-radius: 0; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .video-w.is-full { border-radius: 0; background: #000; }

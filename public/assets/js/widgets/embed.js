@@ -3,6 +3,7 @@
 
 import { el, icon } from '../core/ui.js';
 import { safeUrl } from './link.js';
+import { maximizer } from './common.js';
 
 export function embedWhitelist() {
     return (document.querySelector('meta[name="cn-embed"]')?.content ?? '').split(/\s+/).filter(Boolean);
@@ -29,11 +30,15 @@ export default {
         const wrap = el('div', { class: 'embed-w' });
         body.append(wrap);
         let frame = null;
+        // Vollbild beim Präsentieren (CSS-Vergrößerung auf die Tafel, siehe maximizer)
+        const max = ctx.editing ? null : maximizer(body);
+        if (max) { max.button.hidden = true; body.append(max.button); }
 
         function draw() {
             const url = allowed(cfg.url);
             if (!url) {
                 frame = null;
+                if (max) { max.shrink(); max.button.hidden = true; }
                 const list = embedWhitelist();
                 wrap.replaceChildren(el('div', { class: 'rn-empty' },
                     !cfg.url ? (ctx.editing ? 'Adresse in den Einstellungen eintragen' : 'Nichts eingebettet')
@@ -49,10 +54,18 @@ export default {
             // Im Editor nicht bedienbar, damit Ziehen und Auswählen funktionieren
             if (ctx.editing) frame.classList.add('is-inert');
             wrap.replaceChildren(frame);
+            if (max) max.button.hidden = false;
         }
 
+        // Beim Verlassen des Screens wieder klein
+        const onLeave = (ev) => { if (ev.target.contains(body)) max?.shrink(); };
+        document.addEventListener('cn:screen-leave', onLeave);
+
         draw();
-        return { update(c) { cfg = c; draw(); }, destroy() {} };
+        return {
+            update(c) { cfg = c; draw(); },
+            destroy() { max?.destroy(); document.removeEventListener('cn:screen-leave', onLeave); },
+        };
     },
 
     settings: () => [
