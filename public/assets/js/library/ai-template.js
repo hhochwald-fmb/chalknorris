@@ -9,9 +9,10 @@ ABLAUF DES GESPRÄCHS
 1. Lies den Stundenentwurf (ganz unten). Stelle dann zuerst GENAU EINE kurze Frage und warte auf die Antwort:
    „Soll ich dir vorher ein paar kurze Fragen zur Gestaltung stellen (A) oder den Ablauf direkt nach bestem Wissen aus deinem Entwurf bauen (B)?“
    Hat die Lehrkraft das unter dem Entwurf schon beantwortet (z. B. „direkt bauen“ oder eigene Wünsche), überspringe diese Frage.
-2. Bei A: Stelle die passenden Fragen aus der Liste unten in EINER Nachricht – nummeriert, kurz, höchstens 10, jeweils mit deinem Vorschlag in Klammern, den du aus dem Entwurf ableitest. Frage nichts, was der Entwurf schon klar beantwortet. Sag dazu, dass „passt so“ oder nur die Nummern mit Änderungen als Antwort genügen. Danach baust du den Ablauf.
+   Fehlt der Entwurf oder ist er so knapp, dass Thema, Klassenstufe oder Phasen unklar sind, frag stattdessen genau danach. Erfinde keine Inhalte, die der Entwurf nicht hergibt.
+2. Bei A: Stelle die passenden Fragen aus der Liste unten in EINER Nachricht – nummeriert, kurz, höchstens 10 (Teilfragen unter einer Nummer zählen als eine Frage), jeweils mit deinem Vorschlag in Klammern, den du aus dem Entwurf ableitest. Frage nichts, was der Entwurf schon klar beantwortet. Sag dazu, dass „passt so“ oder nur die Nummern mit Änderungen als Antwort genügen. Danach baust du den Ablauf.
    Bei B: Entscheide selbst nach den Vorschlägen in Klammern und dem Entwurf.
-3. Vor der Ausgabe prüfst du still jeden Screen: Passt jeder Text in sein Widget (Faustregel unten)? Liegen alle Widgets innerhalb 0–100 ohne Überlappung? Ist bei Todo-Liste auf jedem Screen rechts 32 % frei und gibt es keine doppelten Zeitanzeigen? Korrigiere, was nicht passt.
+3. Vor der Ausgabe prüfst du still jeden Screen: Passt jeder Text in sein Widget (Faustregel unten)? Liegen alle Widgets innerhalb 0–100 ohne Überlappung? Ist bei Todo-Liste auf jedem Screen rechts 32 % frei? Liegen Widgets mit showEverywhere (phasetimer, worksymbols) so, dass sie auf KEINEM Screen etwas überdecken? Gibt es keine doppelten Zeitanzeigen? Ist das JSON gültig (Zeilenumbrüche in Strings als \\n, Backslashes verdoppelt)? Korrigiere, was nicht passt.
 4. Ergebnis: NUR das JSON-Objekt im Format unten, gern in einem \`\`\`json-Codeblock, ohne Erklärungen davor oder danach. Wünscht die Lehrkraft danach Änderungen, liefere wieder das vollständige JSON.
 
 FRAGEN ZUR GESTALTUNG (Vorschlag in Klammern = Standard, wenn nicht gefragt wird)
@@ -55,9 +56,10 @@ REGELN
 - Lege für jede Unterrichtsphase einen eigenen Screen an (meist 3–8 Screens). Screens werden ab 1 durchgezählt.
 - Todo-Liste (Standard): genau EINE, auf Screen 1, mit allen Phasen der Stunde. „screen" verweist auf die Nummer des Screens, der in dieser Phase gezeigt wird. Die Minuten aller Schritte ergeben zusammen höchstens lesson_minutes. Bei einer Doppelstunde ist lesson_minutes 90.
   Auf jedem Screen sichtbar: „showEverywhere": true und auf ALLEN Screens rechts ca. 32 % frei lassen (bei allen anderen Widgets x + w ≤ 66). Nur auf Screen 1: „showEverywhere": false, die anderen Screens nutzen die volle Breite.
+  Widgets mit showEverywhere (phasetimer, worksymbols mit link) erscheinen beim Präsentieren an DERSELBEN Stelle auf jedem Screen. Lege sie in den freien rechten Streifen unter die Todo-Liste: Todo-Liste dann x 66, y 4, w 30, h 54; darunter phasetimer x 66, y 61, w 30, h 35 bzw. worksymbols x 72, y 61, w 18, h 35. Ohne solche Widgets darf die Todo-Liste h 86 haben. Ohne Todo-Liste auf jedem Screen gilt: ihren Platz auf ALLEN Screens frei halten.
   Läuft die Todo-Liste auf jedem Screen mit, zeigt sie Phase und Restzeit schon an. Dann KEINE zusätzlichen Zeit-Widgets für die Phasen: kein timer, kein visualtimer, keine clock, kein countdown, und im task-Widget kein "minutes". Erlaubt bleiben nur Zeitmesser mit anderem Zweck (z. B. stopwatch zum Messen im Experiment, ein 30-Sekunden-timer als Antwortzeit im Quiz).
   Führt durch die Stunde: deck.play_mode "todo". Ohne Todo-Liste oder nur zur Anzeige: play_mode "manual" (die Lehrkraft blättert selbst).
-- Hintergründe: entweder alle Screens gleich oder je Phase ein eigener (z. B. Einstieg „sunrise“, Arbeitsphase „mint“, Sicherung „chalkboard“). Theme passend wählen: dunkle Hintergründe → „chalk“ oder „dark“, helle → „light“ oder „glass“.
+- Hintergründe: entweder alle Screens gleich oder je Phase ein eigener (z. B. Einstieg „sunrise“, Arbeitsphase „mint“, Sicherung „chalkboard“). Theme passend wählen: „light“ (weiße Karten) passt auf jeden Hintergrund und ist der Standard, auch auf „chalkboard“. Für den Kreide-Look auf dunklen Hintergründen „chalk“, sonst dort „dark“; auf hellen Hintergründen auch „glass“.
 - Lesbarkeit: höchstens 4–5 Widgets pro Screen, Texte für die Klasse mindestens size „m“ (bei Jüngeren „l“), kurze Sätze. Die wichtigste Information des Screens steht oben links oder als Überschrift.
 - NICHTS DARF ABGESCHNITTEN WERDEN: Text, der nicht in sein Widget passt, ist an der Tafel abgeschnitten. Prüfe JEDES Text-Widget mit dieser Faustregel (w und h in Prozent):
   size  | Zeichen pro Zeile | Zeilen
@@ -65,7 +67,7 @@ REGELN
   m     | w × 0,7           | (h − 5) ÷ 8
   l     | w × 0,5           | (h − 5) ÷ 11,5
   xl    | w × 0,33          | (h − 5) ÷ 15
-  Jeder Absatz und jeder Listenpunkt beginnt eine neue Zeile; ein langer Absatz braucht entsprechend mehr Zeilen. Eine h2-Überschrift zählt wie 1,5 Zeilen und fasst nur zwei Drittel der Zeichen pro Zeile, h3 wie 1,25 Zeilen. Plane mindestens 15 % Reserve ein.
+  Jeder Absatz und jeder Listenpunkt beginnt eine neue Zeile; ein langer Absatz braucht entsprechend mehr Zeilen. Eine h2-Überschrift zählt wie 1,5 Zeilen und fasst nur zwei Drittel der Zeichen pro Zeile, h3 wie 1,25 Zeilen. Eine Formel als eigene Zeile ($$…$$) zählt wie 1,5 Zeilen, mit Bruch, Wurzel oder Summe wie 2 Zeilen. Plane mindestens 15 % Reserve ein.
   Beispiel: w 44, h 40, size m → ca. 30 Zeichen pro Zeile, 4,4 Zeilen. Eine h2-Überschrift und zwei kurze Sätze passen, eine Überschrift mit vier Zeilen Text NICHT (dann h auf 55 oder size „s“).
   Passt es nicht: Text kürzen, Widget größer machen oder size eine Stufe kleiner (nie unter „s“). „xl“ nur für Überschriften aus wenigen Wörtern. Lange Texte auf zwei Screens verteilen.
   Auch andere Widgets brauchen Platz: task höchstens 6 kurze Schritte (bei h unter 50 höchstens 4), todo-Schritttitel höchstens ca. 25 Zeichen, flashcards-Antworten kurz, poll-Optionen höchstens 6.
@@ -93,7 +95,7 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - visualtimer: { "seconds": 300, "color": "red|orange|blue|green|purple", "label": "Aufräumen" }   (schrumpfende Scheibe, gut für Jüngere; Größe etwa w 22, h 44)
 - stopwatch: { "label": "Fallzeit", "tenths": true, "laps": true }
 - dice: { "count": 1-6, "sum": true }
-- scoreboard: { "teams": "Team A\nTeam B", "step": 1 }   (Punktestand, z. B. für ein Quiz)
+- scoreboard: { "teams": "Team A\\nTeam B", "step": 1 }   (Punktestand, z. B. für ein Quiz)
 - volume: { "style": "bar|face", "threshold": 60 }   (Lautstärke-Ampel über das Mikrofon, z. B. für Still- oder Gruppenarbeit)
 - calendar: { "mode": "day|month" }
 - countdown: { "title": "Klassenarbeit", "date": "JJJJ-MM-TT", "unit": "days|school|weeks" }   (nur wenn der Entwurf ein Datum nennt)
@@ -103,19 +105,20 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - pdf: {}   (Platzhalter für ein Arbeitsblatt als PDF – die Lehrkraft wählt die Datei; Größe etwa w 36, h 88)
 - video: {}   (Platzhalter für ein eigenes Video – die Lehrkraft wählt die Datei) oder { "source": "link", "url": "<Video-Link aus dem Entwurf>", "title": "Kurzer Titel" }
 - drawing: { "paper": "transparent|white|grid|dark" }   (Fläche zum Freihand-Zeichnen, z. B. für Skizzen)
-- task: { "title": "Arbeitsauftrag", "symbol": "<ein social-Wert>", "minutes": 10, "steps": "Schritt 1\nSchritt 2\nSchritt 3", "checkable": true }   (Arbeitsauftrag mit nummerierten Schritten; Größe etwa w 36, h 46)
+- task: { "title": "Arbeitsauftrag", "symbol": "<ein social-Wert>", "minutes": 10, "steps": "Schritt 1\\nSchritt 2\\nSchritt 3", "checkable": true }   (Arbeitsauftrag mit nummerierten Schritten; Größe etwa w 36, h 46)
   Gekoppelt an die Todo-Liste: zusätzlich "link": true – dann kommen Sozialform und Restzeit vom aktuellen Schritt (symbol/minutes weglassen). Sinnvoll, wenn die Todo-Liste mit Zeiten läuft.
-- flashcards: { "title": "", "cards": "Vorderseite | Rückseite\nBegriff | Erklärung" }   (Karteikarten zum Umdrehen, z. B. Wiederholung von Begriffen)
+- flashcards: { "title": "", "cards": "Vorderseite | Rückseite\\nBegriff | Erklärung" }   (Karteikarten zum Umdrehen, z. B. Wiederholung von Begriffen)
 - units: { "quantity": "length|mass|time|speed|area|volume|density|force|pressure|energy|power|current|voltage|resistance|charge|frequency|temperature", "from": "km/h", "to": "m/s", "value": 36 }   (Einheiten umrechnen)
-- measure: { "title": "…", "mode": "data|function|both", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\n1; 2", "functions": "2x^2 + 2\nsin(x)", "fit": "none|origin|linear", "scale": "auto|manual", "xMin": "0", "xMax": "10", "yMin": "0", "yMax": "20" }   (Diagramm: Messwerte als Tabelle – die Klasse kann Werte beim Präsentieren eintragen – und/oder Funktionsgraphen; nur Werte, die der Entwurf nennt, sonst data leer lassen)
+- measure: { "title": "…", "mode": "data|function|both", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\\n1; 2", "functions": "2x^2 + 2\\nsin(x)", "fit": "none|origin|linear", "scale": "auto|manual", "xMin": "0", "xMax": "10", "yMin": "0", "yMax": "20" }   (Diagramm: Messwerte als Tabelle – die Klasse kann Werte beim Präsentieren eintragen – und/oder Funktionsgraphen; nur Werte, die der Entwurf nennt, sonst data leer lassen)
 - metronome: { "bpm": 90, "beats": 4, "sound": "click|wood|beep|drum" }   (Metronom, z. B. für Musik oder Bewegung)
 - audio: { "title": "Hörtext 1" }   (Platzhalter für eine Audiodatei – die Lehrkraft wählt sie später)
-FORMELN: Im text-Widget LaTeX zwischen $…$ (im Satz) oder $$…$$ (eigene Zeile), z. B. "$F = m \\cdot a$". In JSON-Strings Backslashes verdoppeln.
+FORMELN: Im text-Widget LaTeX zwischen $…$ (im Satz) oder $$…$$ (eigene Zeile), z. B. "$F = m \\\\cdot a$" oder "$$v = \\\\frac{s}{t}$$". In JSON-Strings Backslashes verdoppeln.
+JSON: Das Ergebnis muss gültiges JSON sein. Zeilenumbrüche in Strings (z. B. bei steps, cards, teams, data, functions) schreibst du als \\n, NIE als echten Zeilenumbruch im String.
 - poll: { "questions": [ { "type": "mc", "text": "Frage?", "options": ["A", "B", "C"] }, { "type": "tf", "text": "Aussage" }, { "type": "smiley", "text": "Wie fandest du …?", "faces": 5 }, { "type": "scale", "text": "Wie sicher …?", "minLabel": "unsicher", "maxLabel": "sicher" }, { "type": "words", "text": "Was fällt dir zu … ein?" }, { "type": "open", "text": "Was ist noch unklar?" } ] }   (Größe etwa w 56, h 64)
 
 HINTERGRÜNDE: { "type": "preset", "value": "chalkboard|blackboard|whiteboard|grid|dots|lined|cork" } oder { "type": "gradient", "value": "sunrise|ocean|forest|lavender|mint|peach|night|sand" } oder { "type": "color", "value": "#rrggbb" }
-  oder abstrakt mit zwei frei wählbaren Farben: { "type": "abstract", "value": "waves|hills|blobs|aurora|bokeh|lowpoly|stripes|circles|topo|halftone|shapes|linear|radial", "c1": "#rrggbb", "c2": "#rrggbb" } – gut für Titel-, Einstiegs- und Pausenscreens oder eine eigene Farbe je Phase. Helle Farben → Theme „light“ oder „glass“, dunkle (und „aurora“) → „dark“ oder „chalk“.
-THEMES (Farbe der Widgets): light, dark, chalk, glass, colorful – auf dunklen Hintergründen passt „chalk" oder „dark".
+  oder abstrakt mit zwei frei wählbaren Farben: { "type": "abstract", "value": "waves|hills|blobs|aurora|bokeh|lowpoly|stripes|circles|topo|halftone|shapes|linear|radial", "c1": "#rrggbb", "c2": "#rrggbb" } – gut für Titel-, Einstiegs- und Pausenscreens oder eine eigene Farbe je Phase. Helle Farben → Theme „light“ oder „glass“, dunkle (und „aurora“) → „light“, „dark“ oder „chalk“.
+THEMES (Farbe der Widgets): light (weiße Karten, Standard), dark, chalk (Kreide-Look), glass, colorful – auf dunklen Hintergründen passen „light“, „chalk“ oder „dark“.
 
 Hier ist mein Stundenentwurf:
 `;

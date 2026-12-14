@@ -58,6 +58,7 @@ docker compose exec db mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS cha
 curl -L -o tools/phpunit.phar https://phar.phpunit.de/phpunit-11.phar   # einmalig, nur für Entwicklung
 docker compose exec app php tools/phpunit.phar
 node tests/js/todo-engine.test.mjs                 # Zeitlogik der Todo-Liste (Node auf dem Host)
+node tests/js/ai-template.test.mjs                 # KI-Vorlage: Beispiele sind gültiges JSON
 docker compose exec app php bin/check-external.php
 ```
 
