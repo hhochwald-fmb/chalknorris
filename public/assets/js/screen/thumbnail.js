@@ -37,7 +37,7 @@ export async function renderThumbnail(screen) {
         if (theme === 'colorful') colors.bg = COLORFUL[(parseInt(w.uid.slice(0, 4), 16) || 0) % COLORFUL.length];
         if (w.look) colors = lookColors(w.look, colors);
         const config = { ...(def?.defaults() ?? {}), ...(w.config ?? {}) };
-        const transparent = colors.transparent || (w.type === 'text' && config.note === 'none') || w.type === 'trafficlight' || (w.type === 'image' && !config.frame);
+        const transparent = colors.transparent || (w.type === 'text' && config.note === 'none') || w.type === 'trafficlight' || (['image', 'stickers'].includes(w.type) && !config.frame);
         if (colors.border) {
             c.save();
             c.strokeStyle = colors.border;

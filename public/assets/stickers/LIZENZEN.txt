@@ -1,0 +1,55 @@
+Sticker in ChalkNorris – Herkunft und Lizenzen
+=============================================
+
+1) OpenMoji
+   Grafiken: OpenMoji – the open-source emoji and icon project (openmoji.org), HfG Schwäbisch Gmünd.
+   Lizenz: CC BY-SA 4.0 (siehe LICENSE-openmoji.txt)
+   Änderungen: nur Dateiname, Breiten-/Höhenangabe und Leerraum.
+   Dateien (Name = OpenMoji-Code):
+     autoabgase.svg = E2CF
+     brezel.svg = E0C3
+     dickdarm.svg = E314
+     eisberg.svg = E2C0
+     elektromotor.svg = E1C8
+     erste-hilfe-tasche.svg = E309
+     fabrikabgase.svg = E2CC
+     fieberthermometer.svg = E324
+     geigerzaehler.svg = E2D6
+     glasflasche.svg = E0CB
+     gummiente.svg = E15F
+     herzschlag.svg = E308
+     kernkraftwerk.svg = E2D4
+     kruecken.svg = E326
+     ladestation.svg = E161
+     lastenrad.svg = E218
+     leber.svg = E312
+     leuchtdiode.svg = E1C7
+     linsen-mit-spaetzle.svg = E0C2
+     magen.svg = E313
+     maultasche.svg = E0C1
+     meeresspiegelanstieg.svg = E2D0
+     muelleimer.svg = E162
+     niere.svg = E316
+     oelpest.svg = E2CB
+     plastikflasche.svg = E0CC
+     radioaktiver-abfall.svg = E2D3
+     rollstuhl.svg = E327
+     schalter.svg = E1C3
+     schaltkreis.svg = E1D7
+     schreibtischlampe.svg = E163
+     schwarzes-loch.svg = E20D
+     solaranlage.svg = E2CD
+     solarzelle.svg = E1D6
+     spaceshuttle.svg = E20B
+     stoffbeutel.svg = E2D2
+     tablet.svg = E1CC
+     taschenrechner.svg = E1DB
+     windrad.svg = E2D1
+
+2) Eigene Zeichnungen für ChalkNorris
+     wimpelkette.svg, lichterkette.svg, schneeflocken-girlande.svg
+
+3) Alle übrigen Dateien
+   Fluent Emoji, Copyright (c) Microsoft Corporation (github.com/microsoft/fluentui-emoji)
+   Lizenz: MIT (siehe LICENSE-fluent-emoji.txt)
+   Änderungen: nur Dateiname und Leerraum.

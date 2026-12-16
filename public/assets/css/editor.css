@@ -325,6 +325,25 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 .sticker-pick button[aria-pressed="true"] { border-color: var(--primary); background: var(--info-bg, #e8f0ec); }
 .field-custom .field-label { font-weight: 600; font-size: .9rem; }
 
+/* Sticker-Auswahlfenster (Themenbögen) */
+.sticker-dialog { width: min(860px, calc(100vw - 24px)); max-width: none; }
+.sticker-dialog .sticker-sheets { height: min(56vh, 560px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.sticker-dialog h2:focus { outline: none; }
+.sticker-dialog .icon-search { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; font: inherit; background: var(--surface); color: var(--ink); }
+.sticker-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sticker-chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.sticker-chips button:hover { border-color: var(--primary); }
+.sticker-chips button[aria-pressed="true"] { border-color: var(--primary); background: var(--info-bg, #e8f0ec); color: var(--primary); }
+.sticker-sheet h3 { margin: 14px 0 6px; font-size: 1rem; }
+.sticker-sheet:first-child h3 { margin-top: 0; }
+.sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.sticker-tile { aspect-ratio: 1; padding: 10px; border: 2px solid transparent; border-radius: 12px; background: var(--surface-2, #f6f5f1); cursor: pointer; }
+.sticker-tile.is-wide { grid-column: span 3; aspect-ratio: auto; }
+.sticker-tile img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.sticker-tile:hover, .sticker-tile[aria-pressed="true"] { border-color: var(--primary); }
+.sticker-current { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-weight: 600; }
+.sticker-current img { width: 72px; height: 72px; object-fit: contain; }
+
 /* ---------- Aussehen (Stil/Farbe) ---------- */
 .look-section { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 12px; }
 .look-section > summary { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-weight: 700; cursor: pointer; list-style: none; }

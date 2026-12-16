@@ -5,6 +5,7 @@
 //   available() → optional; false blendet das Widget im Editor aus (z. B. Einbetten ohne Whitelist)
 //   render(container, config, ctx) → Instanz { update(config), destroy(), serialize()?, start()?, … }
 //   settings(config, env) → Liste von Feldbeschreibungen für den Einstellungsdialog
+//   choose() → optional, Auswahl vor dem Einfügen: { config, size?, openSettings? } oder null (abgebrochen)
 //   thumb(canvas2d, rect, config, themeColors) → optional, zeichnet das Vorschaubild
 // ctx: { mode, editing, uid, env, updateConfig(patch), emit(event, detail), openSettings() }
 // env: vom Gastgeber (Editor/Präsentation) – z. B. screens, playback (Ablaufsteuerung)

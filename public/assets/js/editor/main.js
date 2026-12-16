@@ -338,11 +338,18 @@ async function makeThumb(screenId) {
 
 // ---------------------------------------------------------------- Widgets
 
-function addWidget(type, preset = null) {
+async function addWidget(type, preset = null) {
     const def = getWidget(type);
     if (!def) return;
-    const w = def.size.w;
-    const h = def.size.h;
+    // Widgets mit Vorauswahl (z. B. Sticker): erst wählen, dann einfügen
+    let chosen = null;
+    if (def.choose && !preset) {
+        closePanel('more');
+        chosen = await def.choose();
+        if (!chosen) return;
+        preset = chosen.config;
+    }
+    const { w, h } = chosen?.size ?? def.size;
     const spot = freeSpot(w, h);
     const data = {
         uid: uid(),
@@ -364,7 +371,7 @@ function addWidget(type, preset = null) {
         pickMedia({ type: 'image' }).then((m) => {
             if (m) { stage.updateConfig(data.uid, { mediaId: m.id }); markDirty(); commit(); }
         });
-    } else if (['qr', 'randomname', 'groups'].includes(type)) {
+    } else if (chosen?.openSettings || ['qr', 'randomname', 'groups'].includes(type)) {
         openPanel('settings');
     }
 }

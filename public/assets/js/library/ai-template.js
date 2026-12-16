@@ -3,6 +3,8 @@
 // keine KI auf – die Lehrkraft kopiert die Vorlage und entscheidet, welchen Dienst sie nutzt.
 // Format-Beschreibung für Menschen: docs/import-format.md. Neue Widgets hier ergänzen.
 
+import { STICKER_NAMES } from '../core/sticker-catalog.js';
+
 export const AI_PROMPT = `Du bist Assistent für Lehrkräfte und baust aus einem Stundenentwurf einen Ablauf für die Tafel-App „ChalkNorris“ (Screens mit Widgets für interaktive Tafel oder Beamer).
 
 ABLAUF DES GESPRÄCHS
@@ -100,7 +102,7 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - calendar: { "mode": "day|month" }
 - countdown: { "title": "Klassenarbeit", "date": "JJJJ-MM-TT", "unit": "days|school|weeks" }   (nur wenn der Entwurf ein Datum nennt)
 - link: { "url": "<Link aus dem Entwurf>", "label": "Simulation öffnen" }
-- stickers: { "emoji": "⭐" } oder { "kind": "icon", "icon": "atom|magnet|lightbulb|flask-conical|microscope|zap|…" }   (Deko, Größe etwa w 10, h 18)
+- stickers: { "kind": "sticker", "sticker": "<Name>" } mit einem dieser Namen: ${STICKER_NAMES.join(', ')}. Alternativ { "emoji": "⭐" } oder { "kind": "icon", "icon": "atom|magnet|lightbulb|flask-conical|microscope|zap|…" }   (Deko, Größe etwa w 10, h 18)
 - webcam: {}   (Dokumentenkamera, z. B. zum Zeigen von Schülerlösungen)
 - pdf: {}   (Platzhalter für ein Arbeitsblatt als PDF – die Lehrkraft wählt die Datei; Größe etwa w 36, h 88)
 - video: {}   (Platzhalter für ein eigenes Video – die Lehrkraft wählt die Datei) oder { "source": "link", "url": "<Video-Link aus dem Entwurf>", "title": "Kurzer Titel" }

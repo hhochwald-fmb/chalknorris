@@ -500,10 +500,14 @@
 .widget-body.is-sticker:not(.is-framed) { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .sticker { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; font-size: min(80cqh, 80cqw); line-height: 1; display: grid; place-items: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .sticker.is-pop { animation: sticker-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+/* Girlanden füllen ihr Widget ganz aus: nur wippen, sonst würden die Enden abgeschnitten */
+.sticker.is-wide { transform-origin: top; }
+.sticker.is-wide.is-pop { animation: sticker-swing .6s ease-in-out; }
+@keyframes sticker-swing { 0%, 60%, 100% { transform: scaleY(1); } 30% { transform: scaleY(.78); } 80% { transform: scaleY(.92); } }
 @keyframes sticker-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25) rotate(-8deg); } 100% { transform: scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
-    .dice-row.is-rolling .dice-face, .sticker.is-pop, .widget-body.is-too-loud .vol-face, .widget-body.is-finished .vt-rim { animation: none; }
+    .dice-row.is-rolling .dice-face, .sticker.is-pop, .sticker.is-wide.is-pop, .widget-body.is-too-loud .vol-face, .widget-body.is-finished .vt-rim { animation: none; }
 }
 
 /* ---------- PDF ---------- */
@@ -604,6 +608,7 @@
 /* Icon-Sticker: Farbe aus Akzent (über „Aussehen“ einstellbar) */
 .sticker.is-icon { color: var(--w-accent); }
 .stage.theme-dark .widget:not([data-look-color]) .sticker.is-icon, .stage.theme-chalk .widget:not([data-look-color]) .sticker.is-icon { color: var(--w-accent); }
+.sticker-img { width: 96cqw; height: 96cqh; object-fit: contain; pointer-events: none; }
 .sticker-icon { width: min(78cqh, 78cqw); height: min(78cqh, 78cqw); stroke-width: 1.75; }
 .widget-body.is-sticker:not(.is-framed) .sticker.is-icon { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 18%)); }
 

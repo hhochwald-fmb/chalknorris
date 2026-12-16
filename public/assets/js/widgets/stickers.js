@@ -1,7 +1,10 @@
-// Sticker: große Emojis aus der Systemschrift oder Icons aus dem lokalen Sprite (nichts Externes).
+// Sticker: Grafiken aus dem lokalen Katalog, große Emojis aus der Systemschrift oder Icons aus dem Sprite (nichts Externes).
 
 import { el, icon } from '../core/ui.js';
 import { iconPicker } from '../core/icon-picker.js';
+import { WIDE, getSticker, stickerUrl } from '../core/sticker-catalog.js';
+import { pickSticker } from '../core/sticker-picker.js';
+import { loadImage } from './common.js';
 
 export const STICKER_GROUPS = [
     { label: 'Lob & Feedback', emojis: '⭐ 🌟 ✨ 👍 👏 🙌 💪 🎉 🥳 🏆 🥇 🥈 🥉 🏅 🎯 ✅ ❌ ❗ ❓ ⚠️ 💯 🔥 💡 🚀 👌 🤝 ❤️ 💚 💙 💛'.split(' ') },
@@ -21,7 +24,18 @@ export default {
     label: 'Sticker',
     icon: 'sticker',
     size: { w: 14, h: 24 },
-    defaults: () => ({ kind: 'emoji', emoji: '⭐', icon: 'atom', bounce: true, frame: false }),
+    // kind bleibt hier „emoji“: ältere Screens und KI-Abläufe speichern teils nur { emoji }.
+    defaults: () => ({ kind: 'emoji', sticker: 'stern', emoji: '⭐', icon: 'atom', bounce: true, frame: false }),
+
+    /** Einfügen im Editor: erst auswählen. Liefert { config, size } oder null (abgebrochen). */
+    async choose() {
+        const pick = await pickSticker({ allowClassic: true });
+        if (!pick) return null;
+        if (pick.classic) return { config: { kind: 'emoji' }, openSettings: true };
+        const ratio = WIDE[pick.name];
+        // Girlanden breit anlegen; Höhe in Prozent der 16:9-Bühne
+        return { config: { kind: 'sticker', sticker: pick.name }, size: ratio ? { w: 60, h: Math.round((60 / ratio) * (16 / 9)) } : null };
+    },
 
     render(body, config) {
         let cfg = config;
@@ -30,9 +44,14 @@ export default {
         body.classList.add('is-sticker');
 
         function draw() {
-            if (cfg.kind === 'icon') s.replaceChildren(icon(cfg.icon || 'star', 'sticker-icon'));
+            const url = cfg.kind === 'sticker' ? stickerUrl(cfg.sticker) : null;
+            const title = url ? getSticker(cfg.sticker).title : '';
+            s.setAttribute('aria-label', title ? `Sticker: ${title}` : 'Sticker');
+            if (url) s.replaceChildren(el('img', { class: 'sticker-img', src: url, alt: '', draggable: 'false' }));
+            else if (cfg.kind === 'icon') s.replaceChildren(icon(cfg.icon || 'star', 'sticker-icon'));
             else s.textContent = cfg.emoji || '⭐';
             s.classList.toggle('is-icon', cfg.kind === 'icon');
+            s.classList.toggle('is-wide', !!url && cfg.sticker in WIDE);
             body.classList.toggle('is-framed', !!cfg.frame);
         }
         s.addEventListener('click', () => {
@@ -46,9 +65,30 @@ export default {
     },
 
     settings: () => [
-        { key: 'kind', label: 'Art', type: 'segmented', options: [{ value: 'emoji', label: 'Emoji' }, { value: 'icon', label: 'Icon' }] },
+        { key: 'kind', label: 'Art', type: 'segmented', options: [{ value: 'sticker', label: 'Sticker' }, { value: 'emoji', label: 'Emoji' }, { value: 'icon', label: 'Icon' }] },
         {
-            key: 'emoji', type: 'custom', showIf: (c) => c.kind !== 'icon', render(node, current, set) {
+            key: 'sticker', type: 'custom', showIf: (c) => c.kind === 'sticker', render(node, current, set) {
+                let name = current.sticker;
+                const img = el('img', { alt: '' });
+                const label = el('span', {});
+                const show = () => {
+                    img.src = stickerUrl(name) ?? stickerUrl('stern');
+                    label.textContent = getSticker(name)?.title ?? 'Stern';
+                };
+                const b = el('button', { type: 'button', class: 'btn' }, icon('sticker'), 'Anderen Sticker wählen …');
+                b.addEventListener('click', async () => {
+                    const pick = await pickSticker({ selected: name });
+                    if (!pick) return;
+                    name = pick.name;
+                    show();
+                    set({ sticker: name });
+                });
+                show();
+                node.append(el('div', { class: 'sticker-current' }, img, label), b);
+            },
+        },
+        {
+            key: 'emoji', type: 'custom', showIf: (c) => c.kind !== 'icon' && c.kind !== 'sticker', render(node, current, set) {
                 const pick = (e, b) => {
                     node.querySelectorAll('.sticker-pick button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
                     set({ emoji: e });
@@ -72,7 +112,14 @@ export default {
         { key: 'bounce', label: 'Hüpft beim Antippen', type: 'checkbox' },
     ],
 
-    thumb(c, r, config, colors) {
+    async thumb(c, r, config, colors) {
+        const url = config.kind === 'sticker' ? stickerUrl(config.sticker) : null;
+        if (url) {
+            const img = await loadImage(url);
+            const s = Math.min(r.w / img.width, r.h / img.height) * 0.92;
+            c.drawImage(img, r.x + (r.w - img.width * s) / 2, r.y + (r.h - img.height * s) / 2, img.width * s, img.height * s);
+            return;
+        }
         const fs = Math.min(r.w, r.h) * 0.8;
         c.font = `${fs}px sans-serif`;
         c.textAlign = 'center';
