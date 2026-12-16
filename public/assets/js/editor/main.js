@@ -13,7 +13,7 @@ import { PRESETS, GRADIENTS, COLORS, applyBackground } from '../screen/backgroun
 import { ABSTRACTS, PALETTES, abstractImage, normalizeAbstract } from '../screen/abstract.js';
 import { THEMES } from '../screen/themes.js';
 import { renderThumbnail } from '../screen/thumbnail.js';
-import { WIDGETS, DEFAULT_TOOLBAR, getWidget } from '../widgets/registry.js';
+import { DEFAULT_TOOLBAR, getWidget, widgetGroups } from '../widgets/registry.js';
 import { pickMedia, formatDuration, parseDuration } from '../widgets/common.js';
 import { EditLayer } from './interactions.js';
 import { buildSettingsForm } from './settings-form.js';
@@ -254,6 +254,7 @@ async function save() {
     const ids = [...state.dirty];
     if (ids.length === 0 && !state.deckDirty) return;
     state.saving = true;
+    const deckPending = state.deckDirty;
     setStatus('saving');
     try {
         if (state.deckDirty) {
@@ -270,11 +271,15 @@ async function save() {
         setStatus(state.dirty.size ? 'dirty' : 'saved');
     } catch (err) {
         ids.forEach((id) => state.dirty.add(id));
+        if (deckPending) state.deckDirty = true;
         setStatus('error', err.status === 0 ? 'Keine Verbindung – Änderungen sind noch nicht gespeichert' : err.message);
     } finally {
         state.saving = false;
     }
 }
+
+// Nach erneuter Anmeldung in einem anderen Tab: liegen gebliebene Änderungen speichern
+window.addEventListener('cn:session-restored', () => save());
 
 function screenPayload(s) {
     return { content: s.content, background: s.background, title: s.title, duration_sec: s.duration_sec ?? null, transition: s.transition ?? 'none', on_enter: s.on_enter ?? null };
@@ -735,7 +740,7 @@ function renderDeckPanel() {
 }
 
 function renderMorePanel() {
-    const grid = el('div', { class: 'more-grid' }, ...WIDGETS.filter((w) => !w.available || w.available()).map((w) => {
+    const cell = (w) => {
         const inBar = state.toolbar.includes(w.type);
         const add = el('button', { type: 'button', class: 'more-item' }, icon(w.icon), el('span', {}, w.label));
         add.addEventListener('click', () => addWidget(w.type));
@@ -743,13 +748,20 @@ function renderMorePanel() {
         pin.addEventListener('click', async () => {
             state.toolbar = inBar ? state.toolbar.filter((t) => t !== w.type) : [...state.toolbar, w.type];
             buildDock();
+            // Neu zeichnen, ohne dass die Liste nach oben springt
+            const top = document.querySelector('.panel-body')?.scrollTop ?? 0;
             renderMorePanel();
+            document.querySelector('.panel-body').scrollTop = top;
             api.put('/api/account/preferences', { toolbar: state.toolbar }).catch((e) => toast(e.message, 'error'));
         });
         return el('div', { class: 'more-cell' }, add, pin);
-    }));
-    panelShell('Alle Widgets', grid,
-        el('p', { class: 'hint' }, 'Mit dem Stern legst du fest, welche Widgets unten in deiner Leiste stehen.'));
+    };
+    panelShell('Alle Widgets',
+        el('p', { class: 'hint' }, 'Mit dem Stern legst du fest, welche Widgets unten in deiner Leiste stehen.'),
+        ...widgetGroups().flatMap((g) => [
+            el('h3', { class: 'panel-sub' }, g.label),
+            el('div', { class: 'more-grid' }, ...g.widgets.map(cell)),
+        ]));
 }
 
 // ---------------------------------------------------------------- Widget-Leiste (Dock)

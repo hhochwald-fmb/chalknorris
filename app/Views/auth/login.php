@@ -15,7 +15,7 @@
     </label>
     <label class="check">
         <input type="checkbox" name="remember" value="1">
-        <span>Auf diesem Gerät angemeldet bleiben (30 Tage)<br><small>Nur auf deinem eigenen Gerät, nicht am Display im Klassenzimmer.</small></span>
+        <span>Auf diesem Gerät angemeldet bleiben (30 Tage)<br><small>Nur auf deinem eigenen Gerät, nicht am Display im Klassenzimmer. Ohne Haken endet die Anmeldung 8 Stunden nach der letzten Nutzung – melde dich an gemeinsam genutzten Geräten immer ab.</small></span>
     </label>
     <button type="submit" class="btn btn-primary btn-block"><?= icon('log-in') ?> Anmelden</button>
 </form>

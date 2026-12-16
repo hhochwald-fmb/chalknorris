@@ -17,7 +17,28 @@ export function setCsrfToken(token) {
     if (meta && token) meta.content = token;
 }
 
-async function request(method, url, body) {
+/** Nicht mehr angemeldet: Hinweis mit Login-Knopf zeigen (nicht auf den Anmeldeseiten selbst). */
+async function sessionLost() {
+    const { showSessionLost } = await import('./session-lost.js');
+    showSessionLost();
+}
+
+/**
+ * Offene Seite nach einem Sitzungswechsel (z. B. „Angemeldet bleiben“ oder Anmeldung in einem anderen Tab)
+ * mit einem frischen CSRF-Token versorgen. Liefert false, wenn niemand angemeldet ist.
+ */
+export async function refreshCsrf() {
+    try {
+        const res = await fetch('/api/auth/csrf', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!res.ok) return false;
+        setCsrfToken((await res.json()).csrf);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function request(method, url, body, retry = true) {
     const opts = {
         method,
         headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken() },
@@ -42,6 +63,14 @@ async function request(method, url, body) {
         data = null;
     }
     if (!res.ok) {
+        const authPage = url.startsWith('/api/auth/');
+        // Der Server hat die Anfrage vor jeder Änderung abgelehnt – sie darf gefahrlos wiederholt werden
+        if (data?.code === 'csrf' && !authPage) {
+            if (retry && await refreshCsrf()) return request(method, url, body, false);
+            sessionLost();
+            throw new ApiError('Du bist nicht mehr angemeldet.', 401);
+        }
+        if (data?.code === 'login' && !authPage) sessionLost();
         throw new ApiError(data?.error ?? `Fehler ${res.status}`, res.status, data?.errors ?? {});
     }
     return data;

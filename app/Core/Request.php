@@ -79,6 +79,19 @@ final class Request
         return $this->rawBody;
     }
 
+    /** Weiterleitungsziel nach der Anmeldung: nur interne Pfade, optional mit einfachen Parametern (?view=folder&folder=3). */
+    public static function safeNext(string $next): string
+    {
+        return preg_match('#^/(?!/)[\w/\-]*(\?[\w=&\-]*)?$#D', $next) ? $next : '/';
+    }
+
+    /** Aktuelle Adresse (Pfad und Parameter) als ?next=… für die Anmeldeseite. */
+    public function loginUrl(): string
+    {
+        $next = self::safeNext($this->path . ($this->query ? '?' . http_build_query($this->query) : ''));
+        return $next === '/' ? '/login' : '/login?next=' . rawurlencode($next);
+    }
+
     public function ip(): string
     {
         return (string) ($this->server['REMOTE_ADDR'] ?? '0.0.0.0');

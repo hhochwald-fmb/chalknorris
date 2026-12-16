@@ -14,7 +14,7 @@ final class LibraryController
     public function index(Request $req): Response
     {
         if (Auth::user() === null) {
-            return Response::redirect('/login');
+            return Response::redirect($req->loginUrl());
         }
         return View::page('library/index', [
             'title' => 'Bibliothek',

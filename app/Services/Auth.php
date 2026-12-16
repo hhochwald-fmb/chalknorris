@@ -60,9 +60,15 @@ final class Auth
         );
     }
 
-    public static function login(array $user, Request $req, bool $remember = false): void
+    /**
+     * @param bool $persist Anmeldung übersteht das Beenden des Browsers (8 h ab letzter Nutzung);
+     *                      false für Displays im Klassenzimmer (QR-Anmeldung)
+     */
+    public static function login(array $user, Request $req, bool $remember = false, bool $persist = true): void
     {
+        Session::forget('_persist');
         Session::regenerate();
+        Session::persist($persist);
         Session::set('user_id', (int) $user['id']);
         Session::set('pw_mark', self::passwordMark((int) $user['id']));
         Database::run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [$user['id']]);

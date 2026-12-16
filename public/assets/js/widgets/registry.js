@@ -50,6 +50,27 @@ export const WIDGETS = [
     flashcards, units, measure, metronome, pdf, video, audio, drawing, embed, htmlfile,
 ];
 
+/** Gruppen für „Alle Widgets“ im Editor; innerhalb der Gruppe wird nach Namen sortiert. */
+const GROUPS = [
+    ['Texte & Aufgaben', ['text', 'task', 'todo', 'worksymbols', 'flashcards']],
+    ['Zeit', ['timer', 'visualtimer', 'phasetimer', 'stopwatch', 'clock', 'calendar', 'countdown']],
+    ['Klasse & Mitmachen', ['poll', 'randomname', 'groups', 'dice', 'scoreboard', 'trafficlight', 'volume']],
+    ['Bilder & Medien', ['image', 'stickers', 'video', 'audio', 'pdf', 'webcam', 'drawing']],
+    ['Fachwerkzeuge', ['measure', 'units', 'metronome']],
+    ['Links & Einbetten', ['link', 'qr', 'embed', 'htmlfile']],
+];
+
+/** [{ label, widgets }] – nur verfügbare Widgets; nicht zugeordnete landen unter „Weitere“. */
+export function widgetGroups() {
+    const known = new Set(GROUPS.flatMap(([, types]) => types));
+    const rest = WIDGETS.filter((w) => !known.has(w.type)).map((w) => w.type);
+    return [...GROUPS, ['Weitere', rest]].map(([label, types]) => ({
+        label,
+        widgets: WIDGETS.filter((w) => types.includes(w.type) && (!w.available || w.available()))
+            .sort((a, b) => a.label.localeCompare(b.label, 'de')),
+    })).filter((g) => g.widgets.length);
+}
+
 /** Standard-Widgetleiste (vom Nutzer anpassbar). */
 export const DEFAULT_TOOLBAR = ['text', 'timer', 'todo', 'poll', 'volume', 'clock', 'trafficlight', 'worksymbols', 'image', 'randomname', 'groups', 'qr'];
 

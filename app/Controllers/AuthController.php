@@ -17,18 +17,15 @@ final class AuthController
     private function guestPage(string $view, array $data = []): Response
     {
         if (Auth::user() !== null) {
-            return Response::redirect('/');
+            return Response::redirect($data['next'] ?? '/');
         }
         return Response::html(View::render($view, $data + ['scripts' => ['pages/auth.js']], 'layouts/auth'));
     }
 
     public function login(Request $req): Response
     {
-        $next = (string) ($req->query['next'] ?? '/');
-        // Nur interne Pfade als Weiterleitungsziel
-        if (!preg_match('#^/(?!/)[\w/\-]*$#', $next)) {
-            $next = '/';
-        }
+        $next = $req->query['next'] ?? '/';
+        $next = Request::safeNext(is_string($next) ? $next : '/');
         return $this->guestPage('auth/login', [
             'title' => 'Anmelden', 'next' => $next, 'registrationEnabled' => Settings::bool('registration_enabled'),
         ]);

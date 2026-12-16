@@ -65,7 +65,8 @@ final class DeviceLogin
         if ($user === null) {
             return 'expired';
         }
-        Auth::login($user, $req, (bool) $row['remember']);
+        // Display: ohne „angemeldet lassen“ endet die Anmeldung mit dem Browser
+        Auth::login($user, $req, (bool) $row['remember'], (bool) $row['remember']);
         AuditLog::log((int) $user['id'], 'login.device');
         return 'ok';
     }

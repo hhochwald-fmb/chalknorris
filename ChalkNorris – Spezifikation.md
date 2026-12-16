@@ -90,7 +90,7 @@ Lehrkräfte registrieren sich selbst; ihr Konto bleibt gesperrt, bis ein Admin e
 
 - Passwort-Hashing mit `password_hash()` (Argon2id, Fallback bcrypt); Passwort vergessen per Mail-Token (1 h).
 - Login-Drosselung: nach 5 Fehlversuchen 15 Minuten Sperre pro Konto und IP.
-- Sitzungen: HttpOnly-, Secure-, SameSite=Lax-Cookie; Abmeldung nach 8 h Inaktivität; Option „Auf diesem Gerät angemeldet bleiben“ (30 Tage) für das eigene Lehrer-Gerät.
+- Sitzungen: HttpOnly-, Secure-, SameSite=Lax-Cookie; Abmeldung nach 8 h Inaktivität (übersteht das Beenden des Browsers, weil iPads und Handys ihn im Hintergrund schließen; QR-Anmeldung am Display endet dagegen mit dem Browser); Option „Auf diesem Gerät angemeldet bleiben“ (30 Tage) für das eigene Lehrer-Gerät.
 - Präsentationslink: Ein Screen oder Ablauf kann über einen geheimen Link ohne Login auf einem Display geöffnet werden (nur Anzeige, widerrufbar), damit sich niemand auf einem fremden i3-Display anmelden muss.
 - Eigenes Konto löschen inkl. aller Daten; Export aller eigenen Screens als JSON.
 - Erster Admin wird beim Setup per CLI angelegt: `php bin/create-admin.php`.

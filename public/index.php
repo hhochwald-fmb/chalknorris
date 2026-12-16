@@ -32,9 +32,11 @@ try {
     $res = $router->dispatch($req);
 } catch (HttpException $e) {
     if ($req->wantsJson()) {
-        $res = Response::json(['error' => $e->getMessage(), 'errors' => (object) $e->errors], $e->status);
+        // code: Apache macht aus dem Status 419 teils 500, der Browser erkennt den Fall daher am Code
+        $code = match ($e->status) { 401 => 'login', 419 => 'csrf', default => null };
+        $res = Response::json(['error' => $e->getMessage(), 'errors' => (object) $e->errors] + ($code ? ['code' => $code] : []), $e->status);
     } elseif ($e->status === 401) {
-        $res = Response::redirect('/login?next=' . rawurlencode($req->path));
+        $res = Response::redirect($req->loginUrl());
     } else {
         $res = View::page('pages/error', ['title' => 'Fehler', 'status' => $e->status, 'message' => $e->getMessage()], $e->status);
     }

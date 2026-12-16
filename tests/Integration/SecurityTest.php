@@ -5,6 +5,7 @@ namespace ChalkNorris\Tests\Integration;
 
 use ChalkNorris\Core\Database;
 use ChalkNorris\Core\HttpException;
+use ChalkNorris\Core\Request;
 use ChalkNorris\Core\Session;
 use ChalkNorris\Services\AccountService;
 use ChalkNorris\Services\Auth;
@@ -58,5 +59,28 @@ final class SecurityTest extends DatabaseTestCase
         Auth::reset();
         $this->assertNull(Auth::id());
         $this->assertNull(Session::get('user_id'));
+    }
+
+    public function testLoginTargetStaysInternal(): void
+    {
+        $this->assertSame('/?view=folder&folder=3', Request::safeNext('/?view=folder&folder=3'));
+        $this->assertSame('/edit/5', Request::safeNext('/edit/5'));
+        foreach (['//evil.example', 'https://evil.example', '/\\evil.example', '/?u=https://evil.example', "/edit/5\n", ''] as $bad) {
+            $this->assertSame('/', Request::safeNext($bad), $bad);
+        }
+        $req = new Request('GET', '/', ['view' => 'folder', 'folder' => '3'], [], [], []);
+        $this->assertSame('/login?next=%2F%3Fview%3Dfolder%26folder%3D3', $req->loginUrl());
+        $this->assertSame('/login', (new Request('GET', '/', [], [], [], []))->loginUrl());
+    }
+
+    public function testDisplayLoginEndsWithBrowser(): void
+    {
+        $id = (int) Database::insert('users', ['name' => 'Tafel', 'email' => 'tafel@schule.de', 'password_hash' => AccountService::hash(self::PW), 'status' => 'active']);
+        $req = new Request('POST', '/api/auth/login', [], [], [], []);
+        $_SESSION = [];
+        Auth::login(['id' => $id], $req);
+        $this->assertTrue(Session::get('_persist'));
+        Auth::login(['id' => $id], $req, false, false);
+        $this->assertFalse(Session::get('_persist'));
     }
 }

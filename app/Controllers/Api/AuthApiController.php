@@ -39,10 +39,7 @@ final class AuthApiController
     {
         $user = AccountService::attemptLogin($req->str('email', 200), (string) $req->input('password', ''), $req->ip());
         Auth::login($user, $req, (bool) $req->input('remember', false));
-        $next = $req->str('next', 300);
-        if (!preg_match('#^/(?!/)[\w/\-]*$#', $next)) {
-            $next = '/';
-        }
+        $next = Request::safeNext($req->str('next', 300));
         return Response::json(['ok' => true, 'redirect' => $next, 'csrf' => \ChalkNorris\Core\Csrf::token()]);
     }
 
@@ -64,6 +61,12 @@ final class AuthApiController
         return Response::json(['ok' => true, 'message' => 'Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.', 'redirect' => '/login']);
     }
 
+    /** Frisches CSRF-Token für eine noch offene Seite, deren Sitzung neu aufgebaut wurde (nur gleiche Herkunft lesbar). */
+    public function csrf(Request $req): Response
+    {
+        return Response::json(['csrf' => \ChalkNorris\Core\Csrf::token()]);
+    }
+
     public function me(Request $req): Response
     {
         $u = Auth::user();
@@ -82,10 +85,7 @@ final class AuthApiController
     public function pairPoll(Request $req): Response
     {
         $status = DeviceLogin::poll($req);
-        $next = $req->str('next', 300);
-        if (!preg_match('#^/(?!/)[\w/\-]*$#', $next)) {
-            $next = '/';
-        }
+        $next = Request::safeNext($req->str('next', 300));
         return Response::json(['status' => $status] + ($status === 'ok' ? ['redirect' => $next] : []));
     }
 

@@ -69,6 +69,7 @@ return static function (Router $r): void {
     $r->post('/api/auth/pair/poll', [AuthApiController::class, 'pairPoll']);
     $r->post('/api/auth/pair/approve', [AuthApiController::class, 'pairApprove'], ['auth' => 'user']);
     $r->post('/api/auth/pair/reject', [AuthApiController::class, 'pairReject'], ['auth' => 'user']);
+    $r->get('/api/auth/csrf', [AuthApiController::class, 'csrf'], ['auth' => 'user']);
     $r->get('/api/auth/me', [AuthApiController::class, 'me'], ['auth' => 'user']);
 
     $r->post('/api/account/password', [AccountApiController::class, 'password'], ['auth' => 'user']);

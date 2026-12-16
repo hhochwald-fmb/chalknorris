@@ -471,7 +471,8 @@
 
 /* ---------- Hyperlink ---------- */
 .link-w { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqmin; padding: 3cqmin; }
-.link-btn { font-size: max(13px, min(22cqh, 9cqw)); padding: .4em 1em; text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: .4em; }
+/* :where: gilt nur im Widget – app.css nutzt .link-btn auch für kleine Textknöpfe */
+:where(.widget-body) .link-btn { font-size: max(13px, min(22cqh, 9cqw)); padding: .4em 1em; text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: .4em; }
 .link-url { font-size: max(10px, 9cqh); color: var(--w-muted); }
 
 /* ---------- Lautstärke ---------- */
