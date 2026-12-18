@@ -37,6 +37,20 @@ der folgenden Varianten (Adresse und Zeile stehen unter Administration → Updat
 Vorlagen für Datenschutzerklärung und Impressum stehen unter Administration → Einstellungen.
 Lehrkräfte können unter „Mein Konto“ alle ihre Daten als ZIP herunterladen und ihr Konto löschen.
 
+## Lizenz
+
+ChalkNorris ist freie Software unter der **GNU Affero General Public License 3.0** ([`LICENSE`](LICENSE)),
+Copyright © 2026 Harry Nope und Mitwirkende.
+
+- Schulen und Lehrkräfte dürfen ChalkNorris kostenlos installieren, nutzen, weitergeben und verändern.
+- Wer eine **veränderte** Fassung anderen zur Nutzung anbietet (auch nur im Browser), muss deren
+  Quellcode ebenfalls unter der AGPL zugänglich machen. Für eine unveränderte Installation genügt der
+  Verweis auf dieses Repository.
+- Es gibt keine Gewährleistung (siehe Abschnitte 15 und 16 der Lizenz).
+
+Mitgelieferte Schriften, Icons, Sticker und Bibliotheken anderer Urheber behalten ihre eigenen freien
+Lizenzen: Übersicht in [docs/drittlizenzen.md](docs/drittlizenzen.md).
+
 ## Lokale Entwicklung (Docker)
 
 ```sh
