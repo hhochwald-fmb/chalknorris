@@ -133,6 +133,20 @@ Ein Screen ist eine 16:9-Fläche mit Hintergrund und frei platzierten Widgets; P
 | Webcam | Dokumentenkamera-Ersatz, Stream nur lokal im Browser |
 | Einbetten | iframe nur für Domains auf der Admin-Whitelist, standardmäßig aus |
 | Todo-Liste | siehe eigenes Kapitel |
+
+**Spiele** (gemeinsam am Display, keine Schülergeräte; Spielstände nur im Browser, nicht am Server)
+
+| Spiel | Funktion |
+| --- | --- |
+| Galgenmännchen | Begriff raten über Bildschirmtastatur (A–Z, Ä, Ö, Ü, ß) oder Tastatur; Bild wahlweise Galgen oder schmelzender Schneemann; Hinweis auf Knopfdruck |
+| Buchstabensalat | Buchstaben eines Begriffs in die richtige Reihenfolge tippen; Tipp, Lösung |
+| Wortsuchgitter | Begriffe im Gitter finden (Ziehen oder Anfang/Ende antippen); drei Schwierigkeitsstufen; Umlaute als AE/OE/UE |
+| Memory | Paare aus Begriff und Hinweis; Teams abwechselnd |
+| Quiz-Raster | Kategorien × Punktwerte (wie „Jeopardy“), Punkte an Teams |
+| Reihenfolge | Einträge sortieren (Ziehen oder Pfeile), dann prüfen |
+| Bild aufdecken | Bild unter nummerierten Feldern, Felder einzeln oder zufällig aufdecken |
+
+Die vier Begriffsspiele teilen das Format der Karteikarten („Begriff | Hinweis“). In den Einstellungen lassen sich Begriffe aus anderen Spielen oder Karteikarten des Ablaufs übernehmen, und mit einem Klick wird ein anderes Spiel mit denselben Begriffen eingefügt. Memory und Quiz-Raster geben Punkte an eine Anzeigetafel auf demselben Screen weiter, wenn die Teamnamen übereinstimmen.
 | Abstimmung | siehe eigenes Kapitel |
 
 **Erweiterbarkeit**

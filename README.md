@@ -73,6 +73,7 @@ curl -L -o tools/phpunit.phar https://phar.phpunit.de/phpunit-11.phar   # einmal
 docker compose exec app php tools/phpunit.phar
 node tests/js/todo-engine.test.mjs                 # Zeitlogik der Todo-Liste (Node auf dem Host)
 node tests/js/ai-template.test.mjs                 # KI-Vorlage: Beispiele sind gültiges JSON
+node tests/js/games.test.mjs                       # Spiele: Wortsuchgitter und Quiz-Raster
 docker compose exec app php bin/check-external.php
 ```
 

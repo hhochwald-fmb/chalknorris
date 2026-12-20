@@ -43,11 +43,19 @@ import units from './units.js';
 import measure from './measure.js';
 import metronome from './metronome.js';
 import audio from './audio.js';
+import hangman from './hangman.js';
+import scramble from './scramble.js';
+import wordsearch from './wordsearch.js';
+import memory from './memory.js';
+import quizgrid from './quizgrid.js';
+import sequence from './sequence.js';
+import reveal from './reveal.js';
 
 export const WIDGETS = [
     text, task, timer, clock, trafficlight, worksymbols, image, qr, randomname, groups, todo, poll,
     volume, visualtimer, phasetimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
     flashcards, units, measure, metronome, pdf, video, audio, drawing, embed, htmlfile,
+    hangman, scramble, wordsearch, memory, quizgrid, sequence, reveal,
 ];
 
 /** Gruppen für „Alle Widgets“ im Editor; innerhalb der Gruppe wird nach Namen sortiert. */
@@ -55,6 +63,7 @@ const GROUPS = [
     ['Texte & Aufgaben', ['text', 'task', 'todo', 'worksymbols', 'flashcards']],
     ['Zeit', ['timer', 'visualtimer', 'phasetimer', 'stopwatch', 'clock', 'calendar', 'countdown']],
     ['Klasse & Mitmachen', ['poll', 'randomname', 'groups', 'dice', 'scoreboard', 'trafficlight', 'volume']],
+    ['Spiele', ['hangman', 'scramble', 'wordsearch', 'memory', 'quizgrid', 'sequence', 'reveal']],
     ['Bilder & Medien', ['image', 'stickers', 'video', 'audio', 'pdf', 'webcam', 'drawing']],
     ['Fachwerkzeuge', ['measure', 'units', 'metronome']],
     ['Links & Einbetten', ['link', 'qr', 'embed', 'htmlfile']],

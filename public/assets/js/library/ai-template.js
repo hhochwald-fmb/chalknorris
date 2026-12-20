@@ -28,7 +28,7 @@ FRAGEN ZUR GESTALTUNG (Vorschlag in Klammern = Standard, wenn nicht gefragt wird
 8. Abstimmungen per Handy oder Tablet (QR-Code, anonym): zum Einstieg (Vorwissen), zwischendurch (Verständnis), am Ende (Exit-Ticket/Feedback) oder gar nicht? (am Ende eine kurze Abstimmung)
 9. Hilfen für die Klassenführung: Arbeitssymbole (Sozialform), Ampel, Lautstärke-Ampel, Zufallsname, Gruppeneinteilung? (passend zu den Sozialformen im Entwurf)
 10. Material: Bilder, Arbeitsblätter (PDF), Videos, Audio, Links (z. B. Simulationen)? (Platzhalter dort, wo der Entwurf Material nennt; Links nur, wenn sie im Entwurf stehen)
-11. Fachliches: Formeln, Messwerte mit Diagramm, Funktionsgraphen, Einheiten-Umrechner, Karteikarten zur Wiederholung? (nur wenn der Entwurf es nahelegt)
+11. Fachliches: Formeln, Messwerte mit Diagramm, Funktionsgraphen, Einheiten-Umrechner, Karteikarten zur Wiederholung? Ein Spiel zum Üben oder Wiederholen (Quiz-Raster, Memory, Galgenmännchen, Buchstabensalat, Wortsuchgitter, Reihenfolge, Bild aufdecken)? (nur wenn der Entwurf es nahelegt)
 12. Ergebnisse und Merksätze schon ausformuliert auf die Screens oder als Lücke zum gemeinsamen Ergänzen? (ausformuliert)
 
 FORMAT DES ERGEBNISSES
@@ -114,6 +114,14 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - measure: { "title": "…", "mode": "data|function|both", "xLabel": "t in s", "yLabel": "s in m", "data": "0; 0\\n1; 2", "functions": "2x^2 + 2\\nsin(x)", "fit": "none|origin|linear", "scale": "auto|manual", "xMin": "0", "xMax": "10", "yMin": "0", "yMax": "20" }   (Diagramm: Messwerte als Tabelle – die Klasse kann Werte beim Präsentieren eintragen – und/oder Funktionsgraphen; nur Werte, die der Entwurf nennt, sonst data leer lassen)
 - metronome: { "bpm": 90, "beats": 4, "sound": "click|wood|beep|drum" }   (Metronom, z. B. für Musik oder Bewegung)
 - audio: { "title": "Hörtext 1" }   (Platzhalter für eine Audiodatei – die Lehrkraft wählt sie später)
+SPIELE (zum Üben und Wiederholen, gespielt gemeinsam am Display; höchstens ein Spiel pro Screen, nur wenn der Entwurf Übung, Wiederholung oder Sicherung vorsieht):
+- hangman: { "title": "", "words": "Begriff | Hinweis\\nMagnet | Zieht Eisen an", "picture": "gallows|snowman", "lives": 10, "hint": "button|always|never" }   (Galgenmännchen; bei Jüngeren "snowman"; Größe etwa w 50, h 56)
+- scramble: { "title": "", "words": "Begriff | Hinweis\\n…", "showHint": true }   (Buchstabensalat; Größe etwa w 46, h 42)
+- wordsearch: { "title": "", "words": "Begriff | Hinweis\\n…", "level": "easy|medium|hard", "list": "terms|hints|none" }   (Wortsuchgitter, höchstens 15 Begriffe mit je höchstens 16 Buchstaben; Größe etwa w 54, h 66)
+- memory: { "title": "", "words": "Begriff | Erklärung\\n…", "pairs": 8, "teams": "Team A\\nTeam B" }   (Memory: Begriff und Erklärung bilden ein Paar; Erklärungen kurz halten, höchstens ca. 40 Zeichen; Größe etwa w 56, h 66)
+- quizgrid: { "title": "", "questions": "# Kategorie 1\\nFrage | Antwort\\nFrage | Antwort\\n# Kategorie 2\\nFrage | Antwort", "step": 100, "teams": "Team A\\nTeam B" }   (Quiz-Raster wie Jeopardy: 2–5 Kategorien mit je 3–5 Fragen, von leicht nach schwer; Größe etwa w 60, h 64)
+- sequence: { "title": "Bringe … in die richtige Reihenfolge.", "items": "Erster Schritt\\nZweiter Schritt\\nDritter Schritt" }   (Reihenfolge: Einträge in der RICHTIGEN Reihenfolge, 3–8 kurze Einträge; wird beim Spielen gemischt; Größe etwa w 40, h 60)
+- reveal: { "solution": "Was auf dem Bild zu sehen ist", "cols": 5, "rows": 4 }   (Bild aufdecken: Platzhalter – das Bild wählt die Lehrkraft später)
 FORMELN: Im text-Widget LaTeX zwischen $…$ (im Satz) oder $$…$$ (eigene Zeile), z. B. "$F = m \\\\cdot a$" oder "$$v = \\\\frac{s}{t}$$". In JSON-Strings Backslashes verdoppeln.
 JSON: Das Ergebnis muss gültiges JSON sein. Zeilenumbrüche in Strings (z. B. bei steps, cards, teams, data, functions) schreibst du als \\n, NIE als echten Zeilenumbruch im String.
 - poll: { "questions": [ { "type": "mc", "text": "Frage?", "options": ["A", "B", "C"] }, { "type": "tf", "text": "Aussage" }, { "type": "smiley", "text": "Wie fandest du …?", "faces": 5 }, { "type": "scale", "text": "Wie sicher …?", "minLabel": "unsicher", "maxLabel": "sicher" }, { "type": "words", "text": "Was fällt dir zu … ein?" }, { "type": "open", "text": "Was ist noch unklar?" } ] }   (Größe etwa w 56, h 64)

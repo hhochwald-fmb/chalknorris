@@ -48,14 +48,26 @@ export default {
         }
 
         reset.addEventListener('click', () => { scores = {}; save(); draw(); });
+        // Punkte aus Spielen auf demselben Screen (Memory, Quiz-Raster): gleicher Teamname
+        const onAdd = (ev) => {
+            const d = ev.detail ?? {};
+            if (!d.root?.contains?.(body)) return;
+            const t = teamsOf(cfg).find((x) => x.toLowerCase() === String(d.team ?? '').trim().toLowerCase());
+            if (!t) return;
+            scores[t] = (scores[t] ?? 0) + (Number(d.points) || 0);
+            d.handled = true;
+            save();
+            draw();
+        };
+        document.addEventListener('cn:score-add', onAdd);
         draw();
-        return { update(c) { cfg = c; draw(); }, destroy() {} };
+        return { update(c) { cfg = c; draw(); }, destroy() { document.removeEventListener('cn:score-add', onAdd); } };
     },
 
     settings: () => [
         { key: 'teams', label: 'Teams (eins pro Zeile, höchstens 6)', type: 'textarea', rows: 4 },
         { key: 'step', label: 'Punkte pro Klick', type: 'number', min: 1, max: 100 },
-        { key: '_hint', type: 'hint', text: 'Der Punktestand bleibt auf diesem Gerät gespeichert, bis du „Zurücksetzen“ drückst.' },
+        { key: '_hint', type: 'hint', text: 'Der Punktestand bleibt auf diesem Gerät gespeichert, bis du „Zurücksetzen“ drückst. Memory und Quiz-Raster auf demselben Screen zählen hier mit, wenn die Teams gleich heißen.' },
     ],
 
     thumb(c, r, config, colors) {
