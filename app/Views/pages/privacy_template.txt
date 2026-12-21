@@ -13,7 +13,7 @@ Von Lehrkräften: Name, dienstliche E-Mail-Adresse, Passwort (nur als nicht umke
 
 Von Schülerinnen und Schülern bei Abstimmungen: nur die anonyme Antwort und eine zufällige Geräte-ID, keine Namen, keine IP-Adressen. Abstimmungsdaten werden 24 Stunden nach dem Schließen gelöscht.
 
-Beim Helfersystem (nur wenn die Lehrkraft es für Schülergeräte öffnet): Für die Dauer der Stunde liegen die Vornamen aus der Klassenliste bzw. die von den Gruppen selbst gewählten Gruppennamen und der jeweilige Arbeitsstand („arbeitet“, „braucht Hilfe“, „fertig“, „kann helfen“) auf dem Server. Wer den Code der Stunde kennt, sieht die Namen, aber nicht den Arbeitsstand der anderen. Geräte-IDs und IP-Adressen werden dabei nicht gespeichert. Namen und Arbeitsstände werden gelöscht, sobald die Lehrkraft das Helfersystem beendet, spätestens nach 4 Stunden.
+Beim Helfersystem (nur wenn die Lehrkraft es für Schülergeräte öffnet): Für die Dauer der Stunde liegen die Vornamen aus der Klassenliste bzw. die von den Gruppen selbst gewählten Gruppennamen und der jeweilige Arbeitsstand („arbeitet“, „braucht Hilfe“, „fertig“, „kann helfen“) auf dem Server. Wer den Code der Stunde kennt, sieht die Namen, aber nicht den Arbeitsstand der anderen. Damit jeder Name nur auf einem Gerät gewählt werden kann, wird zu jedem gewählten Namen ein verschlüsselter Fingerabdruck (HMAC-Hash) einer zufälligen Geräte-ID gespeichert; IP-Adressen werden nicht gespeichert. Namen, Arbeitsstände und Fingerabdrücke werden gelöscht, sobald die Lehrkraft das Helfersystem beendet, spätestens nach 4 Stunden.
 
 ## Rechtsgrundlage
 

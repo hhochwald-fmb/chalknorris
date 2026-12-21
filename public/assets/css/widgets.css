@@ -260,6 +260,9 @@
 .hs-work .hs-state { opacity: .55; }
 .hs-help.hs-tile { animation: hs-pulse 1.6s ease-in-out infinite; }
 @keyframes hs-pulse { 50% { box-shadow: 0 0 0 max(3px, 1cqmin) color-mix(in srgb, var(--hs) 35%, transparent); } }
+.hs-tile { position: relative; }
+.hs-device { position: absolute; top: .25em; right: .3em; display: inline-flex; align-items: center; gap: .1em; font-size: .45em; font-weight: 800; opacity: .75; }
+.hs-device .icon { width: 1.1em; height: 1.1em; }
 .is-renaming .hs-tile { outline: 2px dashed var(--w-accent); outline-offset: -5px; }
 .hs-compact { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6cqmin; overflow: auto; }
 .hs-col { display: flex; flex-direction: column; gap: 1cqmin; min-width: 0; }

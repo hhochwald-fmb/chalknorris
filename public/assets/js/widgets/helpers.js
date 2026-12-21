@@ -4,7 +4,7 @@
 // Ohne Sitzung bleibt alles im Browser der Tafel; mit Sitzung liegt nur Kachel → Status kurz auf dem Server.
 
 import { api } from '../core/api.js';
-import { el, icon, toast, promptDialog } from '../core/ui.js';
+import { el, icon, toast, promptDialog, confirmDialog } from '../core/ui.js';
 import { playSound } from '../core/sound.js';
 import { HELPER_STATUSES, bestGrid, nextStatus, statusInfo } from '../core/helper-status.js';
 import { classListField, namesFor, onClassListsChanged } from './common.js';
@@ -86,7 +86,12 @@ export default {
             if (!isOpen() || busy || !visible()) return;
             try {
                 const res = await api.get(`/api/helpers/${board.id}?since=${encodeURIComponent(board.version)}`);
-                if (!res.unchanged) { board = res; draw(); }
+                if (!res.unchanged) {
+                    const last = board.tiles;
+                    board = res;
+                    if (!isOpen()) adopt(last); // Sitzung serverseitig abgelaufen: Stand behalten
+                    draw();
+                }
             } catch {
                 // Netz kurz weg – nächster Takt
             }
@@ -100,7 +105,10 @@ export default {
 
         // ------------------------------------------------ Aktionen
         async function tap(t) {
-            if (renaming) { rename(t); return; }
+            if (renaming) {
+                if (cfg.mode === 'groups') rename(t); else releaseTile(t);
+                return;
+            }
             const status = nextStatus(t.status);
             if (isOpen()) {
                 t.status = status; // sofort zeigen, der Server bestätigt
@@ -123,6 +131,13 @@ export default {
             draw();
         }
 
+        /** Vornamen: Kachel für ein anderes iPad freigeben (falsches Kind getippt, Gerät gewechselt). */
+        async function releaseTile(t) {
+            if (!isOpen() || !t.devices) { toast(`„${t.label}“ ist auf keinem iPad gewählt.`); return; }
+            if (!await confirmDialog(`„${t.label}“ freigeben? Das iPad, auf dem der Name gewählt ist, muss dann neu wählen.`, { okLabel: 'Freigeben' })) return;
+            if (await call(`/api/helpers/${board.id}/release`, { tile: t.id })) draw();
+        }
+
         async function openSession() {
             if (!board) await ensure();
             if (!board) { toast('Keine Verbindung zum Server.', 'error'); return; }
@@ -134,11 +149,32 @@ export default {
         }
 
         async function closeSession() {
+            const last = board.tiles;
             if (await call(`/api/helpers/${board.id}/close`, {})) {
-                renaming = false;
-                local = new Map();
+                renaming = cfg.mode === 'groups' && renaming;
+                adopt(last);
                 draw();
             }
+        }
+
+        /**
+         * Letzten Stand der iPad-Sitzung an der Tafel weiterzeigen (nur im Browser; auf dem Server ist er gelöscht).
+         * Vornamen: Kacheln der Reihe nach den Namen der Liste zuordnen, Gruppen: gleiche Kennung g1 … gN.
+         */
+        function adopt(serverTiles) {
+            local = new Map();
+            const used = new Set();
+            for (const t of serverTiles ?? []) {
+                let id = t.id;
+                if (!id.startsWith('g')) {
+                    const i = names.findIndex((n, k) => n === t.label && !used.has(k));
+                    if (i < 0) continue;
+                    used.add(i);
+                    id = `l${i}`;
+                }
+                local.set(id, { status: t.status, name: t.name ?? null });
+            }
+            lastStatuses = null; // kein Klang beim Übernehmen
         }
 
         async function resetAll() {
@@ -177,8 +213,11 @@ export default {
             const label = t.name || t.label;
             const b = el('button', {
                 type: 'button', class: `hs-tile hs-${s.value} no-drag`,
-                'aria-label': `${label}: ${s.board}${renaming ? ' – Namen ändern' : ''}`,
-            }, el('span', { class: 'hs-name' }, label), el('span', { class: 'hs-state' }, icon(s.icon), el('span', {}, s.board)));
+                'aria-label': `${label}: ${s.board}${t.devices ? ' (auf iPad gewählt)' : ''}${renaming ? (cfg.mode === 'groups' ? ' – Namen ändern' : ' – freigeben') : ''}`,
+            },
+            el('span', { class: 'hs-name' }, label),
+            el('span', { class: 'hs-state' }, icon(s.icon), el('span', {}, s.board)),
+            t.devices ? el('span', { class: 'hs-device', title: 'Auf einem iPad gewählt' }, icon('tablet'), cfg.mode === 'groups' && t.devices > 1 ? String(t.devices) : null) : null);
             b.addEventListener('click', () => tap(t));
             return b;
         }
@@ -222,6 +261,7 @@ export default {
         }
 
         function drawControls() {
+            if (cfg.mode !== 'groups' && !isOpen()) renaming = false; // Freigeben gibt es nur mit iPads
             const items = [];
             if (isOpen()) {
                 items.push(btn('square', 'iPads beenden (löscht alle Angaben)', closeSession, 'w-btn-primary'));
@@ -233,6 +273,8 @@ export default {
             }
             if (cfg.mode === 'groups') {
                 items.push(btn('pencil', renaming ? 'Namen ändern beenden' : 'Gruppennamen ändern', () => { renaming = !renaming; draw(); }, renaming ? 'is-active' : ''));
+            } else if (isOpen()) {
+                items.push(btn('lock-open', renaming ? 'Freigeben beenden' : 'Namen für ein anderes iPad freigeben', () => { renaming = !renaming; draw(); }, renaming ? 'is-active' : ''));
             }
             items.push(btn('rotate-ccw', 'Alle auf „arbeitet“', resetAll));
             controls.replaceChildren(...items);
@@ -298,7 +340,7 @@ export default {
         { key: 'sound', label: 'Leiser Klang, wenn jemand Hilfe braucht', type: 'checkbox' },
         {
             type: 'hint',
-            text: 'An der Tafel: Kachel antippen schaltet weiter (arbeitet → braucht Hilfe → fertig → kann helfen). Mit „Für iPads öffnen“ beim Präsentieren wählen die Kinder per QR-Code ihren Namen und schalten selbst um. Wer den Code hat, sieht die Namen, aber nicht den Status der anderen. Beim Beenden, spätestens nach 4 Stunden, wird alles gelöscht.',
+            text: 'An der Tafel: Kachel antippen schaltet weiter (arbeitet → braucht Hilfe → fertig → kann helfen). Mit „Für iPads öffnen“ beim Präsentieren wählen die Kinder per QR-Code ihren Namen und schalten selbst um. Wer den Code hat, sieht die Namen, aber nicht den Status der anderen. Beim Beenden, spätestens nach 4 Stunden, wird auf dem Server alles gelöscht; an der Tafel bleibt der letzte Stand stehen.',
         },
     ],
 

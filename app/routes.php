@@ -158,6 +158,7 @@ return static function (Router $r): void {
     $r->post('/api/helpers/{id}/reset', [HelperApiController::class, 'reset'], $u);
     $r->post('/api/helpers/{id}/status', [HelperApiController::class, 'status'], $u);
     $r->post('/api/helpers/{id}/name', [HelperApiController::class, 'name'], $u);
+    $r->post('/api/helpers/{id}/release', [HelperApiController::class, 'release'], $u);
 
     // API: Medien und Klassenlisten
     $r->get('/api/media', [MediaApiController::class, 'index'], $u);

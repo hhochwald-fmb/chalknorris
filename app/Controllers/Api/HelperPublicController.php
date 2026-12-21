@@ -13,33 +13,48 @@ use ChalkNorris\Services\JoinCode;
 use ChalkNorris\Services\VoteLimiter;
 
 /**
- * Helfersystem auf Schülergeräten (ohne Konto). Die Geräte-ID dient nur der Drosselung und wird nicht gespeichert.
+ * Helfersystem auf Schülergeräten (ohne Konto). Die zufällige Geräte-ID ordnet ein Gerät seiner Kachel zu
+ * (gespeichert nur als HMAC-Hash je Sitzung) und dient der Drosselung.
  * Pflicht-Header X-CN-Device schützt wie beim Abstimmen vor Cross-Site-Formularen.
  */
 final class HelperPublicController
 {
     public function show(Request $req, string $code): Response
     {
-        $this->device($req);
-        $tile = $req->query['tile'] ?? null;
-        return Response::json(HelperService::publicView($this->board($code), is_string($tile) ? $tile : null));
+        $board = $this->board($code);
+        return Response::json(HelperService::publicView($board, HelperService::deviceHash((int) $board['id'], $this->device($req))));
     }
 
+    /**
+     * Eine Aktion je Anfrage: { claim: Kachel } wählen, { release: true } freigeben,
+     * { status } bzw. { name } für die eigene Kachel.
+     */
     public function update(Request $req, string $code): Response
     {
-        if (!VoteLimiter::allow($this->device($req), $req->ip())) {
+        $device = $this->device($req);
+        if (!VoteLimiter::allow($device, $req->ip())) {
             throw new HttpException(429, 'Zu viele Versuche. Warte kurz und versuch es dann noch einmal.');
         }
         $board = $this->board($code);
-        $tile = (string) $req->input('tile', '');
-        if ($req->input('status') !== null) {
-            HelperService::setStatus($board, $tile, (string) $req->input('status'));
-        }
-        if ($req->input('name') !== null) {
-            HelperService::setName($board, $tile, $req->input('name'));
+        $hash = HelperService::deviceHash((int) $board['id'], $device);
+        if ($req->input('claim') !== null) {
+            HelperService::claim($board, (string) $req->input('claim'), $hash);
+        } elseif ($req->input('release') !== null) {
+            HelperService::release($board, $hash);
+        } else {
+            $tile = HelperService::ownTile($board, $hash);
+            if ($tile === null) {
+                throw new HttpException(409, 'Wähle zuerst deinen Namen.');
+            }
+            if ($req->input('status') !== null) {
+                HelperService::setStatus($board, $tile, (string) $req->input('status'));
+            }
+            if ($req->input('name') !== null) {
+                HelperService::setName($board, $tile, $req->input('name'));
+            }
         }
         $board = Database::one('SELECT * FROM helper_boards WHERE id = ?', [$board['id']]);
-        return Response::json(HelperService::publicView($board, $tile));
+        return Response::json(HelperService::publicView($board, $hash));
     }
 
     private function board(string $code): array

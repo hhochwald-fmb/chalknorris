@@ -100,3 +100,6 @@
 .helper-state[aria-pressed="true"] { background: var(--hs); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--hs) 45%, transparent); }
 .helper-state:active { transform: scale(.97); }
 .helper-state:disabled { opacity: .6; }
+.helper-pick-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.helper-pick-btn small { font-size: .75rem; font-weight: 600; color: var(--muted); }
+.helper-pick-btn:disabled { opacity: .45; cursor: not-allowed; border-style: dashed; }

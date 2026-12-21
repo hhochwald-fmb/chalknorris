@@ -1,5 +1,6 @@
 // Helfersystem auf dem Schülergerät: einmal Namen bzw. Gruppe wählen, dann den eigenen Status umschalten.
-// Das Gerät merkt sich die Wahl im localStorage (nur auf diesem Gerät). Andere Status sind hier nie sichtbar.
+// Der Server merkt sich, welches Gerät welchen Namen gewählt hat (ein Name pro Gerät, bei Vornamen ein Gerät pro Name).
+// Andere Status sind hier nie sichtbar.
 
 import { el, icon } from '../core/ui.js';
 import { HELPER_STATUSES } from '../core/helper-status.js';
@@ -9,7 +10,6 @@ const NAME_MAX = 20;
 
 const main = document.querySelector('[data-role="main"]');
 const code = document.body.dataset.code;
-const storeKey = `cn.helper.${code}`;
 let lastKey = '';
 let timer = 0;
 let sending = false;
@@ -30,21 +30,8 @@ function deviceId() {
     }
 }
 
-function myTile() {
-    try { return localStorage.getItem(storeKey); } catch { return window.cnHelperTile ?? null; }
-}
-function setMyTile(id) {
-    try {
-        if (id) localStorage.setItem(storeKey, id); else localStorage.removeItem(storeKey);
-    } catch {
-        window.cnHelperTile = id;
-    }
-}
-
 async function call(method, body) {
-    const tile = myTile();
-    const url = `/api/helper/${code}${method === 'GET' && tile ? `?tile=${encodeURIComponent(tile)}` : ''}`;
-    const res = await fetch(url, {
+    const res = await fetch(`/api/helper/${code}`, {
         method,
         headers: { Accept: 'application/json', 'X-CN-Device': deviceId(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
         credentials: 'same-origin',
@@ -71,7 +58,6 @@ async function load() {
     } catch (err) {
         // Die Seite gibt es nur für gültige Helfer-Codes: 404/410 heißt, die Lehrkraft hat beendet
         if (err.status === 404 || err.status === 410) {
-            setMyTile(null);
             lastKey = '';
             message('circle-check', 'Beendet', 'Das Helfersystem ist beendet. Danke fürs Mitmachen!');
             return;
@@ -93,7 +79,6 @@ document.addEventListener('visibilitychange', () => {
 
 function render(data) {
     const groups = data.mode === 'groups';
-    if (data.mine === null && myTile()) setMyTile(null); // Kachel gibt es nicht mehr
     const key = JSON.stringify([data.mode, data.tiles, data.mine, editingName]);
     if (key === lastKey) return;
     if (main.contains(document.activeElement) && document.activeElement.matches('input')) return; // Eingabe nicht stören
@@ -107,15 +92,32 @@ function renderPicker(tiles, groups) {
         message('hourglass', 'Gleich geht’s los', 'Deine Lehrkraft trägt gerade die Namen ein.');
         return;
     }
+    const err = el('p', { class: 'vote-error', role: 'alert', hidden: '' });
     const list = el('div', { class: 'helper-pick' }, ...tiles.map((t) => {
-        const b = el('button', { type: 'button', class: 'helper-pick-btn' }, t.label);
-        b.addEventListener('click', () => { setMyTile(t.id); lastKey = ''; load(); });
+        const b = el('button', { type: 'button', class: 'helper-pick-btn', disabled: t.taken },
+            el('span', {}, t.label), t.taken ? el('small', {}, 'vergeben') : null);
+        b.addEventListener('click', async () => {
+            if (sending) return;
+            sending = true;
+            b.disabled = true;
+            try {
+                lastKey = '';
+                render(await call('POST', { claim: t.id }));
+            } catch (e) {
+                err.textContent = e.message;
+                err.hidden = false;
+                lastKey = '';
+                setTimeout(load, 1200);
+            } finally {
+                sending = false;
+            }
+        });
         return b;
     }));
     main.replaceChildren(el('div', { class: 'vote-card' },
         el('h1', {}, groups ? 'Welche Gruppe seid ihr?' : 'Wer bist du?'),
-        el('p', { class: 'vote-hint' }, groups ? 'Tippt auf eure Gruppe.' : 'Tipp auf deinen Namen. Das Gerät merkt sich das.'),
-        list));
+        el('p', { class: 'vote-hint' }, groups ? 'Tippt auf eure Gruppe.' : 'Tipp auf deinen Namen. Danach gehört er nur diesem Gerät.'),
+        err, list));
 }
 
 function renderStatus(mine, tiles, groups) {
@@ -129,7 +131,7 @@ function renderStatus(mine, tiles, groups) {
         err.hidden = true;
         button?.setAttribute('disabled', '');
         try {
-            const data = await call('POST', { tile: mine.id, ...payload });
+            const data = await call('POST', payload);
             editingName = false;
             lastKey = '';
             render(data);
@@ -144,7 +146,7 @@ function renderStatus(mine, tiles, groups) {
     };
 
     const change = el('button', { type: 'button', class: 'helper-link' }, groups ? 'Andere Gruppe wählen' : 'Nicht du? Anderen Namen wählen');
-    change.addEventListener('click', () => { setMyTile(null); editingName = false; lastKey = ''; load(); });
+    change.addEventListener('click', () => { editingName = false; send({ release: true }, change); });
     card.append(el('h1', { class: 'helper-who' }, label), change);
 
     // Gruppen: Namen geben (erst ohne Namen auffordern, später über „Namen ändern“)

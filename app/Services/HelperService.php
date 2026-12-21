@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace ChalkNorris\Services;
 
+use ChalkNorris\Core\Config;
 use ChalkNorris\Core\Database;
 use ChalkNorris\Core\HttpException;
 
@@ -11,9 +12,10 @@ use ChalkNorris\Core\HttpException;
  *
  * Ohne Sitzung läuft alles nur im Browser der Tafel. Erst „Für iPads öffnen“ legt die Kacheln hier ab;
  * Schülergeräte sehen nur die Kachel-Namen und ihren eigenen Status, nie die der anderen.
- * Beim Schließen – spätestens nach SESSION_HOURS – werden Kachel-Namen, Gruppennamen und alle Status gelöscht.
- * Gespeichert wird keine Geräte-ID und keine IP; jedes Gerät darf jede Kachel umschalten.
- * TODO(Entscheidung): Keine Bindung Gerät ↔ Kachel – einfacher bei geteilten iPads, Missbrauch sieht man an der Tafel.
+ * Ein Gerät wählt genau eine Kachel; bei Vornamen gehört jede Kachel höchstens einem Gerät (die Lehrkraft
+ * kann sie an der Tafel freigeben). Gruppen dürfen von mehreren Geräten gewählt werden.
+ * Gespeichert wird dafür nur ein HMAC-Hash der zufälligen Geräte-ID je Sitzung, keine IP.
+ * Beim Schließen – spätestens nach SESSION_HOURS – werden Kachel-Namen, Gruppennamen, Status und Zuordnungen gelöscht.
  */
 final class HelperService
 {
@@ -77,6 +79,7 @@ final class HelperService
         $code = $board['status'] === 'open' && $board['join_code'] ? $board['join_code'] : JoinCode::create();
         Database::transaction(static function () use ($board, $mode, $tiles, $code): void {
             Database::run('DELETE FROM helper_states WHERE board_id = ?', [$board['id']]);
+            Database::run('DELETE FROM helper_claims WHERE board_id = ?', [$board['id']]);
             Database::run(
                 "UPDATE helper_boards SET status = 'open', mode = ?, tiles = ?, join_code = ?, opened_at = NOW(), closed_at = NULL WHERE id = ?",
                 [$mode, json_encode($tiles, JSON_UNESCAPED_UNICODE), $code, $board['id']]
@@ -91,9 +94,11 @@ final class HelperService
         Database::transaction(static function () use ($board, $mode, $tiles): void {
             Database::run('UPDATE helper_boards SET mode = ?, tiles = ? WHERE id = ?', [$mode, json_encode($tiles, JSON_UNESCAPED_UNICODE), $board['id']]);
             $ids = array_column($tiles, 'id');
-            foreach (Database::all('SELECT tile_id FROM helper_states WHERE board_id = ?', [$board['id']]) as $row) {
-                if (!in_array($row['tile_id'], $ids, true)) {
-                    Database::run('DELETE FROM helper_states WHERE board_id = ? AND tile_id = ?', [$board['id'], $row['tile_id']]);
+            foreach (['helper_states', 'helper_claims'] as $table) {
+                foreach (Database::all("SELECT DISTINCT tile_id FROM $table WHERE board_id = ?", [$board['id']]) as $row) {
+                    if (!in_array($row['tile_id'], $ids, true)) {
+                        Database::run("DELETE FROM $table WHERE board_id = ? AND tile_id = ?", [$board['id'], $row['tile_id']]);
+                    }
                 }
             }
         });
@@ -104,6 +109,7 @@ final class HelperService
     {
         Database::transaction(static function () use ($board): void {
             Database::run('DELETE FROM helper_states WHERE board_id = ?', [$board['id']]);
+            Database::run('DELETE FROM helper_claims WHERE board_id = ?', [$board['id']]);
             Database::run(
                 "UPDATE helper_boards SET status = 'closed', tiles = '[]', join_code = NULL, closed_at = NOW() WHERE id = ?",
                 [$board['id']]
@@ -153,6 +159,71 @@ final class HelperService
         return $value;
     }
 
+    // ---------------------------------------------------------------- Geräte ↔ Kacheln
+
+    /** Gerätekennung → Hash je Sitzung (gleiches Gerät, andere Tafel = anderer Hash). */
+    public static function deviceHash(int $boardId, string $deviceKey): string
+    {
+        return hash_hmac('sha256', 'helper:' . $boardId . ':' . $deviceKey, (string) Config::get('app_secret'));
+    }
+
+    /** Kachel des Geräts oder null. */
+    public static function ownTile(array $board, string $deviceHash): ?string
+    {
+        $t = Database::value('SELECT tile_id FROM helper_claims WHERE board_id = ? AND device_hash = ?', [$board['id'], $deviceHash]);
+        return is_string($t) ? $t : null;
+    }
+
+    /**
+     * Gerät wählt eine Kachel (eine frühere Wahl dieses Geräts wird ersetzt).
+     * Vornamen: schon von einem anderen Gerät gewählt → 409. Die Sperre auf die Tafel-Zeile verhindert,
+     * dass zwei Geräte gleichzeitig denselben Namen bekommen.
+     */
+    public static function claim(array $board, string $tileId, string $deviceHash): void
+    {
+        self::requireTile($board, $tileId);
+        Database::transaction(static function () use ($board, $tileId, $deviceHash): void {
+            Database::value('SELECT id FROM helper_boards WHERE id = ? FOR UPDATE', [$board['id']]);
+            if ($board['mode'] === 'names') {
+                $other = Database::value(
+                    'SELECT 1 FROM helper_claims WHERE board_id = ? AND tile_id = ? AND device_hash <> ?',
+                    [$board['id'], $tileId, $deviceHash]
+                );
+                if ($other !== null) {
+                    throw new HttpException(409, 'Dieser Name ist schon auf einem anderen Gerät gewählt. Frag deine Lehrkraft, wenn das nicht stimmt.');
+                }
+            }
+            Database::run(
+                'INSERT INTO helper_claims (board_id, device_hash, tile_id) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE tile_id = VALUES(tile_id), created_at = NOW()',
+                [$board['id'], $deviceHash, $tileId]
+            );
+        });
+    }
+
+    /** Gerät gibt seine Kachel frei („Nicht du?“). */
+    public static function release(array $board, string $deviceHash): void
+    {
+        Database::run('DELETE FROM helper_claims WHERE board_id = ? AND device_hash = ?', [$board['id'], $deviceHash]);
+    }
+
+    /** Lehrkraft gibt eine Kachel an der Tafel frei (falsches Kind, anderes iPad). */
+    public static function releaseTile(array $board, string $tileId): void
+    {
+        self::requireTile($board, $tileId);
+        Database::run('DELETE FROM helper_claims WHERE board_id = ? AND tile_id = ?', [$board['id'], $tileId]);
+    }
+
+    /** @return array<string,int> Kachel → Anzahl Geräte */
+    private static function claims(array $board): array
+    {
+        $out = [];
+        foreach (Database::all('SELECT tile_id, COUNT(*) AS n FROM helper_claims WHERE board_id = ? GROUP BY tile_id', [$board['id']]) as $r) {
+            $out[$r['tile_id']] = (int) $r['n'];
+        }
+        return $out;
+    }
+
     /** Alle wieder auf „arbeitet“ (Gruppennamen bleiben). */
     public static function reset(array $board): void
     {
@@ -183,11 +254,13 @@ final class HelperService
     public static function state(array $board): array
     {
         $states = self::states($board);
+        $claims = self::claims($board);
         $tiles = array_map(static fn (array $t) => [
             'id' => $t['id'],
             'label' => $t['label'],
             'name' => $states[$t['id']]['name'] ?? null,
             'status' => $states[$t['id']]['status'] ?? 'work',
+            'devices' => $claims[$t['id']] ?? 0,
         ], self::tileList($board));
         return [
             'id' => (int) $board['id'],
@@ -195,30 +268,41 @@ final class HelperService
             'mode' => $board['mode'],
             'code' => $board['status'] === 'open' ? $board['join_code'] : null,
             'tiles' => $tiles,
-            'version' => self::version($board, $states),
+            'version' => self::version($board, $states, $claims),
         ];
     }
 
-    /** Stand für ein Schülergerät: Kachel-Namen und nur der eigene Status. */
-    public static function publicView(array $board, ?string $tileId): array
+    /**
+     * Stand für ein Schülergerät: Kachel-Namen, bei Vornamen „vergeben“ (von einem anderen Gerät gewählt),
+     * und nur der eigene Status.
+     */
+    public static function publicView(array $board, string $deviceHash): array
     {
         if ($board['status'] !== 'open') {
             return ['status' => $board['status'], 'mode' => $board['mode'], 'tiles' => [], 'mine' => null];
         }
         $states = self::states($board);
-        $tiles = array_map(static fn (array $t) => ['id' => $t['id'], 'label' => $states[$t['id']]['name'] ?? $t['label']], self::tileList($board));
+        $own = self::ownTile($board, $deviceHash);
+        $claims = $board['mode'] === 'names' ? self::claims($board) : [];
+        $tiles = array_map(static fn (array $t) => [
+            'id' => $t['id'],
+            'label' => $states[$t['id']]['name'] ?? $t['label'],
+            'taken' => $t['id'] !== $own && ($claims[$t['id']] ?? 0) > 0,
+        ], self::tileList($board));
         $mine = null;
-        if ($tileId !== null && in_array($tileId, array_column($tiles, 'id'), true)) {
-            $mine = ['id' => $tileId, 'status' => $states[$tileId]['status'] ?? 'work', 'name' => $states[$tileId]['name'] ?? null];
+        if ($own !== null && in_array($own, array_column($tiles, 'id'), true)) {
+            $mine = ['id' => $own, 'status' => $states[$own]['status'] ?? 'work', 'name' => $states[$own]['name'] ?? null];
         }
         return ['status' => 'open', 'mode' => $board['mode'], 'tiles' => $tiles, 'mine' => $mine];
     }
 
-    public static function version(array $board, ?array $states = null): string
+    public static function version(array $board, ?array $states = null, ?array $claims = null): string
     {
         $states ??= self::states($board);
+        $claims ??= self::claims($board);
         ksort($states);
-        return substr(hash('sha256', json_encode([$board['status'], $board['join_code'], $board['mode'], $board['tiles'], $states])), 0, 16);
+        ksort($claims);
+        return substr(hash('sha256', json_encode([$board['status'], $board['join_code'], $board['mode'], $board['tiles'], $states, $claims])), 0, 16);
     }
 
     // ---------------------------------------------------------------- Hilfen

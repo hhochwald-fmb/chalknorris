@@ -79,11 +79,13 @@ final class HelperTest extends DatabaseTestCase
         $this->assertSame(['help', 'done', 'work'], array_column($state['tiles'], 'status'));
 
         // Schülergerät sieht nur Namen und den eigenen Status
-        $pub = HelperService::publicView($b, $tiles[1]['id']);
+        $dev = HelperService::deviceHash((int) $b['id'], 'geraet-ben-123456');
+        HelperService::claim($b, $tiles[1]['id'], $dev);
+        $pub = HelperService::publicView($b, $dev);
         $this->assertSame(['Anna', 'Ben', 'Cem'], array_column($pub['tiles'], 'label'));
         $this->assertArrayNotHasKey('status', $pub['tiles'][0]);
         $this->assertSame('done', $pub['mine']['status']);
-        $this->assertNull(HelperService::publicView($b, 'gibtsnicht')['mine']);
+        $this->assertNull(HelperService::publicView($b, HelperService::deviceHash((int) $b['id'], 'anderes-geraet-1234'))['mine']);
 
         $this->expectStatus(422, fn () => HelperService::setStatus($b, $tiles[0]['id'], 'party'));
         $this->expectStatus(404, fn () => HelperService::setStatus($b, 'gibtsnicht', 'help'));
@@ -97,6 +99,7 @@ final class HelperTest extends DatabaseTestCase
         $this->assertSame('[]', $b['tiles']);
         $this->assertNull($b['join_code']);
         $this->assertSame(0, (int) Database::value('SELECT COUNT(*) FROM helper_states'));
+        $this->assertSame(0, (int) Database::value('SELECT COUNT(*) FROM helper_claims'));
         $this->expectStatus(409, fn () => HelperService::setStatus($b, $tiles[0]['id'], 'help'));
     }
 
@@ -138,7 +141,9 @@ final class HelperTest extends DatabaseTestCase
         $this->assertSame(20, mb_strlen((string) HelperService::setName($b, 'g2', str_repeat('Ä', 30))));
         $this->expectStatus(422, fn () => HelperService::setName($b, 'g3', 'Die Blödmänner'));
         $this->assertNull(HelperService::setName($b, 'g2', '   '), 'leer = wieder Gruppe 2');
-        $pub = HelperService::publicView($b, 'g1');
+        $dev = HelperService::deviceHash((int) $b['id'], 'geraet-gruppe-12345');
+        HelperService::claim($b, 'g1', $dev);
+        $pub = HelperService::publicView($b, $dev);
         $this->assertSame(['Die Forscher', 'Gruppe 2', 'Gruppe 3'], array_column($pub['tiles'], 'label'));
         $this->assertSame('Die Forscher', $pub['mine']['name']);
 
@@ -234,13 +239,74 @@ final class HelperTest extends DatabaseTestCase
         $this->expectStatus(400, fn () => $ctl->show(new Request('GET', '/x', [], [], [], []), $code));
         $this->expectStatus(404, fn () => $ctl->show(new Request('GET', '/x', [], [], $dev, []), '999999'));
 
-        $res = $ctl->update(new Request('POST', '/x', [], ['tile' => $tiles[1]['id'], 'status' => 'helper'], $dev, []), $code);
+        // Status erst nach der Wahl eines Namens
+        $this->expectStatus(409, fn () => $ctl->update(new Request('POST', '/x', [], ['status' => 'help'], $dev, []), $code));
+        $ctl->update(new Request('POST', '/x', [], ['claim' => $tiles[1]['id']], $dev, []), $code);
+        // Status gilt immer der eigenen Kachel, auch wenn eine fremde mitgeschickt wird
+        $res = $ctl->update(new Request('POST', '/x', [], ['tile' => $tiles[0]['id'], 'status' => 'helper'], $dev, []), $code);
         $data = json_decode($res->body, true);
+        $this->assertSame($tiles[1]['id'], $data['mine']['id']);
         $this->assertSame('helper', $data['mine']['status']);
-        $this->assertSame('helper', HelperService::state($this->fresh($b))['tiles'][1]['status']);
+        $this->assertSame(['work', 'helper'], array_column(HelperService::state($this->fresh($b))['tiles'], 'status'));
 
         HelperService::close($this->fresh($b));
         $this->expectStatus(404, fn () => $ctl->show(new Request('GET', '/x', [], [], $dev, []), $code));
         unset($_SESSION['vote_device']);
+    }
+
+    public function testOneNamePerDeviceAndOneDevicePerName(): void
+    {
+        $b = $this->board();
+        $tiles = HelperService::tiles('names', ['Anna', 'Ben'], null);
+        HelperService::open($b, 'names', $tiles);
+        $b = $this->fresh($b);
+        [$anna, $ben] = array_column($tiles, 'id');
+        $d1 = HelperService::deviceHash((int) $b['id'], 'ipad-eins-1234567');
+        $d2 = HelperService::deviceHash((int) $b['id'], 'ipad-zwei-1234567');
+
+        HelperService::claim($b, $anna, $d1);
+        HelperService::claim($b, $anna, $d1); // erneut: kein Fehler
+        $this->expectStatus(409, fn () => HelperService::claim($b, $anna, $d2));
+        $pub = HelperService::publicView($b, $d2);
+        $this->assertSame([true, false], array_column($pub['tiles'], 'taken'), 'Anna für iPad 2 vergeben');
+        $this->assertSame([false, false], array_column(HelperService::publicView($b, $d1)['tiles'], 'taken'), 'eigener Name nicht „vergeben“');
+
+        // Gerät wechselt den Namen: der alte wird frei
+        HelperService::claim($b, $ben, $d1);
+        $this->assertSame($ben, HelperService::ownTile($b, $d1));
+        HelperService::claim($b, $anna, $d2);
+        $this->assertSame([1, 1], array_column(HelperService::state($b)['tiles'], 'devices'));
+
+        // Lehrkraft gibt Ben frei, Gerät gibt Anna frei
+        HelperService::releaseTile($b, $ben);
+        $this->assertNull(HelperService::ownTile($b, $d1));
+        HelperService::release($b, $d2);
+        $this->assertSame(0, (int) Database::value('SELECT COUNT(*) FROM helper_claims'));
+        // Gespeichert ist nur der Hash, nicht die Geräte-ID
+        HelperService::claim($b, $anna, $d1);
+        $this->assertSame($d1, Database::value('SELECT device_hash FROM helper_claims'));
+        $this->assertStringNotContainsString('ipad-eins', (string) Database::value('SELECT device_hash FROM helper_claims'));
+    }
+
+    public function testGroupsAllowSeveralDevices(): void
+    {
+        $b = $this->board();
+        HelperService::open($b, 'groups', HelperService::tiles('groups', null, 2));
+        $b = $this->fresh($b);
+        foreach (['a', 'b', 'c'] as $k) {
+            HelperService::claim($b, 'g1', HelperService::deviceHash((int) $b['id'], "geraet-$k-123456789"));
+        }
+        $this->assertSame([3, 0], array_column(HelperService::state($b)['tiles'], 'devices'));
+        $this->assertSame([false, false], array_column(HelperService::publicView($b, 'x')['tiles'], 'taken'));
+    }
+
+    public function testCleanupRemovesClaims(): void
+    {
+        $b = $this->board();
+        HelperService::open($b, 'names', HelperService::tiles('names', ['Anna'], null));
+        $b = $this->fresh($b);
+        HelperService::claim($b, HelperService::tileList($b)[0]['id'], HelperService::deviceHash((int) $b['id'], 'geraet-123456789'));
+        Database::run('UPDATE helper_boards SET opened_at = NOW() - INTERVAL 5 HOUR WHERE id = ?', [$b['id']]);
+        $this->assertSame(1, Maintenance::cleanup()['Helfersystem: Gerätezuordnungen']);
     }
 }

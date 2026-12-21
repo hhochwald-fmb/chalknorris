@@ -295,6 +295,7 @@ Das Schema hat 16 Tabellen; der Inhalt eines Screens (Widgets mit Position und E
 | `poll_votes` | id, poll\_id, question\_index, device\_hash, answer JSON, created\_at (24 h nach Schließen gelöscht) |
 | `helper_boards` | id, screen\_id, widget\_uid, mode (`names`/`groups`), tiles JSON (nur während offener Sitzung), status, join\_code (eindeutig zusammen mit `polls`), opened\_at, closed\_at |
 | `helper_states` | board\_id, tile\_id, status, name (Gruppenname), changed\_at (beim Beenden, spätestens nach 4 h gelöscht) |
+| `helper_claims` | board\_id, device\_hash (HMAC je Sitzung), tile\_id – welches Gerät welchen Namen gewählt hat (ebenso gelöscht) |
 | `templates`, `settings`, `audit_log` | Vorlagen (verweisen auf Deck), Schlüssel-Wert-Einstellungen, Admin-Aktionen (wer, was, wann) |
 
 Todo-Schritte liegen relational statt im Screen-JSON, weil die Ablaufsteuerung sie direkt abfragt und Dauern auswertet. Migrationen als nummerierte SQL-Dateien plus `bin/migrate.php`.
@@ -311,7 +312,7 @@ Todo-Schritte liegen relational statt im Screen-JSON, weil die Ablaufsteuerung s
 
 ## Sicherheit und DSGVO-Umsetzung
 
-Die App verarbeitet nur Namen und Dienst-Mails der Lehrkräfte sowie optional Vornamen in Klassenlisten; Schülergeräte hinterlassen bei Abstimmungen nur anonyme Stimmen, die nach 24 h gelöscht werden. Ausnahme Helfersystem (nur nach „Für iPads öffnen“): Vornamen bzw. Gruppennamen und der Arbeitsstand liegen während der Sitzung auf dem Server; Schülergeräte sehen die Namen, nie den Status der anderen; keine Geräte-IDs oder IPs gespeichert; Löschung beim Beenden, spätestens nach 4 h.
+Die App verarbeitet nur Namen und Dienst-Mails der Lehrkräfte sowie optional Vornamen in Klassenlisten; Schülergeräte hinterlassen bei Abstimmungen nur anonyme Stimmen, die nach 24 h gelöscht werden. Ausnahme Helfersystem (nur nach „Für iPads öffnen“): Vornamen bzw. Gruppennamen und der Arbeitsstand liegen während der Sitzung auf dem Server; Schülergeräte sehen die Namen, nie den Status der anderen; ein Name pro Gerät und (bei Vornamen) ein Gerät pro Name über einen HMAC-Hash der Geräte-ID je Sitzung, keine IPs; Löschung beim Beenden, spätestens nach 4 h.
 
 **Sicherheit**
 

@@ -67,6 +67,13 @@ final class HelperApiController
         return $this->fresh($id);
     }
 
+    /** Kachel für ein anderes Gerät freigeben. */
+    public function release(Request $req, string $id): Response
+    {
+        HelperService::releaseTile(Access::helper((int) $id), (string) $req->input('tile', ''));
+        return $this->fresh($id);
+    }
+
     /** @return array{0:string,1:list<array{id:string,label:string}>} */
     private function parseTiles(Request $req): array
     {
