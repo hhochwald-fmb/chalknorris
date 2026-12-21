@@ -25,7 +25,7 @@ ChalkNorris läuft auf einem Server von [Hoster, Anschrift] in Deutschland. Mit 
 
 Es werden nur technisch notwendige Cookies gesetzt (Anmeldung, Schutz vor Fälschung von Anfragen). Es werden keine Schriften oder Skripte Dritter und kein Tracking eingesetzt.
 
-[Nur falls unter „Videos per Link“ freigegeben:] Lehrkräfte können Videos von YouTube (youtube-nocookie.com), Vimeo oder anderen Videoservern einbinden. Diese werden erst geladen, wenn die Lehrkraft am Präsentationsgerät auf Abspielen tippt. Dann erhält der jeweilige Anbieter die IP-Adresse und technische Angaben dieses Geräts. Geräte von Schülerinnen und Schülern sind nicht beteiligt.
+[Nur falls unter „Videos per Link“ freigegeben:] Lehrkräfte können Videos von YouTube (youtube-nocookie.com), Vimeo oder anderen Videoservern einbinden. Diese werden erst geladen, wenn die Lehrkraft am Präsentationsgerät auf Abspielen tippt oder – falls sie „automatisch starten“ gewählt hat – wenn der Screen mit dem Video beim Präsentieren erscheint. Dann erhält der jeweilige Anbieter die IP-Adresse und technische Angaben dieses Geräts. Geräte von Schülerinnen und Schülern sind nicht beteiligt.
 
 [Nur falls „HTML-Dateien dürfen Bibliotheken aus dem Internet nachladen“ eingeschaltet ist:] Von Lehrkräften hochgeladene HTML-Dateien können beim Anzeigen Programmbibliotheken von externen Servern (z. B. cdnjs.cloudflare.com, cdn.jsdelivr.net) laden. Diese erhalten dabei die IP-Adresse und technische Angaben des Präsentationsgeräts.
 

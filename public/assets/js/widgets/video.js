@@ -1,6 +1,7 @@
 // Video: eigene Datei aus der Mediathek oder ein Link.
 // Links: YouTube (youtube-nocookie) und Vimeo (dnt) – nur wenn der Admin sie erlaubt, und erst nach einem
 // Klick auf den Platzhalter (vorher keine Verbindung zum Anbieter, auch keine Vorschaubilder).
+// Ausnahme: Mit „automatisch starten“ lädt das Portal ohne Klick, sobald der Screen beim Präsentieren erscheint.
 // Direktlinks (MP4/WebM) von freigegebenen eigenen Servern wie Clipo spielen im eigenen Player.
 
 import { el, icon } from '../core/ui.js';
@@ -53,6 +54,11 @@ export function parseVideoLink(value) {
     return { error: allowed.length ? `Von dieser Seite können keine Videos abgespielt werden. Möglich: ${allowed.join(', ')}.` : 'Videos per Link sind auf diesem Server nicht freigegeben – lade die Datei hoch oder frag die Administration.' };
 }
 
+/** Spielt im eigenen Player (Datei oder Direktlink)? */
+const ownPlayer = (c) => c.source !== 'link' || parseVideoLink(c.url).kind === 'direct';
+const isPortal = (c) => c.source === 'link' && ['youtube', 'vimeo'].includes(parseVideoLink(c.url).kind);
+const playable = (c) => ownPlayer(c) || isPortal(c);
+
 export default {
     type: 'video',
     label: 'Video',
@@ -66,6 +72,8 @@ export default {
         body.append(wrap);
         let video = null;
         let shown = ''; // Schlüssel des aktuell aufgebauten Inhalts
+        let portal = null; // YouTube-/Vimeo-Link, solange der Platzhalter steht
+        const isActive = () => !ctx.editing && !!body.closest('.is-active');
 
         async function choose() {
             const m = await pickMedia({ type: 'video', title: 'Video auswählen' });
@@ -95,30 +103,38 @@ export default {
             video.loop = !!cfg.loop;
             video.muted = !!cfg.muted;
             video.style.objectFit = cfg.fit === 'cover' ? 'cover' : 'contain';
-            if (!ctx.editing && cfg.autoplay && video.paused && body.closest('.is-active') && video.preload !== 'none') video.play().catch(() => {});
+            if (cfg.autoplay && video.paused && isActive() && video.preload !== 'none') video.play().catch(() => {});
+        }
+
+        /** YouTube/Vimeo laden und abspielen (ersetzt den Platzhalter). */
+        function openFrame(link) {
+            portal = null;
+            // Ton aus: Portale kennen dafür eigene Parameter; stumm klappt der automatische Start überall
+            const mute = cfg.muted ? (link.kind === 'youtube' ? '&mute=1' : '&muted=1') : '';
+            const frame = el('iframe', {
+                class: 'video-frame', src: link.src + mute, title: cfg.title || `${link.label}-Video`,
+                allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media',
+                allowfullscreen: true,
+                // YouTube verlangt einen Referrer (nur die Herkunft, keine Pfade)
+                referrerpolicy: 'strict-origin-when-cross-origin',
+                sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
+            });
+            wrap.replaceChildren(frame);
+            addFsButton();
         }
 
         /** Platzhalter für YouTube/Vimeo – lädt das Portal erst beim Klick. */
         function placeholder(link) {
             video = null;
             if (max) { max.shrink(); max.button.hidden = true; }
+            const editHint = cfg.autoplay ? 'Startet beim Präsentieren automatisch' : 'Wird beim Präsentieren per Klick geladen';
             const btn = el('button', { type: 'button', class: 'video-gate no-drag', disabled: ctx.editing },
                 el('span', { class: 'video-gate-play' }, icon('play')),
                 el('span', { class: 'video-gate-title' }, cfg.title || `${link.label}-Video`),
-                el('span', { class: 'video-gate-hint' }, ctx.editing ? 'Wird beim Präsentieren per Klick geladen' : `Abspielen lädt das Video von ${link.kind === 'youtube' ? 'youtube-nocookie.com' : 'vimeo.com'}`));
-            btn.addEventListener('click', () => {
-                const frame = el('iframe', {
-                    class: 'video-frame', src: link.src, title: cfg.title || `${link.label}-Video`,
-                    allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media',
-                    allowfullscreen: true,
-                    // YouTube verlangt einen Referrer (nur die Herkunft, keine Pfade)
-                    referrerpolicy: 'strict-origin-when-cross-origin',
-                    sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
-                });
-                wrap.replaceChildren(frame);
-                addFsButton();
-            });
+                el('span', { class: 'video-gate-hint' }, ctx.editing ? editHint : `Abspielen lädt das Video von ${link.kind === 'youtube' ? 'youtube-nocookie.com' : 'vimeo.com'}`));
+            btn.addEventListener('click', () => openFrame(link));
             wrap.replaceChildren(btn);
+            portal = link; // automatischer Start nur über enter(), nie beim Verlassen des Screens
         }
 
         // ---- Groß/Vollbild (siehe maximizer): Leertaste pausiert eigene Videos, solange es groß ist
@@ -139,13 +155,14 @@ export default {
         }
 
         function draw(force = false) {
+            portal = null;
             if (cfg.source === 'link') {
                 if (!cfg.url) { shown = ''; message(ctx.editing ? 'Link in den Einstellungen eintragen' : 'Kein Video'); return; }
                 const link = parseVideoLink(cfg.url);
-                const key = `link|${cfg.url}|${cfg.title}`;
+                const key = `link|${cfg.url}|${cfg.title}|${cfg.autoplay}|${cfg.muted}`;
                 if (link.error) { shown = ''; message(link.error); return; }
                 if (link.kind === 'direct') { shown = key; player(link.src, link.lazy); return; }
-                if (shown === key && !force) return; // laufendes Portal-Video nicht neu laden
+                if (shown === key && !force) { portal = wrap.querySelector('iframe') ? null : link; return; } // laufendes Portal-Video nicht neu laden
                 shown = key;
                 placeholder(link);
                 return;
@@ -166,6 +183,12 @@ export default {
         draw();
         return {
             update(c) { cfg = c; draw(); },
+            /** Screen erscheint beim Präsentieren (auch vorab aufgebaute Screens): automatisch starten. */
+            enter() {
+                if (ctx.editing || !cfg.autoplay) return;
+                if (portal) openFrame(portal);
+                else if (video?.paused) video.play().catch(() => {});
+            },
             destroy() {
                 max.destroy();
                 video?.pause();
@@ -197,10 +220,15 @@ export default {
                     ? `Freigegeben: ${names.join(', ')}. YouTube und Vimeo werden erst geladen, wenn du beim Präsentieren auf den Platzhalter tippst. Direktlinks (z. B. aus Clipo) spielen im eigenen Player.`
                     : 'Videos per Link sind auf diesem Server noch nicht freigegeben (Administration → Einstellungen → Videos per Link).',
             },
-            { key: 'fit', label: 'Bild', type: 'segmented', options: [{ value: 'contain', label: 'Ganz zeigen' }, { value: 'cover', label: 'Ausfüllen' }], showIf: (c) => c.source !== 'link' || parseVideoLink(c.url).kind === 'direct' },
-            { key: 'autoplay', label: 'Beim Präsentieren automatisch starten', type: 'checkbox', showIf: (c) => c.source !== 'link' || parseVideoLink(c.url).kind === 'direct' },
-            { key: 'muted', label: 'Ton aus', type: 'checkbox', hint: 'Automatischer Start klappt in vielen Browsern nur ohne Ton.', showIf: (c) => c.source !== 'link' || parseVideoLink(c.url).kind === 'direct' },
-            { key: 'loop', label: 'In Schleife abspielen', type: 'checkbox', showIf: (c) => c.source !== 'link' || parseVideoLink(c.url).kind === 'direct' },
+            { key: 'fit', label: 'Bild', type: 'segmented', options: [{ value: 'contain', label: 'Ganz zeigen' }, { value: 'cover', label: 'Ausfüllen' }], showIf: ownPlayer },
+            { key: 'autoplay', label: 'Beim Präsentieren automatisch starten, wenn der Screen erscheint', type: 'checkbox', showIf: playable },
+            {
+                type: 'hint', showIf: (c) => c.autoplay && isPortal(c),
+                text: 'YouTube bzw. Vimeo wird dann ohne Klick geladen, sobald der Screen erscheint (Verbindung zu youtube-nocookie.com bzw. vimeo.com).',
+            },
+            { key: 'muted', label: 'Ton aus', type: 'checkbox', showIf: playable },
+            { type: 'hint', text: 'Automatischer Start klappt in manchen Browsern (z. B. Safari auf dem iPad) nur mit „Ton aus“.', showIf: (c) => c.autoplay && !c.muted },
+            { key: 'loop', label: 'In Schleife abspielen', type: 'checkbox', showIf: ownPlayer },
         ];
     },
 
