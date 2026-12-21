@@ -1,6 +1,7 @@
 // Helfersystem: Kacheln für jedes Kind (Vornamen) oder jede Gruppe mit Status
 // „arbeitet / braucht Hilfe / fertig / kann helfen“. Antippen an der Tafel schaltet weiter.
-// „Für iPads öffnen“ zeigt QR-Code und Code (/v/123456): Dann schalten die Kinder ihren Status selbst um.
+// Optional (Einstellung „devices“, Standard aus): „Für iPads öffnen“ zeigt QR-Code und Code (/v/123456),
+// dann schalten die Kinder ihren Status selbst um.
 // Ohne Sitzung bleibt alles im Browser der Tafel; mit Sitzung liegt nur Kachel → Status kurz auf dem Server.
 
 import { api } from '../core/api.js';
@@ -21,7 +22,7 @@ export default {
     label: 'Helfersystem',
     icon: 'hand-helping',
     size: { w: 56, h: 60 },
-    defaults: () => ({ mode: 'names', listId: null, names: '', groupCount: 6, sound: true }),
+    defaults: () => ({ mode: 'names', listId: null, names: '', groupCount: 6, sound: true, devices: false }),
 
     render(body, config, ctx) {
         let cfg = config;
@@ -269,7 +270,7 @@ export default {
                 items.push(joinShown
                     ? btn('eye-off', 'QR-Code ausblenden', () => { joinShown = false; draw(); }, '', 'QR-Code ausblenden (iPads bleiben verbunden)')
                     : btn('qr-code', 'QR-Code zeigen', () => { joinShown = true; draw(); }));
-            } else if (live()) {
+            } else if (live() && cfg.devices) {
                 items.push(btn('qr-code', 'Für iPads öffnen', openSession, 'w-btn-primary'));
             }
             if (cfg.mode === 'groups') {
@@ -342,10 +343,13 @@ export default {
         { key: 'groupCount', label: 'Anzahl Gruppen', type: 'number', min: 2, max: MAX_GROUPS, showIf: (c) => c.mode === 'groups' },
         { type: 'hint', showIf: (c) => c.mode === 'groups', text: 'Die Gruppen geben sich am iPad selbst einen Namen (höchstens 20 Zeichen). An der Tafel änderst du ihn mit dem Stift-Knopf.' },
         { key: 'sound', label: 'Leiser Klang, wenn jemand Hilfe braucht', type: 'checkbox' },
+        { type: 'hint', text: 'An der Tafel: Kachel antippen schaltet weiter (arbeitet → braucht Hilfe → fertig → kann helfen).' },
+        { key: 'devices', label: 'Schüler-iPads erlauben (Knopf „Für iPads öffnen“)', type: 'checkbox' },
         {
-            type: 'hint',
-            text: 'An der Tafel: Kachel antippen schaltet weiter (arbeitet → braucht Hilfe → fertig → kann helfen). Mit „Für iPads öffnen“ beim Präsentieren wählen die Kinder per QR-Code ihren Namen und schalten selbst um. Wer den Code hat, sieht die Namen, aber nicht den Status der anderen. Beim Beenden, spätestens nach 4 Stunden, wird auf dem Server alles gelöscht; an der Tafel bleibt der letzte Stand stehen.',
+            type: 'hint', showIf: (c) => !!c.devices,
+            text: 'Beim Präsentieren zeigt „Für iPads öffnen“ einen QR-Code. Die Kinder wählen ihren Namen (ein Name pro iPad) und schalten selbst um. Wer den Code hat, sieht die Namen, aber nicht den Status der anderen. Beim Beenden, spätestens nach 4 Stunden, wird auf dem Server alles gelöscht; an der Tafel bleibt der letzte Stand stehen.',
         },
+        { type: 'hint', showIf: (c) => !c.devices, text: 'Ohne Schüler-iPads bleibt alles im Browser der Tafel; es wird nichts an den Server geschickt.' },
     ],
 
     thumb(c, r, config) {

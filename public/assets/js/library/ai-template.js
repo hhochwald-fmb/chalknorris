@@ -92,7 +92,7 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - clock: { "mode": "digital|analog" }
 - qr: { "text": "<Link, den die Lehrkraft im Entwurf nennt>", "label": "Arbeitsblatt" }
 - randomname: { "names": "" }   (immer leer lassen – die Lehrkraft wählt später ihre Klassenliste, keine Schülernamen)
-- helpers: { "mode": "names|groups", "names": "", "groupCount": 6 }   (Helfersystem: Kacheln für jedes Kind oder jede Gruppe mit Status „arbeitet / braucht Hilfe / fertig / kann helfen“, umschaltbar an der Tafel oder per iPad; gut für Arbeits- und Übungsphasen; "names" immer leer lassen – die Lehrkraft wählt ihre Klassenliste; Größe etwa w 56, h 60)
+- helpers: { "mode": "names|groups", "names": "", "groupCount": 6, "devices": false }   (Helfersystem: Kacheln für jedes Kind oder jede Gruppe mit Status „arbeitet / braucht Hilfe / fertig / kann helfen“, umschaltbar an der Tafel; "devices": true nur, wenn der Entwurf Schüler-iPads/Tablets erwähnt – dann schalten die Kinder per QR-Code selbst um; gut für Arbeits- und Übungsphasen; "names" immer leer lassen – die Lehrkraft wählt ihre Klassenliste; Größe etwa w 56, h 60)
 - wheel: { "items": "Feld 1\\nFeld 2\\nFeld 3", "removeDrawn": "off|gray|remove", "design": "bunt|pastell|regenbogen|meer|kreide|kontrast" }   (Glücksrad mit eigenen Feldern, z. B. Aufgaben, Themen, Fragen oder Wiederholungsbegriffe, 4–12 kurze Felder; removeDrawn "remove" = gezogene Felder fallen weg; KEINE Schülernamen – soll das Rad Namen ziehen, "items" leer lassen, die Lehrkraft wählt ihre Klassenliste; Größe etwa w 40, h 62)
 - groups: { "mode": "count", "value": 4 }
 - image: { "caption": "Was auf dem Bild sein soll" }   (Platzhalter – das Bild fügt die Lehrkraft später ein)
