@@ -92,6 +92,7 @@ WIDGETS (type → config). Jedes Widget kann zusätzlich "look": { "style": "car
 - clock: { "mode": "digital|analog" }
 - qr: { "text": "<Link, den die Lehrkraft im Entwurf nennt>", "label": "Arbeitsblatt" }
 - randomname: { "names": "" }   (immer leer lassen – die Lehrkraft wählt später ihre Klassenliste, keine Schülernamen)
+- wheel: { "items": "Feld 1\\nFeld 2\\nFeld 3", "removeDrawn": "off|gray|remove", "design": "bunt|pastell|regenbogen|meer|kreide|kontrast" }   (Glücksrad mit eigenen Feldern, z. B. Aufgaben, Themen, Fragen oder Wiederholungsbegriffe, 4–12 kurze Felder; removeDrawn "remove" = gezogene Felder fallen weg; KEINE Schülernamen – soll das Rad Namen ziehen, "items" leer lassen, die Lehrkraft wählt ihre Klassenliste; Größe etwa w 40, h 62)
 - groups: { "mode": "count", "value": 4 }
 - image: { "caption": "Was auf dem Bild sein soll" }   (Platzhalter – das Bild fügt die Lehrkraft später ein)
 - visualtimer: { "seconds": 300, "color": "red|orange|blue|green|purple", "label": "Aufräumen" }   (schrumpfende Scheibe, gut für Jüngere; Größe etwa w 22, h 44)

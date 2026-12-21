@@ -220,11 +220,13 @@ final class ChalkExchange
      * Personenbezogenes aus Widgets entfernen: Klassenlisten-Verweise gehören zum eigenen Konto,
      * Namen und Ziehungen/Gruppen sollen eine Exportdatei nie verlassen.
      * $export = true: auch eingetippte Namen und Ergebnisse löschen; beim Import nur fremde Listen-IDs.
+     * TODO(Entscheidung): Beim Glücksrad bleiben die eigenen Felder („items“) erhalten – meist Aufgaben oder Themen.
+     * Gezogene Felder und das Ergebnis werden wie beim Zufallsnamen gelöscht.
      */
     private static function scrubPersonal(array $content, bool $export): array
     {
         foreach ($content['widgets'] ?? [] as $i => $w) {
-            if (!is_array($w) || !is_array($w['config'] ?? null) || !in_array($w['type'] ?? '', ['randomname', 'groups'], true)) {
+            if (!is_array($w) || !is_array($w['config'] ?? null) || !in_array($w['type'] ?? '', ['randomname', 'groups', 'wheel'], true)) {
                 continue;
             }
             $content['widgets'][$i]['config']['listId'] = null;

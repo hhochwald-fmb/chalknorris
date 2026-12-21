@@ -26,6 +26,21 @@ export async function importClassListCsv() {
     return mapDialog(rows, file.name.replace(/\.(csv|txt)$/i, ''));
 }
 
+/** Für eigene Listen (z. B. Glücksrad): erste nicht leere Zelle jeder Zeile. Liefert string[] oder null. */
+export async function readFirstColumnCsv() {
+    const file = await pickFile();
+    if (!file) return null;
+    if (file.size > 2 * 1024 * 1024) {
+        toast('Die Datei ist zu groß (höchstens 2 MB).', 'error');
+        return null;
+    }
+    const values = parseCsv(decodeText(await file.arrayBuffer()))
+        .map((row) => (row.find((c) => c.trim()) ?? '').trim())
+        .filter(Boolean);
+    if (values.length === 0) toast('In der Datei wurden keine Daten gefunden.', 'error');
+    return values;
+}
+
 function pickFile() {
     return new Promise((resolve) => {
         const input = el('input', { type: 'file', accept: '.csv,.txt,text/csv,text/plain', hidden: true });

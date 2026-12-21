@@ -49,6 +49,7 @@ final class ExchangeTest extends DatabaseTestCase
             ]]],
             ['uid' => 'img001', 'type' => 'image', 'x' => 40, 'y' => 1, 'w' => 30, 'h' => 30, 'config' => ['mediaId' => $media]],
             ['uid' => 'rnd001', 'type' => 'randomname', 'x' => 40, 'y' => 40, 'w' => 30, 'h' => 30, 'config' => ['listId' => 7, 'names' => "Anna\nBen", 'drawn' => ['Anna'], 'current' => 'Anna']],
+            ['uid' => 'whl001', 'type' => 'wheel', 'x' => 70, 'y' => 40, 'w' => 30, 'h' => 50, 'config' => ['listId' => 8, 'items' => "Aufgabe 1\nJoker", 'drawn' => ['Anna'], 'current' => 'Anna']],
         ]];
         Database::run('UPDATE screens SET content = ?, background = ? WHERE id = ?', [json_encode($content1), json_encode(['type' => 'image', 'mediaId' => $media, 'fit' => 'cover']), $s1]);
         Database::run("UPDATE decks SET play_mode = 'todo', tags = 'Optik' WHERE id = ?", [$deckId]);
@@ -77,6 +78,12 @@ final class ExchangeTest extends DatabaseTestCase
         $steps = $c['widgets'][0]['config']['steps'];
         $this->assertSame((int) $screens[0]['id'], $steps[0]['screenId']);
         $this->assertSame((int) $screens[1]['id'], $steps[1]['screenId']);
+        // Glücksrad: eigene Felder bleiben, Klassenliste und Ziehungen nicht
+        $wheel = $c['widgets'][3]['config'];
+        $this->assertSame("Aufgabe 1\nJoker", $wheel['items']);
+        $this->assertNull($wheel['listId']);
+        $this->assertSame([], $wheel['drawn']);
+        $this->assertSame('', $wheel['current']);
         // Medium wurde für B kopiert, Verweise zeigen auf die Kopie
         $newMedia = (int) $c['widgets'][1]['config']['mediaId'];
         $this->assertNotSame($media, $newMedia);
