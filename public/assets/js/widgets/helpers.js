@@ -247,15 +247,14 @@ export default {
             if (join.hidden) { join.replaceChildren(); delete join.dataset.code; return; }
             if (join.dataset.code === board.code) return;
             join.dataset.code = board.code;
-            const close = el('button', { type: 'button', class: 'w-btn hs-join-close', 'aria-label': 'QR-Code ausblenden' }, icon('x'));
-            close.addEventListener('click', () => { joinShown = false; draw(); });
-            join.replaceChildren(close,
+            join.replaceChildren(
                 el('div', { class: 'poll-qr' }, qrSvg(`${location.origin}/v/${board.code}`)),
                 el('div', { class: 'poll-join-text' }, el('span', {}, `${location.host}/v`), el('strong', { class: 'poll-code' }, formatCode(board.code))));
         }
 
-        function btn(ic, label, fn, cls = '') {
-            const b = el('button', { type: 'button', class: `w-btn ${cls}`, title: label, 'aria-label': label }, icon(ic));
+        /** Knopf mit Symbol und kurzer Beschriftung (die bei schmalem Widget ausgeblendet wird). */
+        function btn(ic, text, fn, cls = '', title = text) {
+            const b = el('button', { type: 'button', class: `w-btn ${cls}`, title, 'aria-label': title }, icon(ic), el('span', { class: 'hs-btn-text' }, text));
             b.addEventListener('click', fn);
             return b;
         }
@@ -263,20 +262,22 @@ export default {
         function drawControls() {
             if (cfg.mode !== 'groups' && !isOpen()) renaming = false; // Freigeben gibt es nur mit iPads
             const items = [];
+            const toggleEdit = () => { renaming = !renaming; draw(); };
             if (isOpen()) {
-                items.push(btn('square', 'iPads beenden (löscht alle Angaben)', closeSession, 'w-btn-primary'));
-                if (!joinShown) items.push(btn('qr-code', 'QR-Code zeigen', () => { joinShown = true; draw(); }));
+                items.push(btn('square', 'iPads beenden', closeSession, 'w-btn-primary', 'iPads beenden (löscht alle Angaben auf dem Server)'));
+                // QR-Code nur ausblenden – die iPads bleiben verbunden
+                items.push(joinShown
+                    ? btn('eye-off', 'QR-Code ausblenden', () => { joinShown = false; draw(); }, '', 'QR-Code ausblenden (iPads bleiben verbunden)')
+                    : btn('qr-code', 'QR-Code zeigen', () => { joinShown = true; draw(); }));
             } else if (live()) {
-                const open = el('button', { type: 'button', class: 'w-btn w-btn-primary' }, icon('qr-code'), 'Für iPads öffnen');
-                open.addEventListener('click', openSession);
-                items.push(open);
+                items.push(btn('qr-code', 'Für iPads öffnen', openSession, 'w-btn-primary'));
             }
             if (cfg.mode === 'groups') {
-                items.push(btn('pencil', renaming ? 'Namen ändern beenden' : 'Gruppennamen ändern', () => { renaming = !renaming; draw(); }, renaming ? 'is-active' : ''));
+                items.push(btn('pencil', renaming ? 'Fertig' : 'Gruppennamen', toggleEdit, renaming ? 'is-active' : '', renaming ? 'Namen ändern beenden' : 'Gruppennamen ändern'));
             } else if (isOpen()) {
-                items.push(btn('lock-open', renaming ? 'Freigeben beenden' : 'Namen für ein anderes iPad freigeben', () => { renaming = !renaming; draw(); }, renaming ? 'is-active' : ''));
+                items.push(btn('lock-open', renaming ? 'Fertig' : 'Namen freigeben', toggleEdit, renaming ? 'is-active' : '', renaming ? 'Freigeben beenden' : 'Namen für ein anderes iPad freigeben'));
             }
-            items.push(btn('rotate-ccw', 'Alle auf „arbeitet“', resetAll));
+            items.push(btn('rotate-ccw', 'Zurücksetzen', resetAll, '', 'Alle auf „arbeitet“'));
             controls.replaceChildren(...items);
             body.classList.toggle('is-renaming', renaming);
         }
@@ -284,7 +285,9 @@ export default {
         /** Spalten so wählen, dass die Kacheln möglichst groß werden; zu klein → kompakte Ansicht. */
         function layout() {
             const n = grid.querySelectorAll('.hs-tile').length;
-            const w = stageArea.clientWidth;
+            // QR-Code steht neben den Kacheln: dessen Breite abziehen
+            const gap = parseFloat(getComputedStyle(stageArea).columnGap) || 0;
+            const w = stageArea.clientWidth - (join.hidden ? 0 : join.offsetWidth + gap);
             const h = stageArea.clientHeight;
             if (!n || !w || !h) return;
             const g = bestGrid(n, w, h);
@@ -297,6 +300,7 @@ export default {
         }
         const ro = new ResizeObserver(() => layout());
         ro.observe(stageArea);
+        ro.observe(join);
 
         // ------------------------------------------------ Laden
         async function load() {

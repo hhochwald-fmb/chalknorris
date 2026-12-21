@@ -244,7 +244,7 @@
 .hs-summary { display: flex; flex-wrap: wrap; gap: 1.2cqmin; min-height: max(22px, 5cqmin); }
 .hs-chip { display: inline-flex; align-items: center; gap: .4em; padding: .25em .7em; border-radius: 999px; background: var(--hs); color: #fff; font-weight: 700; font-size: max(11px, 3.4cqmin); }
 .hs-chip .icon { width: 1.1em; height: 1.1em; }
-.hs-area { position: relative; flex: 1; min-height: 0; display: flex; }
+.hs-area { position: relative; flex: 1; min-height: 0; display: flex; gap: 1.6cqmin; }
 .hs-grid { flex: 1; min-width: 0; display: grid; gap: max(4px, 1.2cqmin); }
 .hs-tile {
     min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em;
@@ -271,10 +271,13 @@
 .hs-col-list { display: flex; flex-direction: column; gap: .8cqmin; }
 .hs-pill { padding: .35em .6em; border-radius: max(6px, 1.2cqmin); border: 2px solid var(--hs); background: color-mix(in srgb, var(--hs) 12%, var(--w-bg)); color: var(--w-fg); font: inherit; font-weight: 700; font-size: max(11px, 3.8cqmin); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hs-join {
-    position: absolute; right: 0; top: 0; width: min(34cqmin, 40%); display: flex; flex-direction: column; align-items: center; gap: 1cqmin;
-    padding: 1.6cqmin; border-radius: 2cqmin; background: var(--w-bg); box-shadow: 0 8px 30px rgb(0 0 0 / 25%); border: 1px solid var(--w-line); text-align: center; z-index: 2;
+    flex: none; align-self: center; width: min(30cqmin, 28%); display: flex; flex-direction: column; align-items: center; gap: 1cqmin;
+    padding: 1.4cqmin; border-radius: 2cqmin; background: var(--w-soft); border: 1px solid var(--w-line); text-align: center;
 }
-.hs-join-close { position: absolute; top: .6cqmin; right: .6cqmin; min-height: 0; padding: .2em; }
+.hs-join .poll-code { font-size: max(14px, 5cqmin); }
+.hs-controls { gap: 1.6cqmin; }
+.hs-controls .w-btn { gap: .4em; padding: 0 1em; height: max(34px, 8cqmin); min-width: max(34px, 8cqmin); font-size: max(12px, 3.2cqmin); }
+@container (max-width: 560px) { .hs-btn-text { display: none; } .hs-controls .w-btn { padding: 0 .6em; } }
 .hs-controls .is-active { background: var(--w-accent); color: var(--w-accent-ink); }
 @media (prefers-reduced-motion: reduce) { .hs-help.hs-tile { animation: none; } .hs-tile { transition: none; } }
 
