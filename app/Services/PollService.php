@@ -23,8 +23,6 @@ final class PollService
     public const OPEN_MAX = 280;
     public const SCALE_MIN = 1;
     public const SCALE_MAX = 10;
-    // TODO(Entscheidung): Code nur aus Ziffern 2–9 (Zahlentastatur am Handy, keine Verwechslung 0/O, 1/I).
-    private const CODE_ALPHABET = '23456789';
 
     public const SMILEYS = [
         3 => ['Schlecht', 'Geht so', 'Gut'],
@@ -123,7 +121,7 @@ final class PollService
         if (count(self::questions($poll)) === 0) {
             throw new HttpException(422, 'Lege zuerst mindestens eine Frage an.');
         }
-        $code = $poll['join_code'] ?: self::newCode();
+        $code = $poll['join_code'] ?: JoinCode::create();
         Database::run(
             "UPDATE polls SET status = 'open', join_code = ?, opened_at = NOW(), closed_at = NULL WHERE id = ?",
             [$code, $poll['id']]
@@ -191,20 +189,6 @@ final class PollService
     public static function setResultsVisible(array $poll, bool $visible): void
     {
         Database::run('UPDATE polls SET results_visible = ? WHERE id = ?', [$visible ? 1 : 0, $poll['id']]);
-    }
-
-    private static function newCode(): string
-    {
-        for ($try = 0; $try < 50; $try++) {
-            $code = '';
-            for ($i = 0; $i < 6; $i++) {
-                $code .= self::CODE_ALPHABET[random_int(0, strlen(self::CODE_ALPHABET) - 1)];
-            }
-            if (Database::value('SELECT 1 FROM polls WHERE join_code = ?', [$code]) === null) {
-                return $code;
-            }
-        }
-        throw new HttpException(503, 'Es konnte kein freier Code erzeugt werden. Bitte versuche es erneut.');
     }
 
     // ---------------------------------------------------------------- Stimmen

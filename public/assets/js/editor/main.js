@@ -376,7 +376,7 @@ async function addWidget(type, preset = null) {
         pickMedia({ type: 'image' }).then((m) => {
             if (m) { stage.updateConfig(data.uid, { mediaId: m.id }); markDirty(); commit(); }
         });
-    } else if (chosen?.openSettings || ['qr', 'randomname', 'wheel', 'groups'].includes(type)) {
+    } else if (chosen?.openSettings || ['qr', 'randomname', 'wheel', 'helpers', 'groups'].includes(type)) {
         openPanel('settings');
     }
 }

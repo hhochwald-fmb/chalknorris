@@ -226,7 +226,7 @@ final class ChalkExchange
     private static function scrubPersonal(array $content, bool $export): array
     {
         foreach ($content['widgets'] ?? [] as $i => $w) {
-            if (!is_array($w) || !is_array($w['config'] ?? null) || !in_array($w['type'] ?? '', ['randomname', 'groups', 'wheel'], true)) {
+            if (!is_array($w) || !is_array($w['config'] ?? null) || !in_array($w['type'] ?? '', ['randomname', 'groups', 'wheel', 'helpers'], true)) {
                 continue;
             }
             $content['widgets'][$i]['config']['listId'] = null;

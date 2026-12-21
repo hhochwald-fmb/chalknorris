@@ -28,6 +28,10 @@ final class Maintenance
             'Unbestätigte/abgelehnte Konten' => "DELETE FROM users WHERE status IN ('pending_email','rejected') AND updated_at < NOW() - INTERVAL 30 DAY",
             // Abstimmungen, die seit 24 h offen sind (vergessen), schließen
             'Vergessene offene Abstimmungen' => "UPDATE polls SET status = 'closed', closed_at = NOW() WHERE status = 'open' AND opened_at < NOW() - INTERVAL 24 HOUR",
+            // Helfersystem: vergessene Sitzungen (länger als 4 h offen) samt Namen und Status löschen.
+            // Greift zusätzlich bei jedem Zugriff (HelperService::expire); hier für Sitzungen, die niemand mehr abfragt.
+            'Helfersystem: Status' => "DELETE s FROM helper_states s JOIN helper_boards b ON b.id = s.board_id WHERE b.status <> 'open' OR b.opened_at < NOW() - INTERVAL 4 HOUR",
+            'Helfersystem: Sitzungen' => "UPDATE helper_boards SET status = 'closed', tiles = '[]', join_code = NULL, closed_at = NOW() WHERE status = 'open' AND opened_at < NOW() - INTERVAL 4 HOUR",
             'Abstimm-Drosselung' => 'DELETE FROM vote_limits WHERE window_start < NOW() - INTERVAL 10 MINUTE',
             // Stimmen 24 h nach Schließen der Abstimmung
             'Abstimmungs-Stimmen' => "DELETE v FROM poll_votes v JOIN polls p ON p.id = v.poll_id WHERE p.status = 'closed' AND p.closed_at < NOW() - INTERVAL 24 HOUR",

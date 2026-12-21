@@ -12,6 +12,8 @@ use ChalkNorris\Controllers\Api\FolderApiController;
 use ChalkNorris\Controllers\Api\LibraryApiController;
 use ChalkNorris\Controllers\Api\MediaApiController;
 use ChalkNorris\Controllers\Api\PlaybackApiController;
+use ChalkNorris\Controllers\Api\HelperApiController;
+use ChalkNorris\Controllers\Api\HelperPublicController;
 use ChalkNorris\Controllers\Api\PollApiController;
 use ChalkNorris\Controllers\Api\ScreenApiController;
 use ChalkNorris\Controllers\Api\ShareApiController;
@@ -45,6 +47,9 @@ return static function (Router $r): void {
     $r->get('/api/vote/{code}', [VoteApiController::class, 'show']);
     // Kein CSRF-Token (keine Anmeldung); stattdessen Pflicht-Header X-CN-Device, den fremde Seiten nicht setzen können
     $r->post('/api/vote/{code}', [VoteApiController::class, 'vote'], ['csrf' => false]);
+    // Helfersystem für Schüler: Kachel wählen, eigenen Status umschalten (gleiche Absicherung wie beim Abstimmen)
+    $r->get('/api/helper/{code}', [HelperPublicController::class, 'show']);
+    $r->post('/api/helper/{code}', [HelperPublicController::class, 'update'], ['csrf' => false]);
 
     $r->get('/login', [AuthController::class, 'login']);
     $r->get('/register', [AuthController::class, 'register']);
@@ -145,6 +150,14 @@ return static function (Router $r): void {
     $r->post('/api/polls/{id}/display-vote', [PollApiController::class, 'displayVote'], $u);
     $r->post('/api/polls/{id}/display-vote/{voteId}/undo', [PollApiController::class, 'undoDisplayVote'], $u);
     $r->patch('/api/polls/{id}/entries/{voteId}', [PollApiController::class, 'moderate'], $u);
+    $r->post('/api/helpers', [HelperApiController::class, 'ensure'], $u);
+    $r->get('/api/helpers/{id}', [HelperApiController::class, 'show'], $u);
+    $r->post('/api/helpers/{id}/open', [HelperApiController::class, 'open'], $u);
+    $r->post('/api/helpers/{id}/tiles', [HelperApiController::class, 'tiles'], $u);
+    $r->post('/api/helpers/{id}/close', [HelperApiController::class, 'close'], $u);
+    $r->post('/api/helpers/{id}/reset', [HelperApiController::class, 'reset'], $u);
+    $r->post('/api/helpers/{id}/status', [HelperApiController::class, 'status'], $u);
+    $r->post('/api/helpers/{id}/name', [HelperApiController::class, 'name'], $u);
 
     // API: Medien und Klassenlisten
     $r->get('/api/media', [MediaApiController::class, 'index'], $u);

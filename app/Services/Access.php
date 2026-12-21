@@ -147,6 +147,21 @@ final class Access
         throw new HttpException(404, 'Abstimmung nicht gefunden.');
     }
 
+    /** Helfersystem über Screen → Ablauf (wie Abstimmungen: Präsentieren reicht). Abgelaufene Sitzungen werden geschlossen. */
+    public static function helper(int $id, string $need = 'view'): array
+    {
+        $b = Database::one('SELECT * FROM helper_boards WHERE id = ?', [$id]);
+        if ($b !== null) {
+            try {
+                self::screen((int) $b['screen_id'], false, $need);
+                return HelperService::expire($b);
+            } catch (HttpException) {
+                // fällt auf 404 durch
+            }
+        }
+        throw new HttpException(404, 'Helfersystem nicht gefunden.');
+    }
+
     // ------------------------------------------------------------------ Medien
 
     /** Eigenes Medium (verwalten, löschen). */

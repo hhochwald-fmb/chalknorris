@@ -124,6 +124,8 @@ Ein Screen ist eine 16:9-Fläche mit Hintergrund und frei platzierten Widgets; P
 | Zufälliger Name | aus Klassenliste, ohne Wiederholung bis alle dran waren |
 | Gruppen machen | n Gruppen oder Gruppen à n Personen aus Klassenliste |
 | Würfel | 1–6 Würfel |
+| Glücksrad | eigene Felder (Eingabe oder CSV) oder Klassenliste; animiert; gezogene Felder bleiben, ausgegraut oder entfernt; sechs Designs; Ton abschaltbar |
+| Helfersystem | Kacheln je Kind (Vornamen) oder Gruppe mit Status arbeitet / braucht Hilfe / fertig / kann helfen; Antippen an der Tafel oder per iPad (Join-Code wie bei Abstimmungen, siehe DSGVO) |
 | Anzeigetafel | Punktestand für Teams |
 | Bild / PDF / Video | nur Uploads auf eigenen Server; PDF seitenweise über lokal abgelegtes PDF.js |
 | Zeichnung | Freihand, Farben, Radierer, als Bild speicherbar |
@@ -291,6 +293,8 @@ Das Schema hat 16 Tabellen; der Inhalt eines Screens (Widgets mit Position und E
 | `media` | id, user\_id, type, original\_name, path, size\_bytes, mime |
 | `polls` | id, screen\_id, widget\_uid, questions JSON, status (`draft`/`open`/`closed`), join\_code (unique, 6 Zeichen), current\_question, results\_visible, opened\_at, closed\_at |
 | `poll_votes` | id, poll\_id, question\_index, device\_hash, answer JSON, created\_at (24 h nach Schließen gelöscht) |
+| `helper_boards` | id, screen\_id, widget\_uid, mode (`names`/`groups`), tiles JSON (nur während offener Sitzung), status, join\_code (eindeutig zusammen mit `polls`), opened\_at, closed\_at |
+| `helper_states` | board\_id, tile\_id, status, name (Gruppenname), changed\_at (beim Beenden, spätestens nach 4 h gelöscht) |
 | `templates`, `settings`, `audit_log` | Vorlagen (verweisen auf Deck), Schlüssel-Wert-Einstellungen, Admin-Aktionen (wer, was, wann) |
 
 Todo-Schritte liegen relational statt im Screen-JSON, weil die Ablaufsteuerung sie direkt abfragt und Dauern auswertet. Migrationen als nummerierte SQL-Dateien plus `bin/migrate.php`.
@@ -303,11 +307,11 @@ Todo-Schritte liegen relational statt im Screen-JSON, weil die Ablaufsteuerung s
 - `PATCH /api/decks/{id}/order` (Reihenfolge der Screens)
 - `GET|PUT /api/playback/{deckId}/state`, `POST /api/playback/{deckId}/command` (Fernbedienung)
 - `POST /api/polls/{id}/open|close|reset|next`, `GET /api/polls/{id}/results?since=`
-- Öffentlich: `GET /v/{code}`, `POST /api/vote/{code}`
+- Öffentlich: `GET /v/{code}` (Abstimmung oder Helfersystem), `POST /api/vote/{code}`, `GET`/`POST /api/helper/{code}`
 
 ## Sicherheit und DSGVO-Umsetzung
 
-Die App verarbeitet nur Namen und Dienst-Mails der Lehrkräfte sowie optional Vornamen in Klassenlisten; Schülergeräte hinterlassen nur anonyme Stimmen, die nach 24 h gelöscht werden.
+Die App verarbeitet nur Namen und Dienst-Mails der Lehrkräfte sowie optional Vornamen in Klassenlisten; Schülergeräte hinterlassen bei Abstimmungen nur anonyme Stimmen, die nach 24 h gelöscht werden. Ausnahme Helfersystem (nur nach „Für iPads öffnen“): Vornamen bzw. Gruppennamen und der Arbeitsstand liegen während der Sitzung auf dem Server; Schülergeräte sehen die Namen, nie den Status der anderen; keine Geräte-IDs oder IPs gespeichert; Löschung beim Beenden, spätestens nach 4 h.
 
 **Sicherheit**
 

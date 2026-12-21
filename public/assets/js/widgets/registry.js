@@ -51,9 +51,10 @@ import quizgrid from './quizgrid.js';
 import sequence from './sequence.js';
 import reveal from './reveal.js';
 import wheel from './wheel.js';
+import helpers from './helpers.js';
 
 export const WIDGETS = [
-    text, task, timer, clock, trafficlight, worksymbols, image, qr, randomname, wheel, groups, todo, poll,
+    text, task, timer, clock, trafficlight, worksymbols, image, qr, randomname, wheel, helpers, groups, todo, poll,
     volume, visualtimer, phasetimer, stopwatch, dice, scoreboard, calendar, countdown, link, stickers, webcam,
     flashcards, units, measure, metronome, pdf, video, audio, drawing, embed, htmlfile,
     hangman, scramble, wordsearch, memory, quizgrid, sequence, reveal,
@@ -63,7 +64,7 @@ export const WIDGETS = [
 const GROUPS = [
     ['Texte & Aufgaben', ['text', 'task', 'todo', 'worksymbols', 'flashcards']],
     ['Zeit', ['timer', 'visualtimer', 'phasetimer', 'stopwatch', 'clock', 'calendar', 'countdown']],
-    ['Klasse & Mitmachen', ['poll', 'randomname', 'wheel', 'groups', 'dice', 'scoreboard', 'trafficlight', 'volume']],
+    ['Klasse & Mitmachen', ['poll', 'helpers', 'randomname', 'wheel', 'groups', 'dice', 'scoreboard', 'trafficlight', 'volume']],
     ['Spiele', ['hangman', 'scramble', 'wordsearch', 'memory', 'quizgrid', 'sequence', 'reveal']],
     ['Bilder & Medien', ['image', 'stickers', 'video', 'audio', 'pdf', 'webcam', 'drawing']],
     ['Fachwerkzeuge', ['measure', 'units', 'metronome']],
