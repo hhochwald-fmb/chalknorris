@@ -1,7 +1,7 @@
 # Verzeichnis von Verarbeitungstätigkeiten – Vorlage für ChalkNorris
 
 Vorlage nach Art. 30 Abs. 1 DSGVO für Schulen, die ChalkNorris selbst betreiben. Sie beschreibt, was die
-Software verarbeitet (Stand: Version 0.25.4). Alle Stellen in **[eckigen Klammern]** füllt die Schule aus;
+Software verarbeitet (Stand: Version 0.26.0). Alle Stellen in **[eckigen Klammern]** füllt die Schule aus;
 Rechtsgrundlagen und Fristen bitte mit der bzw. dem Datenschutzbeauftragten (DSB) abstimmen.
 
 Die öffentliche Datenschutzerklärung (Administration → Einstellungen → „Vorlage einfügen“) ist davon getrennt
