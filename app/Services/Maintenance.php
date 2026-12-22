@@ -12,6 +12,10 @@ use ChalkNorris\Core\Database;
 final class Maintenance
 {
     public const INTERVAL = 86400;
+    /** Aufbewahrung des Aktionsprotokolls in Monaten */
+    public const AUDIT_MONTHS = 12;
+    /** Protokolldateien (storage/logs/*.log) werden alle 30 Tage gewechselt; die Vorgängerdatei fällt beim nächsten Wechsel weg. */
+    public const LOG_ROTATE_DAYS = 30;
 
     /** @return array<string,int> Anzahl betroffener Zeilen je Aufgabe */
     public static function cleanup(): array
@@ -46,9 +50,48 @@ final class Maintenance
         foreach ($tasks as $label => $sql) {
             $report[$label] = Database::run($sql)->rowCount();
         }
+        // Aktionsprotokoll: nach 12 Monaten löschen; E-Mail-Adressen gelöschter Konten sofort entfernen
+        $report['Aktionsprotokoll: ältere Einträge'] = Database::run(
+            'DELETE FROM audit_log WHERE created_at < NOW() - INTERVAL ' . self::AUDIT_MONTHS . ' MONTH'
+        )->rowCount();
+        $report['Aktionsprotokoll: gelöschte Konten'] = AuditLog::forgetDeletedUsers();
+        $report['Protokolldateien'] = self::rotateLogs();
         $report['Temporäre Dateien'] = self::purgeTmp();
         Settings::set('cleanup_last_run', (string) time());
         return $report;
+    }
+
+    /**
+     * Protokolldateien (Fehler, Mail-Protokoll der Entwicklung, Cron-Ausgabe) begrenzen: Alle 30 Tage wird
+     * „x.log“ zu „x.log.1“ (die alte „x.log.1“ wird gelöscht). Einträge sind damit höchstens etwa 60 Tage alt.
+     *
+     * @return int Anzahl gewechselter Dateien
+     */
+    public static function rotateLogs(string $dir = CN_ROOT . '/storage/logs', ?int $now = null): int
+    {
+        $now ??= time();
+        $stampFile = $dir . '/.rotated';
+        $last = is_file($stampFile) ? (int) file_get_contents($stampFile) : 0;
+        if ($last === 0) {
+            // Erster Lauf: nur den Zeitpunkt merken, damit bestehende Dateien ihre volle Frist bekommen
+            @file_put_contents($stampFile, (string) $now);
+            return 0;
+        }
+        if ($now - $last < self::LOG_ROTATE_DAYS * self::INTERVAL) {
+            return 0;
+        }
+        // Vorgängerdateien vom letzten Wechsel löschen (auch solche ohne neue Einträge), dann aktuelle Dateien wechseln
+        foreach (glob($dir . '/*.log.1') ?: [] as $f) {
+            @unlink($f);
+        }
+        $n = 0;
+        foreach (glob($dir . '/*.log') ?: [] as $f) {
+            if (is_file($f) && @rename($f, $f . '.1')) {
+                $n++;
+            }
+        }
+        @file_put_contents($stampFile, (string) $now);
+        return $n;
     }
 
     /** Liegengebliebene Export-/Importdateien älter als 1 Tag löschen. */

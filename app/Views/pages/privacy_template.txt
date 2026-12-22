@@ -33,7 +33,7 @@ Es werden nur technisch notwendige Cookies gesetzt (Anmeldung, Schutz vor Fälsc
 
 ## Speicherfristen
 
-Unbestätigte und abgelehnte Registrierungen: 30 Tage. Gelöschte Inhalte im Papierkorb: 30 Tage. Abstimmungen: 24 Stunden nach dem Schließen. Helfersystem: beim Beenden, spätestens nach 4 Stunden. Konten bis zur Löschung durch die Lehrkraft oder die Administration.
+Unbestätigte und abgelehnte Registrierungen: 30 Tage. Gelöschte Inhalte im Papierkorb: 30 Tage. Abstimmungen: 24 Stunden nach dem Schließen. Helfersystem: beim Beenden, spätestens nach 4 Stunden. Protokoll der Kontoaktionen (z. B. Registrierung, Freischaltung, Passwortänderung, ohne IP-Adressen): 12 Monate; beim Löschen eines Kontos werden die E-Mail-Adresse und ein Ablehnungsgrund daraus sofort entfernt. Technische Fehlerprotokolle: höchstens etwa 60 Tage. Konten bis zur Löschung durch die Lehrkraft oder die Administration.
 
 ## Deine Rechte
 

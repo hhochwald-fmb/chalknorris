@@ -301,6 +301,7 @@ final class AccountService
         $files = Database::all('SELECT path FROM media WHERE user_id = ?', [$id]);
         Avatar::deleteFiles($id);
         Database::run('DELETE FROM users WHERE id = ?', [$id]);
+        AuditLog::forgetDeletedUsers($id);
         foreach ($files as $f) {
             $path = CN_ROOT . '/storage/uploads/' . basename((string) $f['path']);
             if (is_file($path)) {

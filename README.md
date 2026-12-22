@@ -35,6 +35,8 @@ der folgenden Varianten (Adresse und Zeile stehen unter Administration → Updat
 ## Datenschutz
 
 Vorlagen für Datenschutzerklärung und Impressum stehen unter Administration → Einstellungen.
+Für die bzw. den Datenschutzbeauftragten gibt es eine Vorlage für das Verzeichnis von Verarbeitungstätigkeiten:
+[docs/verarbeitungsverzeichnis.md](docs/verarbeitungsverzeichnis.md).
 Lehrkräfte können unter „Mein Konto“ alle ihre Daten als ZIP herunterladen und ihr Konto löschen.
 
 ## Lizenz
