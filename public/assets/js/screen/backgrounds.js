@@ -1,6 +1,7 @@
 // Hintergründe für Screens: Vorlagen (rein per CSS), Verläufe, Farben, abstrakte Muster (SVG), eigene Bilder.
 
 import { abstractImage, abstractIsDark, normalizeAbstract } from './abstract.js';
+import { drawMotionFrame } from './motion.js';
 
 export const PRESETS = [
     { value: 'chalkboard', label: 'Tafel grün', colors: ['#2c5a4c', '#1b3d33'] },
@@ -68,8 +69,13 @@ function luminance(hex) {
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-/** Für Vorschaubilder: Hintergrund auf ein Canvas zeichnen. */
+/** Für Vorschaubilder: Hintergrund samt Standbild der Bewegung auf ein Canvas zeichnen. */
 export async function drawBackground(c, w, h, bg, loadImage) {
+    await drawBaseBackground(c, w, h, bg, loadImage);
+    drawMotionFrame(c, w, h, bg?.fx, isDark(bg));
+}
+
+async function drawBaseBackground(c, w, h, bg, loadImage) {
     bg = bg ?? { type: 'preset', value: 'chalkboard' };
     if (bg.type === 'color') {
         c.fillStyle = bg.value;

@@ -11,6 +11,8 @@
     touch-action: none;
 }
 .stage-widgets { position: absolute; inset: 0; }
+/* Bewegter Hintergrund (motion.js): zwischen Hintergrund und Widgets, nimmt keine Klicks an */
+.stage-motion { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* ---------- Themes ---------- */
 .stage.theme-light { --w-bg: #ffffff; --w-fg: #1c2321; --w-muted: #6b7672; --w-accent: #1f4a3f; --w-accent-ink: #fff; --w-soft: #f1efe8; --w-line: rgb(0 0 0 / 8%); --w-shadow: 0 2px 6px rgb(0 0 0 / 10%), 0 10px 30px rgb(0 0 0 / 14%); }

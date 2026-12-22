@@ -10,7 +10,8 @@ import { el, icon, toast, confirmDialog, promptDialog } from '../core/ui.js';
 import { unlockAudio } from '../core/sound.js';
 import { Stage, uid } from '../screen/stage.js';
 import { PRESETS, GRADIENTS, COLORS, applyBackground } from '../screen/backgrounds.js';
-import { ABSTRACTS, PALETTES, abstractImage, normalizeAbstract } from '../screen/abstract.js';
+import { ABSTRACTS, PALETTES, abstractImage, abstractIsDark, normalizeAbstract } from '../screen/abstract.js';
+import { MOTIONS, SCENES, drawMotionFrame } from '../screen/motion.js';
 import { THEMES } from '../screen/themes.js';
 import { renderThumbnail } from '../screen/thumbnail.js';
 import { DEFAULT_TOOLBAR, getWidget, widgetGroups } from '../widgets/registry.js';
@@ -549,6 +550,9 @@ function renderBackgroundPanel() {
         return b;
     };
     const setBg = (next) => {
+        // Die Bewegung (Schnee …) bleibt beim Wechsel des Hintergrunds erhalten, außer sie wird ausdrücklich gesetzt
+        if (!('fx' in next) && bg.fx) next = { ...next, fx: bg.fx };
+        if (!next.fx) delete next.fx;
         if (next.type === 'image' && !myBackgrounds.some((m) => m.id === next.mediaId)) {
             myBackgrounds.unshift({ id: next.mediaId, original_name: '', url: `/media/${Number(next.mediaId)}` });
         }
@@ -558,6 +562,22 @@ function renderBackgroundPanel() {
         commit('Hintergrund');
         renderBackgroundPanel();
     };
+
+    // Bewegte Szenen: Muster plus Bewegung mit einem Klick; Vorschau als Standbild
+    const scenes = el('div', { class: 'swatch-grid' }, ...SCENES.map((sc) => swatch('bg-abs bg-scene', sc.label,
+        bg.type === 'abstract' && bg.value === sc.bg.value && bg.fx === sc.bg.fx && bg.c1 === sc.bg.c1,
+        () => setBg({ ...sc.bg }),
+        (b) => {
+            b.style.backgroundImage = abstractImage(sc.bg);
+            const cv = el('canvas', { width: '160', height: '100', 'aria-hidden': 'true' });
+            drawMotionFrame(cv.getContext('2d'), 160, 100, sc.bg.fx, abstractIsDark(sc.bg));
+            b.append(cv);
+        })));
+    const motionRow = el('div', { class: 'segmented segmented-wrap motion-row' }, ...[{ value: '', label: 'Keine' }, ...MOTIONS].map((m) => {
+        const b = el('button', { type: 'button', 'aria-pressed': String((bg.fx ?? '') === m.value) }, m.label);
+        b.addEventListener('click', () => setBg({ ...bg, fx: m.value || undefined }));
+        return b;
+    }));
 
     const presets = el('div', { class: 'swatch-grid' }, ...PRESETS.map((p) => swatch(`bg-${p.value}`, p.label, bg.type === 'preset' && bg.value === p.value, () => setBg({ type: 'preset', value: p.value }))));
     const gradients = el('div', { class: 'swatch-grid' }, ...GRADIENTS.map((g) => swatch(`bg-${g.value}`, g.label, bg.type === 'gradient' && bg.value === g.value, () => setBg({ type: 'gradient', value: g.value }))));
@@ -629,6 +649,8 @@ function renderBackgroundPanel() {
     }));
 
     panelShell('Hintergrund und Design',
+        el('h3', { class: 'panel-sub' }, 'Bewegt'), scenes,
+        el('p', { class: 'hint' }, 'Bewegung über jedem Hintergrund:'), motionRow,
         el('h3', { class: 'panel-sub' }, 'Vorlagen'), presets,
         el('h3', { class: 'panel-sub' }, 'Verläufe'), gradients,
         el('h3', { class: 'panel-sub' }, 'Abstrakt – Farben frei wählbar'), abstracts, absColors,

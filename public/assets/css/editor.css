@@ -405,6 +405,9 @@ body.is-fullscreen.dock-collapsed .ed-dock { gap: 2px; }
 
 /* Abstrakte Hintergründe */
 .bg-swatch.bg-abs { background-size: cover; background-position: center; }
+.bg-swatch.bg-scene { position: relative; overflow: hidden; }
+.bg-swatch.bg-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.motion-row { margin-bottom: 6px; }
 .abs-colors { display: grid; gap: 10px; margin: 10px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2, #f6f5f1); }
 .abs-pickers { display: flex; align-items: flex-end; gap: 10px; }
 .abs-pickers label { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }

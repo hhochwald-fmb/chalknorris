@@ -22,6 +22,16 @@ final class BackgroundTest extends TestCase
         $this->assertSame('preset', ScreenContent::normalizeBackground(['type' => 'abstract', 'value' => '../x'], 1)['type']);
     }
 
+    public function testMotionIsKeptOnlyFromWhitelist(): void
+    {
+        $bg = ScreenContent::normalizeBackground(['type' => 'abstract', 'value' => 'winter', 'c1' => '#1b2a4a', 'c2' => '#eef4ff', 'fx' => 'snow'], 1);
+        $this->assertSame('snow', $bg['fx']);
+        $this->assertSame(['type' => 'preset', 'value' => 'chalkboard', 'fx' => 'xmas'], ScreenContent::normalizeBackground(['type' => 'preset', 'value' => 'chalkboard', 'fx' => 'xmas'], 1));
+        $this->assertArrayNotHasKey('fx', ScreenContent::normalizeBackground(['type' => 'color', 'value' => '#ffffff', 'fx' => 'evil();'], 1));
+        // Bewegung bleibt auch erhalten, wenn der Grund-Hintergrund ungültig ist
+        $this->assertSame('stars', ScreenContent::normalizeBackground(['type' => 'quatsch', 'fx' => 'stars'], 1)['fx']);
+    }
+
     public function testWidgetLookWhitelist(): void
     {
         $m = new \ReflectionMethod(ScreenContent::class, 'look');

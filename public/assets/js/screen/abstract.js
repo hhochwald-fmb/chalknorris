@@ -45,14 +45,14 @@ const PATTERNS = {
         const layers = [0, 1, 2, 3].map((i) => {
             const base = 470 + i * 110;
             const pts = [];
-            for (let x = -100; x <= W + 100; x += 260) pts.push([x, base - 60 - r() * 120]);
+            for (let x = -100; x <= W + 360; x += 260) pts.push([x, base - 60 - r() * 120]);
             let d = `M${pts[0][0]} ${pts[0][1]}`;
             for (let k = 1; k < pts.length; k++) {
                 const [x0, y0] = pts[k - 1];
                 const [x1, y1] = pts[k];
                 d += ` C${x0 + 130} ${y0} ${x1 - 130} ${y1} ${x1} ${y1}`;
             }
-            return `<path d="${d} L${W + 100} ${H} L-100 ${H}Z" fill="${mix(lighten(c2, 0.35), darken(c2, 0.15), i / 3)}"/>`;
+            return `<path d="${d} L${pts.at(-1)[0]} ${H} L-100 ${H}Z" fill="${mix(lighten(c2, 0.35), darken(c2, 0.15), i / 3)}"/>`;
         }).join('');
         return svg(lin('g', lighten(c1, 0.35), c1, 0, 1), `<rect width="${W}" height="${H}" fill="url(#g)"/><circle cx="1220" cy="230" r="90" fill="${lighten(c1, 0.75)}" opacity=".8"/>${layers}`);
     },
@@ -159,6 +159,58 @@ const PATTERNS = {
         }
         return svg('', `<rect width="${W}" height="${H}" fill="${c1}"/><g opacity=".45">${s}</g>`);
     },
+    winter(c1, c2) {
+        // Nachthimmel (c1), Mond, verschneite Hügel (c2) mit Tannen
+        const r = rng(21);
+        const tree = (x, base, hgt, col) => {
+            const wd = hgt * 0.42;
+            let d = '';
+            for (let k = 0; k < 3; k++) {
+                const top = base - hgt + k * hgt * 0.26;
+                const bw = wd * (0.55 + k * 0.25);
+                d += `M${x} ${top.toFixed(0)} L${(x + bw / 2).toFixed(0)} ${(top + hgt * 0.42).toFixed(0)} L${(x - bw / 2).toFixed(0)} ${(top + hgt * 0.42).toFixed(0)}Z`;
+            }
+            return `<path d="${d}" fill="${col}"/><rect x="${(x - hgt * 0.04).toFixed(0)}" y="${(base - hgt * 0.06).toFixed(0)}" width="${(hgt * 0.08).toFixed(0)}" height="${(hgt * 0.1).toFixed(0)}" fill="${col}"/>`;
+        };
+        const stars = Array.from({ length: 60 }, () => `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H * 0.5).toFixed(0)}" r="${(r() * 1.6 + 0.5).toFixed(1)}" fill="#fff" opacity="${(r() * 0.5 + 0.2).toFixed(2)}"/>`).join('');
+        const hill = (y0, amp, ph, col) => {
+            let d = `M0 ${y0}`;
+            for (let x = 0; x <= W; x += 40) d += ` L${x} ${(y0 - Math.sin((x / W) * Math.PI * 1.6 + ph) * amp).toFixed(0)}`;
+            return `<path d="${d} L${W} ${H} L0 ${H}Z" fill="${col}"/>`;
+        };
+        const treeCol = darken(c1, 0.35);
+        let trees = '';
+        // Bäume stehen auf dem hinteren Hügel (gleiche Kurve wie hill(700, 60, 0.4))
+        const ridge = (x) => 700 - Math.sin((x / W) * Math.PI * 1.6 + 0.4) * 60;
+        for (const [x, hgt] of [[140, 190], [250, 130], [980, 110], [1280, 210], [1400, 150], [1500, 120]]) trees += tree(x, ridge(x) + 18, hgt, treeCol);
+        return svg(lin('g', darken(c1, 0.3), lighten(c1, 0.25), 0, 1),
+            `<rect width="${W}" height="${H}" fill="url(#g)"/>${stars}<circle cx="1180" cy="170" r="70" fill="${lighten(c2, 0.4)}" opacity=".9"/>`
+            + hill(700, 60, 0.4, mix(c2, c1, 0.35)) + trees + hill(780, 45, 2.2, c2) + hill(850, 30, 4.1, lighten(c2, 0.5)));
+    },
+    xmas(c1, c2) {
+        // Dunkelroter Grund (c1) mit Tannenreihe (c2), Schneehauben und goldenen Punkten
+        const r = rng(25);
+        const gold = '#f2c14e';
+        let trees = '';
+        for (let i = 0; i < 11; i++) {
+            const x = 40 + i * 152 + (r() - 0.5) * 40;
+            const hgt = 170 + r() * 150;
+            const base = H + 10;
+            const col = mix(c2, darken(c2, 0.3), r());
+            let d = '';
+            for (let k = 0; k < 3; k++) {
+                const top = base - hgt + k * hgt * 0.24;
+                const bw = hgt * (0.3 + k * 0.14);
+                d += `M${x.toFixed(0)} ${top.toFixed(0)} L${(x + bw / 2).toFixed(0)} ${(top + hgt * 0.42).toFixed(0)} L${(x - bw / 2).toFixed(0)} ${(top + hgt * 0.42).toFixed(0)}Z`;
+            }
+            const tip = base - hgt;
+            trees += `<path d="${d}" fill="${col}"/><path d="M${x.toFixed(0)} ${tip.toFixed(0)} L${(x + hgt * 0.07).toFixed(0)} ${(tip + hgt * 0.1).toFixed(0)} Q${x.toFixed(0)} ${(tip + hgt * 0.07).toFixed(0)} ${(x - hgt * 0.07).toFixed(0)} ${(tip + hgt * 0.1).toFixed(0)}Z" fill="#fff" opacity=".9"/>`;
+            for (let k = 0; k < 4; k++) trees += `<circle cx="${(x + (r() - 0.5) * hgt * 0.4).toFixed(0)}" cy="${(tip + hgt * (0.3 + r() * 0.6)).toFixed(0)}" r="${(4 + r() * 4).toFixed(0)}" fill="${k % 2 ? gold : lighten(c1, 0.3)}"/>`;
+        }
+        const dots = Array.from({ length: 40 }, () => `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H * 0.6).toFixed(0)}" r="${(r() * 2 + 1).toFixed(1)}" fill="${gold}" opacity="${(r() * 0.35 + 0.15).toFixed(2)}"/>`).join('');
+        return svg(`<radialGradient id="g" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="${lighten(c1, 0.18)}"/><stop offset="1" stop-color="${darken(c1, 0.4)}"/></radialGradient>`,
+            `<rect width="${W}" height="${H}" fill="url(#g)"/>${dots}${trees}<rect y="${H - 26}" width="${W}" height="26" fill="#fff" opacity=".85"/>`);
+    },
 };
 
 /** Auswahl im Panel: Muster mit Standardfarben. */
@@ -176,6 +228,8 @@ export const ABSTRACTS = [
     { value: 'shapes', label: 'Formen', c1: '#e0f2fe', c2: '#0284c7' },
     { value: 'linear', label: 'Verlauf', c1: '#ffecd2', c2: '#fcb69f' },
     { value: 'radial', label: 'Kreisverlauf', c1: '#5b6c8f', c2: '#141e30' },
+    { value: 'winter', label: 'Winternacht', c1: '#1b2a4a', c2: '#eef4ff' },
+    { value: 'xmas', label: 'Weihnachten', c1: '#6e1423', c2: '#1f5a3a' },
 ];
 
 /** Farbpaare zum schnellen Wechseln. */
@@ -209,5 +263,6 @@ export function abstractImage(bg) {
 export function abstractIsDark(bg) {
     const b = normalizeAbstract(bg);
     if (b.value === 'aurora') return true;
+    if (b.value === 'winter' || b.value === 'xmas') return luminance(b.c1) < 0.5;
     return luminance(mix(b.c1, b.c2, b.value === 'circles' || b.value === 'halftone' || b.value === 'shapes' ? 0.25 : 0.5)) < 0.5;
 }

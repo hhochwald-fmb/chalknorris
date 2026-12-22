@@ -4,6 +4,7 @@
 
 import { applyLook, normalizeLook } from './looks.js';
 import { applyBackground } from './backgrounds.js';
+import { Motion } from './motion.js';
 import { getWidget } from '../widgets/registry.js';
 import { COLORFUL } from './themes.js';
 import { el } from '../core/ui.js';
@@ -29,6 +30,7 @@ export class Stage {
         this.layer = el('div', { class: 'stage-widgets' });
         this.root.replaceChildren(this.layer);
         this.screen = null;
+        this.motion = new Motion(root);
         // Bühnenbreite als CSS-Variable (--sw), damit Schriften relativ zur Bühne skalieren
         this.resizeObserver = new ResizeObserver(([entry]) => {
             this.root.style.setProperty('--sw', `${entry.contentRect.width}px`);
@@ -52,11 +54,14 @@ export class Stage {
 
     destroy() {
         this.clear();
+        this.motion.stop();
         this.resizeObserver.disconnect();
     }
 
     setBackground(bg) {
         applyBackground(this.root, bg);
+        // Bewegung (Schnee, Lichterkette …) als eigene Ebene hinter den Widgets
+        this.motion.set(bg?.fx);
     }
 
     setTheme(theme) {

@@ -103,7 +103,19 @@ final class ScreenContent
         return $out;
     }
 
+    /** Bewegungen über dem Hintergrund (gezeichnet im Browser, siehe public/assets/js/screen/motion.js) */
+    public const MOTIONS = ['snow', 'xmas', 'stars', 'bubbles', 'leaves', 'fireflies'];
+
     public static function normalizeBackground(mixed $bg, int $userId): array
+    {
+        $out = self::normalizeBaseBackground($bg, $userId);
+        if (is_array($bg) && in_array($bg['fx'] ?? null, self::MOTIONS, true)) {
+            $out['fx'] = $bg['fx'];
+        }
+        return $out;
+    }
+
+    private static function normalizeBaseBackground(mixed $bg, int $userId): array
     {
         if (!is_array($bg)) {
             return self::defaultBackground();
